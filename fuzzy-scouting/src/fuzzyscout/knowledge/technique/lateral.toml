@@ -1,0 +1,103 @@
+# Technique du latéral (droit ou gauche) : défendre son couloir (tacles, interceptions) et
+# soutenir l'attaque (passes progressives, passes décisives, indicateur des centres réussis).
+# Le jeu de données n'a pas de pied fort : un seul poste pour les deux côtés.
+
+[system]
+name = "technique_lateral"
+description = "Score technique d'un latéral"
+
+[[inputs]]
+ref = "tacles_p90"
+[[inputs]]
+ref = "interceptions_p90"
+[[inputs]]
+ref = "passes_progressives_p90"
+[[inputs]]
+ref = "passes_decisives_p90"
+
+[[outputs]]
+ref = "technique"
+
+# --- grille principale : tacles (défense du couloir) × passes progressives (projection)
+
+[[rules]]
+id = "L1"
+text = "SI tacles_p90 EST eleve ET passes_progressives_p90 EST eleve ALORS technique EST excellente"
+description = "Latéral complet : ferme son couloir et fait remonter le ballon"
+
+[[rules]]
+id = "L2"
+text = "SI tacles_p90 EST eleve ET passes_progressives_p90 EST moyen ALORS technique EST bonne"
+
+[[rules]]
+id = "L3"
+text = "SI tacles_p90 EST eleve ET passes_progressives_p90 EST faible ALORS technique EST moyenne"
+description = "Défenseur de couloir pur : peu d'apport offensif"
+
+[[rules]]
+id = "L4"
+text = "SI tacles_p90 EST moyen ET passes_progressives_p90 EST eleve ALORS technique EST bonne"
+description = "Latéral offensif, défensivement correct"
+
+[[rules]]
+id = "L5"
+text = "SI tacles_p90 EST moyen ET passes_progressives_p90 EST moyen ALORS technique EST moyenne"
+
+[[rules]]
+id = "L6"
+text = "SI tacles_p90 EST moyen ET passes_progressives_p90 EST faible ALORS technique EST moyenne"
+weight = 0.6
+description = "Défensivement correct, mais reste derrière"
+
+[[rules]]
+id = "L7"
+text = "SI tacles_p90 EST faible ET passes_progressives_p90 EST eleve ALORS technique EST moyenne"
+description = "Piston offensif, mais fragile dans son couloir"
+
+[[rules]]
+id = "L8"
+text = "SI tacles_p90 EST faible ET passes_progressives_p90 N'EST PAS eleve ALORS technique EST faible"
+description = "Ni présence défensive ni projection"
+
+# --- lecture du jeu et dernier geste
+
+[[rules]]
+id = "L9"
+text = "SI interceptions_p90 EST eleve ET tacles_p90 N'EST PAS faible ALORS technique EST bonne"
+description = "Bonne lecture du jeu : coupe les trajectoires vers l'ailier adverse"
+
+[[rules]]
+id = "L10"
+text = "SI interceptions_p90 EST faible ET tacles_p90 EST faible ALORS technique EST faible"
+weight = 0.8
+
+[[rules]]
+id = "L11"
+text = "SI passes_decisives_p90 EST eleve ET tacles_p90 N'EST PAS faible ALORS technique EST excellente"
+description = "Centres et passes décisives sans négliger la défense"
+
+[[rules]]
+id = "L12"
+text = "SI passes_decisives_p90 EST eleve ALORS technique EST bonne"
+weight = 0.7
+description = "Dernier geste de qualité (centres, passes en retrait)"
+
+[[rules]]
+id = "L13"
+text = "SI passes_progressives_p90 EST faible ET passes_decisives_p90 N'EST PAS eleve ALORS technique EST faible"
+weight = 0.5
+description = "Peu d'apport offensif : ni projection ni dernier geste"
+
+# --- couverture
+
+[[rules]]
+id = "L14"
+text = "SI tacles_p90 EST moyen ALORS technique EST moyenne"
+weight = 0.4
+description = "Règle de couverture"
+
+[[rules]]
+id = "L15"
+text = "SI tacles_p90 EST faible ALORS technique EST faible"
+weight = 0.4
+description = "Règle de couverture"

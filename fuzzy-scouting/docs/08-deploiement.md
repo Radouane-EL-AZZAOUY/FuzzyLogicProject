@@ -46,6 +46,13 @@ sous `/ui/`) ; elle n'utilise que les routes ci-dessous.
 | POST | `/evaluations` | `{position, player_id, trace?}` | évaluation (404 joueur/poste inconnu, 422 statistiques manquantes) |
 | POST | `/evaluations/ad-hoc` | `{position, attributes{…}, name?, trace?}` | évaluation d'un candidat transitoire |
 | POST | `/rankings` | `{position, limit?, max_age?, max_market_value?, min_minutes?, natural_position_only?, nationality?, trace?}` | classement + exclus |
+| GET | `/editeur` | — | éditeur des bases : fichiers éditables (et postes qui les utilisent), formes d'appartenance, options d'opérateurs, mode lecture seule |
+| GET | `/editeur/fichiers/{chemin}` | — | un fichier TOML : texte brut + document structuré (400 chemin invalide) |
+| POST | `/editeur/valider` | `{chemin, texte}` ou `{chemin, document}` | valide **toute** la base avec cette version du fichier, sans rien écrire (422 + message localisé si invalide) |
+| PUT | `/editeur/fichiers/{chemin}` | `{texte}` ou `{document}` | crée ou remplace un fichier : validé, écrit atomiquement, version précédente sauvegardée dans `.backups/` ; caches rafraîchis (403 en lecture seule) |
+| DELETE | `/editeur/fichiers/{chemin}` | — | supprime un fichier inutilisé (422 s'il est utilisé par un poste ou indispensable) |
+| POST | `/editeur/postes` | `{code, libelle, description?, etapes?, modele?}` | ajoute un poste ; sans `etapes`, sa technique est créée depuis `modele` |
+| DELETE | `/editeur/postes/{code}` | — | retire un poste du catalogue (ses fichiers sont conservés) |
 
 Exemple :
 
@@ -71,7 +78,12 @@ curl -s -X POST http://127.0.0.1:8000/rankings \
 ```
 
 Avec `"trace": true`, chaque évaluation contient `etapes[]` : entrées, degrés d'appartenance,
-règles déclenchées (identifiant, force, texte, description, degré de chaque atome), sorties.
+règles déclenchées (identifiant, force, vérité de la condition, poids, texte, description,
+degré de chaque atome), conclusions par terme, sorties et `explications_sorties` : pour chaque
+sortie, la forme agrégée échantillonnée (`points`, coins des termes inclus), la méthode de
+défuzzification (`methode`) et la valeur obtenue (`valeur`) — de quoi tracer *comment* la note
+est calculée. Les notes (`aptitude`, `scores`) sont données à 4 décimales ; l'affichage les
+arrondit une seule fois.
 
 Gestion des erreurs : les erreurs sont converties en JSON `{"detail": "…"}` avec le code HTTP
 approprié — 404 (joueur ou poste inconnu), 422 (statistiques manquantes, nom vide, `NaN`/`inf`
@@ -91,6 +103,7 @@ threads de FastAPI : l'inférence (CPU) ne bloque jamais la boucle d'événement
 | `FUZZYSCOUT_OBSERVATIONS_CSV` | observations du système de commande Scout (une ligne par joueur) | observations d'exemple, si le fichier des joueurs est celui d'exemple ; aucune sinon |
 | `FUZZYSCOUT_KNOWLEDGE_DIR` | répertoire des bases (doit contenir `variables.toml`, `positions.toml` et les sous-dossiers) | bases embarquées |
 | `FUZZYSCOUT_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR` | `INFO` |
+| `FUZZYSCOUT_READ_ONLY` | `1` / `true` / `oui` : l'éditeur des bases refuse toute modification (403) | désactivé (édition permise) |
 
 Les options `--players` et `--knowledge-dir` de la CLI priment sur l'environnement. Un fichier
 `.env.example` documente ces variables.
@@ -98,8 +111,16 @@ Les options `--players` et `--knowledge-dir` de la CLI priment sur l'environneme
 Pour exploiter des bases personnalisées, copier `src/fuzzyscout/knowledge/` vers un répertoire
 versionné à part, le modifier, puis pointer `FUZZYSCOUT_KNOWLEDGE_DIR` dessus : l'application
 reste identique, seule la connaissance change. Les pipelines sont mis en cache au premier usage ;
-après modification des fichiers, redémarrer le processus (ou appeler
+après modification des fichiers **à la main**, redémarrer le processus (ou appeler
 `TomlPipelineProvider.clear()` dans une intégration).
+
+Les bases peuvent aussi être modifiées **depuis l'interface web** (onglet *Connaissances*) ou
+l'API `/editeur` : variables, postes, étapes et règles, en formulaire ou en TOML brut. Chaque
+enregistrement valide la base entière dans une copie temporaire avant d'écrire (rien n'est écrit
+si une règle, une variable ou un poste devient invalide), garde la version précédente dans
+`<répertoire des bases>/.backups/` (20 versions par fichier) et rafraîchit les caches : les
+évaluations suivantes utilisent immédiatement la nouvelle connaissance. Le répertoire doit être
+modifiable (installation éditable, ou `FUZZYSCOUT_KNOWLEDGE_DIR` vers un dossier à vous).
 
 ## 8.4 Docker
 
@@ -128,7 +149,7 @@ et renseignez `FUZZYSCOUT_PLAYERS_CSV` / `FUZZYSCOUT_KNOWLEDGE_DIR` (voir `docke
 | Mesure (Python 3.13, portable, pur Python) | Valeur |
 |---|---|
 | Évaluation complète d'un joueur pour un poste (4 étapes, ~55 règles, centroïde à 501 points) | ≈ 4 ms |
-| Classement des 40 joueurs d'exemple sur les 5 postes | ≈ 0,6 s |
+| Classement des 50 joueurs d'exemple sur les 8 postes | ≈ 1 s |
 | Extrapolation : 1 000 joueurs × 1 poste | ≈ 5 s |
 
 Leviers : réduire `resolution` dans `[system]` (201 points suffisent en pratique), paralléliser la
@@ -140,6 +161,10 @@ possibles sans coordination.
 
 - L'API n'implémente ni authentification ni limitation de débit : la déployer derrière une
   passerelle (reverse proxy avec TLS, jeton ou SSO, quotas), jamais exposée directement.
+- L'éditeur des bases (`/editeur`) permet de **modifier** la connaissance : en production,
+  réservez-le aux administrateurs via la passerelle, ou désactivez-le avec
+  `FUZZYSCOUT_READ_ONLY=1`. Les chemins sont confinés au répertoire des bases (pas de `..`, pas
+  de chemin absolu, uniquement des fichiers `.toml`).
 - Les entrées sont validées (pydantic côté API, argparse côté CLI) ; les valeurs numériques hors
   univers sont bornées, les NaN refusés.
 - Les fichiers TOML sont lus avec `tomllib` (pas d'exécution de code) ; les CSV sont parsés avec le

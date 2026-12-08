@@ -22,7 +22,7 @@
 | **Modus ponens généralisé** | Règle d'inférence : de `G → H` et `G'` vrai au degré α, conclure `H'` (H affaibli à α). |
 | **p90** | Statistique normalisée « par 90 minutes jouées ». |
 | **Pipeline** | Enchaînement de systèmes flous ; les sorties d'une étape alimentent les suivantes. |
-| **Poste** | Rôle sur le terrain (gardien, défenseur central, milieu central, ailier, attaquant) ; chaque poste a sa chaîne de bases de connaissances. |
+| **Poste** | Rôle sur le terrain (gardien, défenseur central, latéral, milieu défensif, milieu central, milieu offensif, ailier, attaquant) ; chaque poste a sa chaîne de bases de connaissances, modifiable dans l'onglet *Connaissances*. |
 | **Règle de couverture** | Règle à antécédent simple et faible poids garantissant qu'une conclusion existe en tout point de l'espace d'entrée. |
 | **Système formel** | Alphabet + langage + axiomes + règles de déduction (cours, p. 33) ; un `FuzzySystem` en est une instance. |
 | **t-norme / t-conorme** | Généralisations de `∧` et `∨` à `[0, 1]` (min/max, produit/somme probabiliste, Łukasiewicz). |

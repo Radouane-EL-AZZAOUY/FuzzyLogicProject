@@ -1,0 +1,334 @@
+# Bibliothèque des variables linguistiques de l'arrière gauche.
+# Chaque variable = un univers de discours + des termes (prédicats flous) avec leur
+# fonction d'appartenance. Formes : ramp_down(a,b) = 1 avant a, 0 après b ;
+# ramp_up(a,b) = 0 avant a, 1 après b ; triangle(a,b,c) ; trapezoid(a,b,c,d).
+# Les seuils proviennent d'ordres de grandeur usuels des statistiques « par 90 minutes »
+# d'un latéral.
+
+# ----------------------------------------------------------------- profil / contexte
+
+[[variables]]
+name = "age"
+description = "Âge du joueur"
+unit = "ans"
+universe = [16, 40]
+[variables.terms]
+jeune = { kind = "ramp_down", params = [22, 25] }
+prime = { kind = "triangle", params = [23, 28, 32] }
+veteran = { kind = "ramp_up", params = [30, 33] }
+
+[[variables]]
+name = "minutes_jouees"
+description = "Minutes jouées sur la saison de référence"
+unit = "min"
+universe = [0, 4000]
+[variables.terms]
+faible = { kind = "ramp_down", params = [800, 1500] }
+moyen = { kind = "triangle", params = [1200, 2000, 2800] }
+eleve = { kind = "ramp_up", params = [2400, 3000] }
+
+[[variables]]
+name = "blessures_jours"
+description = "Jours d'indisponibilité pour blessure sur la saison"
+unit = "jours"
+universe = [0, 200]
+[variables.terms]
+faible = { kind = "ramp_down", params = [15, 35] }
+moyen = { kind = "triangle", params = [25, 55, 90] }
+eleve = { kind = "ramp_up", params = [75, 110] }
+
+# ----------------------------------------------------------------- défense
+
+[[variables]]
+name = "tacles_p90"
+description = "Tacles par 90 minutes"
+unit = "t/90"
+universe = [0, 6]
+[variables.terms]
+faible = { kind = "ramp_down", params = [1.0, 1.8] }
+moyen = { kind = "triangle", params = [1.4, 2.4, 3.4] }
+eleve = { kind = "ramp_up", params = [3.0, 3.8] }
+
+[[variables]]
+name = "interceptions_p90"
+description = "Interceptions par 90 minutes"
+unit = "int/90"
+universe = [0, 5]
+[variables.terms]
+faible = { kind = "ramp_down", params = [0.8, 1.4] }
+moyen = { kind = "triangle", params = [1.1, 1.8, 2.6] }
+eleve = { kind = "ramp_up", params = [2.2, 3.0] }
+
+[[variables]]
+name = "duels_defensifs_pct"
+description = "Taux de duels défensifs gagnés"
+unit = "%"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "ramp_down", params = [52, 60] }
+moyen = { kind = "triangle", params = [56, 64, 72] }
+eleve = { kind = "ramp_up", params = [68, 76] }
+
+# ----------------------------------------------------------------- apport offensif
+
+[[variables]]
+name = "centres_p90"
+description = "Centres par 90 minutes"
+unit = "c/90"
+universe = [0, 8]
+[variables.terms]
+faible = { kind = "ramp_down", params = [1.0, 2.0] }
+moyen = { kind = "triangle", params = [1.5, 3.0, 4.5] }
+eleve = { kind = "ramp_up", params = [4.0, 5.5] }
+
+[[variables]]
+name = "centres_reussis_pct"
+description = "Taux de centres réussis"
+unit = "%"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "ramp_down", params = [18, 25] }
+moyen = { kind = "triangle", params = [22, 29, 36] }
+bon = { kind = "ramp_up", params = [33, 40] }
+
+[[variables]]
+name = "passes_progressives_p90"
+description = "Passes progressives (vers l'avant, > 10 m) par 90 minutes"
+unit = "pp/90"
+universe = [0, 12]
+[variables.terms]
+faible = { kind = "ramp_down", params = [2.5, 4.5] }
+moyen = { kind = "triangle", params = [3.5, 5.5, 7.5] }
+eleve = { kind = "ramp_up", params = [6.5, 8.5] }
+
+[[variables]]
+name = "pied_gauche_pct"
+description = "Part des passes et centres joués du pied gauche"
+unit = "%"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "ramp_down", params = [35, 50] }
+moyen = { kind = "triangle", params = [45, 60, 75] }
+eleve = { kind = "ramp_up", params = [70, 85] }
+
+# ----------------------------------------------------------------- physique
+
+[[variables]]
+name = "vitesse_max_kmh"
+description = "Vitesse de pointe"
+unit = "km/h"
+universe = [25, 38]
+[variables.terms]
+lente = { kind = "ramp_down", params = [30, 32] }
+moyenne = { kind = "triangle", params = [31, 33, 35] }
+rapide = { kind = "ramp_up", params = [34, 35.5] }
+
+[[variables]]
+name = "distance_km_p90"
+description = "Distance parcourue par 90 minutes"
+unit = "km/90"
+universe = [7, 14]
+[variables.terms]
+faible = { kind = "ramp_down", params = [9.5, 10.3] }
+moyenne = { kind = "triangle", params = [10.0, 10.8, 11.6] }
+elevee = { kind = "ramp_up", params = [11.3, 12.0] }
+
+# (sprints_p90, utilisée aussi par le physique, est définie dans la section « commande Scout ».)
+
+# ----------------------------------------------------------------- scores intermédiaires et final
+# Même échelle [0, 100] et mêmes termes pour tous les scores, ce qui rend les étapes
+# composables : la sortie d'une étape est directement une entrée de la suivante.
+
+[[variables]]
+name = "defense"
+description = "Score défensif de l'arrière gauche"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+[[variables]]
+name = "apport_offensif"
+description = "Score d'apport offensif de l'arrière gauche"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+[[variables]]
+name = "technique"
+description = "Score technique au poste (défense et apport offensif)"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+[[variables]]
+name = "physique"
+description = "Score physique"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+[[variables]]
+name = "profil"
+description = "Score de profil (âge, temps de jeu, fiabilité physique)"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+[[variables]]
+name = "aptitude"
+description = "Aptitude globale au poste d'arrière gauche"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 25, 45] }
+moyenne = { kind = "triangle", params = [30, 50, 70] }
+bonne = { kind = "triangle", params = [55, 70, 85] }
+excellente = { kind = "trapezoid", params = [72, 88, 100, 100] }
+
+# ----------------------------------------------------------------- commande Scout
+# Système hiérarchique : chaque variable linguistique (vitesse, accélération, tacle) est
+# DÉDUITE de trois mesures, puis les trois variables déterminent le niveau du joueur.
+# Voir knowledge/commande/ et docs/10-commande-scout.md.
+
+# --- mesures dont se déduit la vitesse (avec vitesse_max_kmh, définie plus haut)
+
+[[variables]]
+name = "temps_30m_s"
+description = "Temps sur 30 m lancé"
+unit = "s"
+universe = [3.5, 5.5]
+[variables.terms]
+court = { kind = "ramp_down", params = [4.0, 4.2] }
+moyen = { kind = "triangle", params = [4.1, 4.3, 4.5] }
+long = { kind = "ramp_up", params = [4.4, 4.6] }
+
+[[variables]]
+name = "sprints_p90"
+description = "Sprints (> 25 km/h) par 90 minutes"
+unit = "sprints/90"
+universe = [0, 40]
+[variables.terms]
+faible = { kind = "ramp_down", params = [10, 15] }
+moyen = { kind = "triangle", params = [12, 18, 24] }
+eleve = { kind = "ramp_up", params = [21, 26] }
+
+# --- mesures dont se déduit l'accélération
+
+[[variables]]
+name = "vitesse_changement_ms2"
+description = "Vitesse de changement (variation de vitesse au démarrage)"
+unit = "m/s²"
+universe = [0, 8]
+[variables.terms]
+faible = { kind = "ramp_down", params = [2.5, 3.5] }
+moyenne = { kind = "triangle", params = [3.0, 4.0, 5.0] }
+elevee = { kind = "ramp_up", params = [4.5, 5.5] }
+
+[[variables]]
+name = "distance_deplacement_m"
+description = "Distance de déplacement en 2 s, départ arrêté"
+unit = "m"
+universe = [4, 14]
+[variables.terms]
+courte = { kind = "ramp_down", params = [7.5, 8.5] }
+moyenne = { kind = "triangle", params = [8.0, 9.5, 11.0] }
+longue = { kind = "ramp_up", params = [10.5, 11.5] }
+
+[[variables]]
+name = "temps_reaction_s"
+description = "Temps de réaction à un signal"
+unit = "s"
+universe = [0.1, 0.6]
+[variables.terms]
+court = { kind = "ramp_down", params = [0.20, 0.25] }
+moyen = { kind = "triangle", params = [0.22, 0.28, 0.34] }
+long = { kind = "ramp_up", params = [0.31, 0.36] }
+
+# --- mesures dont se déduit le tacle (avec tacles_p90, définie plus haut)
+
+[[variables]]
+name = "tacles_reussis_pct"
+description = "Taux de tacles réussis"
+unit = "%"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "ramp_down", params = [50, 60] }
+moyen = { kind = "triangle", params = [55, 65, 75] }
+eleve = { kind = "ramp_up", params = [70, 80] }
+
+[[variables]]
+name = "fautes_p90"
+description = "Fautes commises par 90 minutes"
+unit = "fautes/90"
+universe = [0, 4]
+[variables.terms]
+faible = { kind = "ramp_down", params = [0.8, 1.3] }
+moyen = { kind = "triangle", params = [1.0, 1.6, 2.2] }
+eleve = { kind = "ramp_up", params = [1.9, 2.5] }
+
+# --- les trois variables linguistiques déduites (même échelle, mêmes termes)
+
+[[variables]]
+name = "vitesse"
+description = "Vitesse du joueur (déduite)"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 20, 45] }
+moyenne = { kind = "triangle", params = [25, 50, 75] }
+fort = { kind = "trapezoid", params = [55, 80, 100, 100] }
+
+[[variables]]
+name = "acceleration"
+description = "Accélération du joueur (déduite)"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 20, 45] }
+moyenne = { kind = "triangle", params = [25, 50, 75] }
+fort = { kind = "trapezoid", params = [55, 80, 100, 100] }
+
+[[variables]]
+name = "tacle"
+description = "Qualité de tacle du joueur (déduite)"
+unit = "/100"
+universe = [0, 100]
+[variables.terms]
+faible = { kind = "trapezoid", params = [0, 0, 20, 45] }
+moyenne = { kind = "triangle", params = [25, 50, 75] }
+fort = { kind = "trapezoid", params = [55, 80, 100, 100] }
+
+# --- sortie finale : six niveaux, un triangle centré sur chaque niveau
+
+[[variables]]
+name = "niveau"
+description = "Niveau du joueur (1 = le plus bas, 6 = le plus haut)"
+unit = "/6"
+universe = [0, 7]
+[variables.terms]
+niveau_1 = { kind = "triangle", params = [0, 1, 2] }
+niveau_2 = { kind = "triangle", params = [1, 2, 3] }
+niveau_3 = { kind = "triangle", params = [2, 3, 4] }
+niveau_4 = { kind = "triangle", params = [3, 4, 5] }
+niveau_5 = { kind = "triangle", params = [4, 5, 6] }
+niveau_6 = { kind = "triangle", params = [5, 6, 7] }

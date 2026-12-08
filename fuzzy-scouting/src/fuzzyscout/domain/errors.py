@@ -31,3 +31,26 @@ class MissingAttributesError(ScoutingError):
 
 class DataSourceError(ScoutingError):
     """A data file (CSV, TOML catalogue) is unreadable or malformed."""
+
+
+class KnowledgeEditError(ScoutingError):
+    """A knowledge-base change was rejected (bad path, invalid TOML or invalid knowledge).
+
+    Nothing is written when this error is raised: the knowledge bases on disk stay valid.
+    """
+
+
+class KnowledgeFileNotFoundError(KnowledgeEditError):
+    """No knowledge file at that path."""
+
+
+class InvalidKnowledgePathError(KnowledgeEditError):
+    """The path does not designate a knowledge file inside the knowledge directory."""
+
+
+class ReadOnlyKnowledgeError(ScoutingError):
+    def __init__(self) -> None:
+        super().__init__(
+            "Les bases de connaissances sont en lecture seule (FUZZYSCOUT_READ_ONLY) : "
+            "aucune modification n'est possible."
+        )

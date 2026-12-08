@@ -19,7 +19,13 @@ def client(memory_service: ScoutingService) -> TestClient:
 def test_health_and_reference_endpoints(client: TestClient) -> None:
     assert client.get("/health").json()["status"] == "ok"
     positions = client.get("/positions").json()
-    assert {p["code"] for p in positions} >= {"attaquant", "gardien"}
+    assert {p["code"] for p in positions} >= {
+        "attaquant",
+        "gardien",
+        "lateral",
+        "milieu_defensif",
+        "milieu_offensif",
+    }
     players = client.get("/players").json()
     assert [p["id"] for p in players] == ["S1", "S2", "S3"]
     assert client.get("/players/S1").json()["nom"] == "Buteur Fort"
@@ -87,6 +93,13 @@ def test_knowledge_detail_lists_readable_rules(client: TestClient) -> None:
     first = body["etapes"][0]["regles"][0]
     assert first["id"] == "T1" and first["regle"].startswith("SI ") and 0 < first["poids"] <= 1
     assert client.get("/knowledge/libero").status_code == 404
+    for code, first_rule in (
+        ("lateral", "L1"),
+        ("milieu_defensif", "MD1"),
+        ("milieu_offensif", "MO1"),
+    ):
+        added = client.get(f"/knowledge/{code}").json()
+        assert added["etapes"][0]["regles"][0]["id"] == first_rule
 
 
 def test_web_interface_is_served(client: TestClient) -> None:

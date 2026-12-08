@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 
+from fuzzyscout.application.edit_knowledge import EditKnowledge
 from fuzzyscout.application.scout_command import ScoutCommand
 from fuzzyscout.application.scouting_service import ScoutingService
 from fuzzyscout.config import Settings
@@ -17,6 +18,7 @@ from fuzzyscout.infrastructure.csv_observation_repository import (
     NoObservations,
 )
 from fuzzyscout.infrastructure.csv_player_repository import CsvPlayerRepository
+from fuzzyscout.infrastructure.file_knowledge_repository import FileKnowledgeRepository
 from fuzzyscout.infrastructure.resources import (
     default_knowledge_dir,
     default_observations_csv,
@@ -48,7 +50,19 @@ def build_service(settings: Settings | None = None) -> ScoutingService:
         command = ScoutCommand(
             players, positions, _observations(settings), pipelines.command_pipeline
         )
-    return ScoutingService(players, positions, pipelines, command)
+
+    def refresh() -> None:  # after an edit: rebuild pipelines and the catalogue lazily
+        pipelines.clear()
+        positions.clear()
+
+    editor = EditKnowledge(
+        FileKnowledgeRepository(knowledge_dir),
+        positions,
+        refresh,
+        read_only=settings.read_only,
+        location=str(knowledge_dir),
+    )
+    return ScoutingService(players, positions, pipelines, command, editor)
 
 
 def _observations(settings: Settings) -> ObservationRepository:

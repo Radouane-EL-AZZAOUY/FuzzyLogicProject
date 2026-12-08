@@ -146,9 +146,22 @@ def test_ranking_compares_players_of_the_same_position(command: ScoutCommand) ->
         command.rank("libero")
 
 
+@pytest.mark.parametrize(
+    ("code", "count"), [("lateral", 4), ("milieu_defensif", 3), ("milieu_offensif", 3)]
+)
+def test_added_positions_can_be_ranked_by_level(
+    command: ScoutCommand, code: str, count: int
+) -> None:
+    report = command.rank(code)
+    assert report.candidates == count and len(report.entries) == count and not report.skipped
+    assert {entry.player.position for entry in report.entries} == {code}
+    values = [entry.level_value for entry in report.entries]
+    assert values == sorted(values, reverse=True)
+
+
 def test_packaged_dataset_is_fully_evaluated_and_partly_imprecise(command: ScoutCommand) -> None:
     report = command.rank()
-    assert report.candidates == 40 and len(report.entries) == 40
+    assert report.candidates == 50 and len(report.entries) == 50
     assert {entry.level for entry in report.entries} == {1, 2, 3, 4, 5, 6}
     kinds = {type(value) for entry in report.entries for value in entry.observations.values()}
     assert kinds == {float, Interval, Category}
@@ -270,7 +283,7 @@ def test_api_command_endpoints(sample_service: ScoutingService) -> None:
     assert ranking["poste"]["code"] == "gardien" and ranking["classes"] == 6
     assert [entry["rang"] for entry in ranking["classement"]] == list(range(1, 7))
     everyone = client.post("/commande/classements", json={}).json()
-    assert everyone["poste"] is None and everyone["candidats"] == 40
+    assert everyone["poste"] is None and everyone["candidats"] == 50
     assert client.post("/commande/classements", json={"position": "x"}).status_code == 404
 
 

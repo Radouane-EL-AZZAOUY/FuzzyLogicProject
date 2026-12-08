@@ -20,3 +20,6 @@ Thumbs.db
 
 # Local config
 .env
+
+# sauvegardes de l'éditeur des bases de connaissances
+.backups/

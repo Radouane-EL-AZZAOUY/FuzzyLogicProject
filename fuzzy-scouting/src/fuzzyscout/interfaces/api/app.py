@@ -15,7 +15,7 @@ Design notes:
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from fuzzyengine import EvaluationError, FuzzyEngineError, parse_observation
 from fuzzyscout import __version__
+from fuzzyscout.application.edit_knowledge import EditKnowledge
 from fuzzyscout.application.rank_players import RankingRequest
 from fuzzyscout.application.scout_command import ScoutCommand
 from fuzzyscout.application.scouting_service import ScoutingService
@@ -30,9 +31,13 @@ from fuzzyscout.bootstrap import build_service
 from fuzzyscout.config import Settings
 from fuzzyscout.domain.errors import (
     DataSourceError,
+    InvalidKnowledgePathError,
+    KnowledgeEditError,
+    KnowledgeFileNotFoundError,
     MissingAttributesError,
     PlayerNotFoundError,
     PositionNotFoundError,
+    ReadOnlyKnowledgeError,
     ScoutingError,
 )
 from fuzzyscout.domain.filters import RankingFilters
@@ -68,14 +73,59 @@ def get_command(svc: Service) -> ScoutCommand:
 Command = Annotated[ScoutCommand, Depends(get_command)]
 
 
+class EditorUnavailableError(ScoutingError):
+    def __init__(self) -> None:
+        super().__init__("L'éditeur des bases de connaissances n'est pas disponible.")
+
+
+def get_editor(svc: Service) -> EditKnowledge:
+    if svc.editor is None:
+        raise EditorUnavailableError
+    return svc.editor
+
+
+Editor = Annotated[EditKnowledge, Depends(get_editor)]
+
+
 def _status_for(exc: ScoutingError) -> int:
-    if isinstance(exc, PlayerNotFoundError | PositionNotFoundError | CommandUnavailableError):
+    if isinstance(
+        exc,
+        PlayerNotFoundError
+        | PositionNotFoundError
+        | CommandUnavailableError
+        | EditorUnavailableError
+        | KnowledgeFileNotFoundError,
+    ):
         return 404
+    if isinstance(exc, ReadOnlyKnowledgeError):
+        return 403
+    if isinstance(exc, InvalidKnowledgePathError):
+        return 400
+    if isinstance(exc, KnowledgeEditError):
+        return 422
     if isinstance(exc, MissingAttributesError):
         return 422
     if isinstance(exc, DataSourceError):
         return 500  # server-side data problem, not the client's fault
     return 400
+
+
+def _invalid(
+    exc: KnowledgeEditError,
+    editor: EditKnowledge,
+    path: str,
+    text: str | None,
+    document: dict[str, Any] | None,
+) -> JSONResponse:
+    """A rejected change: the error, plus the candidate text/document when it can be read
+    (so that the form and the raw TOML view stay in sync)."""
+    content: dict[str, Any] = {"detail": str(exc)}
+    try:
+        candidate = editor.candidate(path, text, document)
+        content.update(texte=candidate.text, document=candidate.document)
+    except KnowledgeEditError:
+        pass
+    return JSONResponse(status_code=_status_for(exc), content=content)
 
 
 def create_app(
@@ -280,5 +330,114 @@ def create_app(
         return schemas.as_model(
             schemas.CommandRankingOut, presenters.command_ranking_to_dict(report)
         )
+
+    # ------------------------------------------------------------- knowledge-base editor
+
+    editor_tag = "édition des connaissances"
+    edit_errors: dict[int | str, dict[str, Any]] = {
+        400: {"model": schemas.ErrorOut},
+        403: {"model": schemas.ErrorOut},
+        422: {"model": schemas.ErrorOut},
+    }
+
+    @app.get("/editeur", response_model=schemas.EditorOut, tags=[editor_tag])
+    def editor_info(editor: Editor) -> schemas.EditorOut:
+        """Fichiers éditables (avec les postes qui les utilisent), formes et options."""
+        return schemas.as_model(
+            schemas.EditorOut,
+            presenters.editor_to_dict(editor.files(), editor.read_only, editor.location),
+        )
+
+    @app.get(
+        "/editeur/fichiers/{chemin:path}",
+        response_model=schemas.KnowledgeDocumentOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_read(chemin: str, editor: Editor) -> schemas.KnowledgeDocumentOut:
+        """Texte TOML brut et document structuré d'un fichier."""
+        return schemas.as_model(
+            schemas.KnowledgeDocumentOut, presenters.knowledge_document_to_dict(editor.read(chemin))
+        )
+
+    @app.post(
+        "/editeur/valider",
+        response_model=schemas.KnowledgeCheckOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_check(
+        body: schemas.KnowledgeCheckIn, editor: Editor
+    ) -> schemas.KnowledgeCheckOut | JSONResponse:
+        """Valide toute la base avec cette version du fichier, sans rien écrire. En cas
+        d'erreur (422), la réponse garde `texte` et `document` quand le fichier se lit."""
+        try:
+            doc = editor.preview(body.chemin, body.texte, body.document)
+        except KnowledgeEditError as exc:
+            return _invalid(exc, editor, body.chemin, body.texte, body.document)
+        return schemas.KnowledgeCheckOut(valide=True, texte=doc.text, document=doc.document)
+
+    @app.put(
+        "/editeur/fichiers/{chemin:path}",
+        response_model=schemas.KnowledgeDocumentOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_save(
+        chemin: str, body: schemas.KnowledgeChangeIn, editor: Editor
+    ) -> schemas.KnowledgeDocumentOut | JSONResponse:
+        """Crée ou remplace un fichier (validé, écrit atomiquement, version précédente gardée)."""
+        try:
+            doc = editor.save(chemin, body.texte, body.document)
+        except KnowledgeEditError as exc:
+            return _invalid(exc, editor, chemin, body.texte, body.document)
+        return schemas.as_model(
+            schemas.KnowledgeDocumentOut, presenters.knowledge_document_to_dict(doc)
+        )
+
+    @app.delete(
+        "/editeur/fichiers/{chemin:path}",
+        response_model=schemas.DeletedOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_delete(chemin: str, editor: Editor) -> schemas.DeletedOut:
+        """Supprime un fichier qui n'est utilisé par aucun poste."""
+        editor.delete(chemin)
+        return schemas.DeletedOut(supprime=chemin)
+
+    @app.post(
+        "/editeur/postes",
+        response_model=schemas.PositionCreatedOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_add_position(
+        body: schemas.PositionCreateIn, editor: Editor
+    ) -> schemas.PositionCreatedOut:
+        """Ajoute un poste (sa technique est créée depuis `modele` si `etapes` est vide)."""
+        entry, created = editor.add_position(
+            body.code, body.libelle, body.description, body.etapes or None, body.modele
+        )
+        poste = {
+            "code": entry["code"],
+            "libelle": entry["label"],
+            "description": entry["description"],
+            "etapes": entry["stages"],
+        }
+        return schemas.as_model(
+            schemas.PositionCreatedOut, {"poste": poste, "fichiers_crees": created}
+        )
+
+    @app.delete(
+        "/editeur/postes/{code}",
+        response_model=schemas.DeletedOut,
+        responses=edit_errors,
+        tags=[editor_tag],
+    )
+    def editor_remove_position(code: str, editor: Editor) -> schemas.DeletedOut:
+        """Retire un poste du catalogue (ses fichiers d'étapes sont conservés)."""
+        editor.remove_position(code)
+        return schemas.DeletedOut(supprime=code)
 
     return app

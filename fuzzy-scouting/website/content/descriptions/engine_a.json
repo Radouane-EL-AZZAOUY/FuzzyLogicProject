@@ -1,0 +1,820 @@
+{
+  "src/fuzzyengine/__init__.py": {
+    "summary": {
+      "fr": "Point d'entrée du paquet <code>fuzzyengine</code> : il ré-exporte l'API publique stable du moteur d'inférence floue (définitions, logique, exécution, observations, texte) et déclare sa version.",
+      "en": "Entry point of the <code>fuzzyengine</code> package: it re-exports the stable public API of the fuzzy inference engine (definitions, logic, execution, observations, text) and declares its version.",
+      "ar": "نقطة الدخول إلى الحزمة <code>fuzzyengine</code>: تعيد تصدير الواجهة البرمجية العامة المستقرة لمحرّك الاستدلال الضبابي (التعريفات، المنطق، التنفيذ، الملاحظات، النصوص) وتعلن عن إصداره."
+    },
+    "details": {
+      "fr": "Ce module ne contient aucune logique : il joue le rôle de façade en important les symboles des sous-modules, afin que les applications (<code>fuzzyscout</code>, <code>fuzzyirrigation</code>) écrivent simplement <code>from fuzzyengine import ...</code> sans dépendre de l'organisation interne. Sa docstring regroupe l'API en cinq familles :<ul><li><strong>définitions</strong> : <code>Universe</code>, les fonctions d'appartenance (<code>Triangular</code>, <code>Trapezoidal</code>, <code>RampUp</code>, <code>RampDown</code>, <code>Gaussian</code>, <code>Singleton</code>, fabrique <code>membership_from_spec</code>), <code>FuzzySet</code>, <code>LinguisticVariable</code> ;</li><li><strong>logique</strong> : formules <code>Atom</code>, <code>Not</code>, <code>And</code>, <code>Or</code>, règles <code>Rule</code>, <code>Consequent</code>, <code>RuleBase</code> et familles d'opérateurs <code>ZADEH</code>, <code>PROBABILISTIC</code>, <code>LUKASIEWICZ</code> ;</li><li><strong>exécution</strong> : <code>FuzzySystem</code>, <code>FuzzySystemBuilder</code>, <code>FuzzyPipeline</code>, <code>MamdaniInference</code> et les défuzzifieurs <code>Centroid</code>, <code>Bisector</code>, <code>MeanOfMaximum</code> ;</li><li><strong>observations</strong> : <code>Interval</code>, <code>Category</code>, <code>Degrees</code>, le type <code>Observation</code> et <code>parse_observation</code> ;</li><li><strong>texte</strong> : <code>parse_rule</code>, <code>parse_formula</code>, les syntaxes <code>FRENCH</code> / <code>ENGLISH</code>, les chargeurs TOML <code>load_system</code>, <code>load_pipeline</code>, <code>load_library</code> et les explications <code>explain_result</code>, <code>explain_pipeline</code>.</li></ul>Toute la hiérarchie d'exceptions (<code>FuzzyEngineError</code> et ses sous-classes) est également exportée. Les éléments plus internes (modificateurs, t-normes individuelles, <code>Fuzzifier</code>, registres) restent accessibles par leurs sous-modules.",
+      "en": "This module holds no logic: it acts as a facade that imports symbols from the sub-modules, so that applications (<code>fuzzyscout</code>, <code>fuzzyirrigation</code>) can simply write <code>from fuzzyengine import ...</code> without depending on the internal layout. Its docstring groups the API into five families:<ul><li><strong>definitions</strong>: <code>Universe</code>, the membership functions (<code>Triangular</code>, <code>Trapezoidal</code>, <code>RampUp</code>, <code>RampDown</code>, <code>Gaussian</code>, <code>Singleton</code>, factory <code>membership_from_spec</code>), <code>FuzzySet</code>, <code>LinguisticVariable</code>;</li><li><strong>logic</strong>: formulas <code>Atom</code>, <code>Not</code>, <code>And</code>, <code>Or</code>, rules <code>Rule</code>, <code>Consequent</code>, <code>RuleBase</code> and the operator families <code>ZADEH</code>, <code>PROBABILISTIC</code>, <code>LUKASIEWICZ</code>;</li><li><strong>execution</strong>: <code>FuzzySystem</code>, <code>FuzzySystemBuilder</code>, <code>FuzzyPipeline</code>, <code>MamdaniInference</code> and the defuzzifiers <code>Centroid</code>, <code>Bisector</code>, <code>MeanOfMaximum</code>;</li><li><strong>observations</strong>: <code>Interval</code>, <code>Category</code>, <code>Degrees</code>, the <code>Observation</code> type and <code>parse_observation</code>;</li><li><strong>text</strong>: <code>parse_rule</code>, <code>parse_formula</code>, the <code>FRENCH</code> / <code>ENGLISH</code> syntaxes, the TOML loaders <code>load_system</code>, <code>load_pipeline</code>, <code>load_library</code> and the explanation helpers <code>explain_result</code>, <code>explain_pipeline</code>.</li></ul>The whole exception hierarchy (<code>FuzzyEngineError</code> and its subclasses) is exported too. More internal pieces (modifiers, individual t-norms, <code>Fuzzifier</code>, registries) remain reachable through their own sub-modules.",
+      "ar": "لا يحتوي هذا الملف على أي منطق: فهو يؤدي دور الواجهة الموحّدة (facade) باستيراد الرموز من الوحدات الفرعية، كي تكتب التطبيقات (<code>fuzzyscout</code> و<code>fuzzyirrigation</code>) ببساطة <code>from fuzzyengine import ...</code> دون الاعتماد على التنظيم الداخلي للحزمة. وتصنّف سلسلة التوثيق الواجهة إلى خمس عائلات:<ul><li><strong>التعريفات</strong>: <code>Universe</code>، ودوال الانتماء (<code>Triangular</code> و<code>Trapezoidal</code> و<code>RampUp</code> و<code>RampDown</code> و<code>Gaussian</code> و<code>Singleton</code> والمصنع <code>membership_from_spec</code>)، و<code>FuzzySet</code> و<code>LinguisticVariable</code>؛</li><li><strong>المنطق</strong>: الصيغ <code>Atom</code> و<code>Not</code> و<code>And</code> و<code>Or</code>، والقواعد <code>Rule</code> و<code>Consequent</code> و<code>RuleBase</code>، وعائلات المؤثرات <code>ZADEH</code> و<code>PROBABILISTIC</code> و<code>LUKASIEWICZ</code>؛</li><li><strong>التنفيذ</strong>: <code>FuzzySystem</code> و<code>FuzzySystemBuilder</code> و<code>FuzzyPipeline</code> و<code>MamdaniInference</code>، ومُزيلات التضبيب <code>Centroid</code> و<code>Bisector</code> و<code>MeanOfMaximum</code>؛</li><li><strong>الملاحظات</strong>: <code>Interval</code> و<code>Category</code> و<code>Degrees</code> والنوع <code>Observation</code> والدالة <code>parse_observation</code>؛</li><li><strong>النصوص</strong>: <code>parse_rule</code> و<code>parse_formula</code>، والصيغتان <code>FRENCH</code> / <code>ENGLISH</code>، ومُحمِّلات TOML <code>load_system</code> و<code>load_pipeline</code> و<code>load_library</code>، ودوال التفسير <code>explain_result</code> و<code>explain_pipeline</code>.</li></ul>كما تُصدَّر شجرة الاستثناءات كاملة (<code>FuzzyEngineError</code> وأصنافها الفرعية). أما العناصر الأكثر داخلية (المُعدِّلات، والمعايير المثلثية المنفردة، و<code>Fuzzifier</code>، والسجلات) فتبقى متاحة عبر وحداتها الفرعية."
+    },
+    "symbols": {
+      "__version__": {
+        "fr": "Chaîne de version du moteur (<code>0.1.0</code>), identique à la version déclarée dans <code>pyproject.toml</code> et à celles de <code>fuzzyscout</code> et <code>fuzzyirrigation</code>.",
+        "en": "Version string of the engine (<code>0.1.0</code>), identical to the version declared in <code>pyproject.toml</code> and to those of <code>fuzzyscout</code> and <code>fuzzyirrigation</code>.",
+        "ar": "سلسلة إصدار المحرّك (<code>0.1.0</code>)، مطابقة للإصدار المصرَّح به في <code>pyproject.toml</code> ولإصدارَي <code>fuzzyscout</code> و<code>fuzzyirrigation</code>."
+      },
+      "__all__": {
+        "fr": "Liste explicite et triée des 58 noms publics (classes, fonctions, constantes) exportés par <code>from fuzzyengine import *</code>. Elle documente le périmètre de l'API stable et indique aux linters et vérificateurs de types que ces ré-exports sont intentionnels.",
+        "en": "Explicit, sorted list of the 58 public names (classes, functions, constants) exported by <code>from fuzzyengine import *</code>. It documents the scope of the stable API and tells linters and type checkers that these re-exports are intentional.",
+        "ar": "قائمة صريحة ومرتّبة بالأسماء العامة الـ58 (أصناف ودوال وثوابت) التي يصدّرها <code>from fuzzyengine import *</code>. توثّق حدود الواجهة البرمجية المستقرة وتُعلم أدوات الفحص ومدقّقات الأنواع بأن إعادة التصدير هذه مقصودة."
+      }
+    }
+  },
+  "src/fuzzyengine/console.py": {
+    "summary": {
+      "fr": "Utilitaire de console partagé par les interfaces en ligne de commande construites sur le moteur : il force l'encodage UTF-8 des sorties standard.",
+      "en": "Console helper shared by the command-line interfaces built on the engine: it forces UTF-8 encoding on the standard output streams.",
+      "ar": "أداة مساعدة للطرفية تتشاركها واجهات سطر الأوامر المبنية على المحرّك: تفرض ترميز UTF-8 على مجاري الإخراج القياسية."
+    },
+    "details": {
+      "fr": "Les règles des bases de connaissances et les explications produites par le moteur sont rédigées en français accentué (par exemple <code>vitesse EST très rapide</code>). Sous Windows, la console utilise par défaut une page de code héritée (<code>cp1252</code>) et l'affichage de tels caractères peut lever <code>UnicodeEncodeError</code>. Le module expose une seule fonction, <code>ensure_utf8_console</code>, appelée au début de <code>main()</code> dans <code>fuzzyscout.interfaces.cli</code> et <code>fuzzyirrigation.cli</code>. Il ne dépend que de la bibliothèque standard (<code>sys</code>, <code>contextlib</code>) et reste sans effet sur les flux qui ne savent pas se reconfigurer.",
+      "en": "Knowledge-base rules and the explanations produced by the engine are written in accented French (for example <code>vitesse EST très rapide</code>). On Windows the console defaults to a legacy code page (<code>cp1252</code>), and printing such characters may raise <code>UnicodeEncodeError</code>. The module exposes a single function, <code>ensure_utf8_console</code>, called at the start of <code>main()</code> in <code>fuzzyscout.interfaces.cli</code> and <code>fuzzyirrigation.cli</code>. It depends only on the standard library (<code>sys</code>, <code>contextlib</code>) and has no effect on streams that cannot be reconfigured.",
+      "ar": "تُكتب قواعد قواعد المعرفة والتفسيرات التي يُنتجها المحرّك بالفرنسية مع الحروف المُشكَّلة (مثل <code>vitesse EST très rapide</code>). وفي نظام Windows تستخدم الطرفية افتراضيًا صفحة ترميز قديمة (<code>cp1252</code>)، فقد تؤدي طباعة هذه الحروف إلى الاستثناء <code>UnicodeEncodeError</code>. يعرض الملف دالة واحدة هي <code>ensure_utf8_console</code>، تُستدعى في بداية <code>main()</code> داخل <code>fuzzyscout.interfaces.cli</code> و<code>fuzzyirrigation.cli</code>. ولا يعتمد إلا على المكتبة القياسية (<code>sys</code> و<code>contextlib</code>)، ولا أثر له على المجاري التي لا تقبل إعادة الضبط."
+    },
+    "symbols": {
+      "ensure_utf8_console": {
+        "fr": "Reconfigure <code>sys.stdout</code> et <code>sys.stderr</code> avec <code>encoding='utf-8'</code> et <code>errors='replace'</code>, de sorte qu'un caractère non affichable soit remplacé au lieu de lever une exception. Les flux dépourvus de méthode <code>reconfigure</code> sont ignorés, et les <code>ValueError</code> / <code>OSError</code> des flux exotiques ou fermés sont silencieusement absorbées ; la fonction ne renvoie rien.",
+        "en": "Reconfigures <code>sys.stdout</code> and <code>sys.stderr</code> with <code>encoding='utf-8'</code> and <code>errors='replace'</code>, so an unprintable character is substituted instead of raising. Streams without a <code>reconfigure</code> method are skipped, and <code>ValueError</code> / <code>OSError</code> from exotic or closed streams are silently suppressed; the function returns nothing.",
+        "ar": "تعيد ضبط <code>sys.stdout</code> و<code>sys.stderr</code> بالخيارين <code>encoding='utf-8'</code> و<code>errors='replace'</code>، بحيث يُستبدل الحرف غير القابل للعرض بدل إطلاق استثناء. تتجاهل المجاري التي لا تملك التابع <code>reconfigure</code>، وتكتم بصمت استثناءات <code>ValueError</code> / <code>OSError</code> الصادرة عن المجاري الغريبة أو المغلقة؛ ولا تُعيد أي قيمة."
+      }
+    }
+  },
+  "src/fuzzyengine/exceptions.py": {
+    "summary": {
+      "fr": "Hiérarchie des exceptions du moteur flou : toutes dérivent de <code>FuzzyEngineError</code>, ce qui permet aux appelants d'intercepter un seul type à la frontière de la bibliothèque.",
+      "en": "Exception hierarchy of the fuzzy engine: every error derives from <code>FuzzyEngineError</code>, so callers can catch a single type at the library boundary.",
+      "ar": "شجرة استثناءات المحرّك الضبابي: جميعها مشتقّة من <code>FuzzyEngineError</code>، مما يتيح للمستدعين اعتراض نوع واحد عند حدود المكتبة."
+    },
+    "details": {
+      "fr": "Le module définit une racine et quatre sous-classes selon la phase où l'erreur survient :<ul><li><code>DefinitionError</code> : définition invalide (paramètres d'une fonction d'appartenance, univers, variable, nom d'opérateur ou de modificateur inconnu) ;</li><li><code>KnowledgeBaseError</code> : base de règles incohérente avec ses variables (variable ou terme inconnu) ;</li><li><code>ParseError</code> : texte du DSL de règles illisible, avec position ligne/colonne ;</li><li><code>EvaluationError</code> : échec à l'exécution (entrée manquante, valeur non numérique ou non finie, observation mal formée, catégorie inconnue).</li></ul>Les messages sont rédigés en français. Les interfaces s'appuient sur cette hiérarchie : la CLI de <code>fuzzyscout</code> intercepte <code>FuzzyEngineError</code> pour afficher un message propre, et l'API FastAPI traduit <code>EvaluationError</code> en HTTP 422 et toute autre <code>FuzzyEngineError</code> en HTTP 500.",
+      "en": "The module defines one root and four subclasses, according to the phase in which the error occurs:<ul><li><code>DefinitionError</code>: invalid definition (membership-function parameters, universe, variable, unknown operator or modifier name);</li><li><code>KnowledgeBaseError</code>: rule base inconsistent with its variables (unknown variable or term);</li><li><code>ParseError</code>: unreadable rule-DSL text, with a line/column position;</li><li><code>EvaluationError</code>: run-time failure (missing input, non-numeric or non-finite value, malformed observation, unknown category).</li></ul>Messages are written in French. The interfaces rely on this hierarchy: the <code>fuzzyscout</code> CLI catches <code>FuzzyEngineError</code> to print a clean message, and the FastAPI API maps <code>EvaluationError</code> to HTTP 422 and any other <code>FuzzyEngineError</code> to HTTP 500.",
+      "ar": "يعرّف الملف صنفًا جذريًا وأربعة أصناف فرعية بحسب المرحلة التي يقع فيها الخطأ:<ul><li><code>DefinitionError</code>: تعريف غير صالح (معاملات دالة انتماء، أو مجال خطاب، أو متغير، أو اسم مؤثر أو مُعدِّل مجهول)؛</li><li><code>KnowledgeBaseError</code>: قاعدة قواعد غير متّسقة مع متغيراتها (متغير أو حدّ مجهول)؛</li><li><code>ParseError</code>: نص بلغة القواعد (DSL) تعذّر تحليله، مع موضع السطر والعمود؛</li><li><code>EvaluationError</code>: إخفاق أثناء التنفيذ (مُدخل ناقص، قيمة غير عددية أو غير منتهية، ملاحظة مشوّهة، فئة مجهولة).</li></ul>الرسائل مكتوبة بالفرنسية. وتعتمد الواجهات على هذه الشجرة: فواجهة سطر الأوامر في <code>fuzzyscout</code> تعترض <code>FuzzyEngineError</code> لعرض رسالة نظيفة، وواجهة FastAPI تحوّل <code>EvaluationError</code> إلى HTTP 422 وأي <code>FuzzyEngineError</code> آخر إلى HTTP 500."
+    },
+    "symbols": {
+      "FuzzyEngineError": {
+        "fr": "Classe de base de toutes les erreurs du moteur (hérite de <code>Exception</code>) ; intercepter ce seul type suffit pour capturer n'importe quelle erreur levée par <code>fuzzyengine</code>.",
+        "en": "Base class of every engine error (inherits from <code>Exception</code>); catching this single type is enough to trap any error raised by <code>fuzzyengine</code>.",
+        "ar": "الصنف الأساسي لجميع أخطاء المحرّك (يرث من <code>Exception</code>)؛ يكفي اعتراض هذا النوع وحده لالتقاط أي خطأ يطلقه <code>fuzzyengine</code>."
+      },
+      "DefinitionError": {
+        "fr": "Signale un élément mal défini : paramètres de fonction d'appartenance non croissants ou non numériques, univers avec <code>lower &gt;= upper</code>, libellé vide, terme dupliqué, forme, famille d'opérateurs ou modificateur inconnus.",
+        "en": "Signals an ill-defined element: non-increasing or non-numeric membership-function parameters, a universe with <code>lower &gt;= upper</code>, an empty label, a duplicated term, or an unknown shape, operator family or modifier.",
+        "ar": "يشير إلى عنصر سيّئ التعريف: معاملات دالة انتماء غير متزايدة أو غير عددية، أو مجال خطاب يحقّق <code>lower &gt;= upper</code>، أو تسمية فارغة، أو حدّ مكرّر، أو شكل أو عائلة مؤثرات أو مُعدِّل مجهول."
+      },
+      "KnowledgeBaseError": {
+        "fr": "Signale une base de règles incohérente avec ses variables, par exemple une règle citant une variable ou un terme inconnu ; levée notamment par <code>LinguisticVariable.term</code> et la validation des règles.",
+        "en": "Signals a rule base inconsistent with its variables, e.g. a rule citing an unknown variable or term; raised in particular by <code>LinguisticVariable.term</code> and by rule validation.",
+        "ar": "يشير إلى قاعدة قواعد غير متّسقة مع متغيراتها، كقاعدة تذكر متغيرًا أو حدًّا مجهولًا؛ يُطلَق خصوصًا من <code>LinguisticVariable.term</code> ومن التحقق من صحة القواعد."
+      },
+      "ParseError": {
+        "fr": "Signale qu'un texte du langage de règles (DSL bilingue) n'a pas pu être analysé ; levée par l'analyseur lexical et l'analyseur syntaxique et porte les attributs <code>line</code> et <code>column</code> de l'erreur.",
+        "en": "Signals that rule-language text (bilingual DSL) could not be parsed; raised by the lexer and the parser and carries the <code>line</code> and <code>column</code> attributes of the error.",
+        "ar": "يشير إلى تعذّر تحليل نص بلغة القواعد (DSL ثنائية اللغة)؛ يُطلقه المحلل المعجمي والمحلل النحوي، ويحمل السمتين <code>line</code> و<code>column</code> لموضع الخطأ."
+      },
+      "ParseError.__init__": {
+        "fr": "Construit le message en ajoutant le suffixe <code>(ligne L, colonne C)</code> uniquement lorsque <code>line</code> est non nul (0 signifie position inconnue), puis mémorise <code>line</code> et <code>column</code> comme attributs.",
+        "en": "Builds the message by appending the suffix <code>(ligne L, colonne C)</code> only when <code>line</code> is non-zero (0 means unknown position), then stores <code>line</code> and <code>column</code> as attributes.",
+        "ar": "يبني الرسالة بإضافة اللاحقة <code>(ligne L, colonne C)</code> فقط عندما تكون <code>line</code> غير صفرية (القيمة 0 تعني موضعًا مجهولًا)، ثم يحفظ <code>line</code> و<code>column</code> كسمتين."
+      },
+      "EvaluationError": {
+        "fr": "Signale qu'un système n'a pas pu être évalué : entrée manquante, valeur non numérique, NaN ou infinie, intervalle inversé, degré hors de <code>[0, 1]</code>, catégorie ou terme inconnu dans une observation.",
+        "en": "Signals that a system could not be evaluated: missing input, non-numeric, NaN or infinite value, reversed interval, degree outside <code>[0, 1]</code>, or unknown category or term in an observation.",
+        "ar": "يشير إلى تعذّر تقييم نظام: مُدخل ناقص، أو قيمة غير عددية أو NaN أو لانهائية، أو مجال معكوس، أو درجة خارج <code>[0, 1]</code>، أو فئة أو حدّ مجهول في ملاحظة."
+      }
+    }
+  },
+  "src/fuzzyengine/membership.py": {
+    "summary": {
+      "fr": "Fonctions d'appartenance <code>μ : ℝ → [0, 1]</code> du moteur (triangle, trapèze, rampes, gaussienne, singleton), avec un registre et une fabrique qui les construisent par nom depuis les fichiers de configuration.",
+      "en": "The engine's membership functions <code>μ : ℝ → [0, 1]</code> (triangle, trapezoid, ramps, Gaussian, singleton), with a registry and a factory that build them by name from configuration files.",
+      "ar": "دوال الانتماء في المحرّك <code>μ : ℝ → [0, 1]</code> (مثلث، شبه منحرف، منحدران، غاوسية، مفردة)، مع سجلّ ومصنع يبنيانها بالاسم انطلاقًا من ملفات الإعداد."
+    },
+    "details": {
+      "fr": "Une fonction d'appartenance généralise la fonction caractéristique d'un ensemble classique (qui ne prend que 0 et 1). Le module applique le patron <strong>Stratégie</strong> : <code>MembershipFunction</code> est une classe abstraite appelable, et chaque forme concrète est une dataclass immuable (<code>frozen=True, slots=True</code>) qui valide ses paramètres dans <code>__post_init__</code> et lève <code>DefinitionError</code> en cas d'incohérence.<ul><li><code>Triangular(a, b, c)</code>, <code>Trapezoidal(a, b, c, d)</code> : formes linéaires par morceaux, paramètres croissants et base non nulle ;</li><li><code>RampUp(a, b)</code> / <code>RampDown(a, b)</code> : épaules droite et gauche, avec <code>a &lt; b</code> ;</li><li><code>Gaussian(mean, sigma)</code> : cloche avec <code>sigma &gt; 0</code> ;</li><li><code>Singleton(value)</code> : valeur nette, à éviter en sortie Mamdani car invisible pour un défuzzifieur sur grille si elle ne tombe pas sur un point d'échantillonnage.</li></ul>Le principe ouvert/fermé est respecté via <code>MEMBERSHIP_REGISTRY</code> (attribut de classe <code>kind</code> vers classe) : <code>membership_from_spec</code> s'en sert pour instancier une forme à partir d'un nom et d'une liste de nombres, ce qu'utilise le chargeur TOML pour construire les termes. La méthode <code>parameters()</code> expose les points de rupture, exploités par <code>__str__</code>, par la fuzzification d'intervalles (supremum exact) et par les présentateurs qui tracent les courbes.",
+      "en": "A membership function generalises the characteristic function of a classical set (which only takes 0 and 1). The module applies the <strong>Strategy</strong> pattern: <code>MembershipFunction</code> is an abstract callable class, and each concrete shape is an immutable dataclass (<code>frozen=True, slots=True</code>) that validates its parameters in <code>__post_init__</code> and raises <code>DefinitionError</code> when they are inconsistent.<ul><li><code>Triangular(a, b, c)</code>, <code>Trapezoidal(a, b, c, d)</code>: piecewise-linear shapes, increasing parameters and a non-zero base;</li><li><code>RampUp(a, b)</code> / <code>RampDown(a, b)</code>: right and left shoulders, with <code>a &lt; b</code>;</li><li><code>Gaussian(mean, sigma)</code>: bell curve with <code>sigma &gt; 0</code>;</li><li><code>Singleton(value)</code>: crisp value, to be avoided for Mamdani outputs because a grid-based defuzzifier cannot see it unless it falls on a sample point.</li></ul>The open/closed principle is honoured through <code>MEMBERSHIP_REGISTRY</code> (class attribute <code>kind</code> to class): <code>membership_from_spec</code> uses it to instantiate a shape from a name and a list of numbers, which is how the TOML loader builds terms. The <code>parameters()</code> method exposes the breakpoints, used by <code>__str__</code>, by interval fuzzification (exact supremum) and by the presenters that draw the curves.",
+      "ar": "تعمّم دالة الانتماء الدالة المميِّزة للمجموعة الكلاسيكية (التي لا تأخذ إلا 0 و1). يطبّق الملف نمط <strong>الاستراتيجية</strong>: فـ<code>MembershipFunction</code> صنف مجرّد قابل للاستدعاء، وكل شكل ملموس هو صنف بيانات غير قابل للتعديل (<code>frozen=True, slots=True</code>) يتحقق من معاملاته في <code>__post_init__</code> ويطلق <code>DefinitionError</code> عند عدم اتساقها.<ul><li><code>Triangular(a, b, c)</code> و<code>Trapezoidal(a, b, c, d)</code>: أشكال خطية متعددة القطع، بمعاملات متزايدة وقاعدة غير منعدمة؛</li><li><code>RampUp(a, b)</code> / <code>RampDown(a, b)</code>: كتفان أيمن وأيسر، بشرط <code>a &lt; b</code>؛</li><li><code>Gaussian(mean, sigma)</code>: منحنى جرسي بشرط <code>sigma &gt; 0</code>؛</li><li><code>Singleton(value)</code>: قيمة حادّة، يُستحسن تجنّبها في مخرجات ماماداني لأن مُزيل التضبيب القائم على شبكة لا يراها ما لم تقع على نقطة من نقاط العيّنة.</li></ul>ويُحترم مبدأ الانفتاح/الانغلاق عبر <code>MEMBERSHIP_REGISTRY</code> (من سمة الصنف <code>kind</code> إلى الصنف): تستعمله <code>membership_from_spec</code> لإنشاء شكل من اسم وقائمة أعداد، وبهذه الطريقة يبني مُحمِّل TOML الحدود اللغوية. ويكشف التابع <code>parameters()</code> نقاط الانكسار، التي يستعملها <code>__str__</code> وتضبيب المجالات (للحصول على الحدّ الأعلى بدقة) والمُقدِّمات التي ترسم المنحنيات."
+    },
+    "symbols": {
+      "MembershipFunction": {
+        "fr": "Classe abstraite (<code>ABC</code>) de toute fonction d'appartenance, vue comme une stratégie appelable ; l'attribut de classe <code>kind</code> (ici <code>abstract</code>) donne le nom de la forme utilisé par le registre et par <code>__str__</code>.",
+        "en": "Abstract base class (<code>ABC</code>) of every membership function, seen as a callable strategy; the class attribute <code>kind</code> (here <code>abstract</code>) gives the shape name used by the registry and by <code>__str__</code>.",
+        "ar": "الصنف المجرّد (<code>ABC</code>) لكل دالة انتماء، بوصفها استراتيجية قابلة للاستدعاء؛ وتعطي سمة الصنف <code>kind</code> (هنا <code>abstract</code>) اسم الشكل الذي يستعمله السجلّ و<code>__str__</code>."
+      },
+      "MembershipFunction.__call__": {
+        "fr": "Méthode abstraite : renvoie le degré d'appartenance de <code>x</code>, toujours compris dans <code>[0, 1]</code>.",
+        "en": "Abstract method: returns the membership degree of <code>x</code>, always within <code>[0, 1]</code>.",
+        "ar": "تابع مجرّد: يُعيد درجة انتماء <code>x</code>، وتكون دائمًا ضمن <code>[0, 1]</code>."
+      },
+      "MembershipFunction.parameters": {
+        "fr": "Méthode abstraite : renvoie le tuple des paramètres de forme dans l'ordre attendu par <code>membership_from_spec</code> ; ce sont aussi les points de rupture exploités par la fuzzification d'intervalles et par les graphiques.",
+        "en": "Abstract method: returns the tuple of shape parameters in the order expected by <code>membership_from_spec</code>; they are also the breakpoints used by interval fuzzification and by the charts.",
+        "ar": "تابع مجرّد: يُعيد صفّ معاملات الشكل بالترتيب الذي تنتظره <code>membership_from_spec</code>؛ وهي أيضًا نقاط الانكسار التي يستعملها تضبيب المجالات والرسوم البيانية."
+      },
+      "MembershipFunction.__str__": {
+        "fr": "Rend la forme sous la forme <code>kind(p1, p2, ...)</code> avec un formatage compact <code>:g</code>, par exemple <code>triangle(0, 5, 10)</code>.",
+        "en": "Renders the shape as <code>kind(p1, p2, ...)</code> with compact <code>:g</code> formatting, e.g. <code>triangle(0, 5, 10)</code>.",
+        "ar": "يعرض الشكل بالصيغة <code>kind(p1, p2, ...)</code> مع تنسيق مختصر <code>:g</code>، مثل <code>triangle(0, 5, 10)</code>."
+      },
+      "_require_sorted": {
+        "fr": "Vérifie que les valeurs sont croissantes au sens large en comparant chaque paire consécutive (<code>itertools.pairwise</code>) ; lève <code>DefinitionError</code> citant le nom de la forme et les paramètres dès qu'une valeur est inférieure à la précédente.",
+        "en": "Checks that the values are non-decreasing by comparing each consecutive pair (<code>itertools.pairwise</code>); raises <code>DefinitionError</code> naming the shape and its parameters as soon as a value is smaller than the previous one.",
+        "ar": "تتحقق من أن القيم غير متناقصة بمقارنة كل زوج متتالٍ (<code>itertools.pairwise</code>)؛ وتطلق <code>DefinitionError</code> مع ذكر اسم الشكل ومعاملاته بمجرّد أن تكون قيمة أصغر من سابقتها."
+      },
+      "Triangular": {
+        "fr": "Triangle de pieds <code>a</code> et <code>c</code> et de sommet <code>b</code> (<code>kind = triangle</code>) : <code>μ(x) = (x - a)/(b - a)</code> sur la montée, <code>(c - x)/(c - b)</code> sur la descente, 1 en <code>b</code> et 0 hors de <code>[a, c]</code>. Dataclass immuable ; exige <code>a &lt;= b &lt;= c</code> et <code>a &lt; c</code>.",
+        "en": "Triangle with feet <code>a</code> and <code>c</code> and peak <code>b</code> (<code>kind = triangle</code>): <code>μ(x) = (x - a)/(b - a)</code> on the rising edge, <code>(c - x)/(c - b)</code> on the falling edge, 1 at <code>b</code> and 0 outside <code>[a, c]</code>. Immutable dataclass; requires <code>a &lt;= b &lt;= c</code> and <code>a &lt; c</code>.",
+        "ar": "مثلث قدماه <code>a</code> و<code>c</code> وقمّته <code>b</code> (<code>kind = triangle</code>): <code>μ(x) = (x - a)/(b - a)</code> على الضلع الصاعد، و<code>(c - x)/(c - b)</code> على الضلع النازل، و1 عند <code>b</code> و0 خارج <code>[a, c]</code>. صنف بيانات غير قابل للتعديل؛ يشترط <code>a &lt;= b &lt;= c</code> و<code>a &lt; c</code>."
+      },
+      "Triangular.__post_init__": {
+        "fr": "Valide que <code>a &lt;= b &lt;= c</code> (via <code>_require_sorted</code>) et que la base est de largeur non nulle (<code>a &lt; c</code>), sinon lève <code>DefinitionError</code>. Les cas dégénérés <code>a = b</code> ou <code>b = c</code> (bord vertical) restent autorisés.",
+        "en": "Validates that <code>a &lt;= b &lt;= c</code> (through <code>_require_sorted</code>) and that the base has non-zero width (<code>a &lt; c</code>), raising <code>DefinitionError</code> otherwise. Degenerate cases <code>a = b</code> or <code>b = c</code> (vertical edge) remain allowed.",
+        "ar": "يتحقق من أن <code>a &lt;= b &lt;= c</code> (عبر <code>_require_sorted</code>) ومن أن عرض القاعدة غير منعدم (<code>a &lt; c</code>)، وإلا أطلق <code>DefinitionError</code>. وتبقى الحالات المنحلّة <code>a = b</code> أو <code>b = c</code> (ضلع عمودي) مسموحًا بها."
+      },
+      "Triangular.__call__": {
+        "fr": "Renvoie 0 si <code>x &lt; a</code> ou <code>x &gt; c</code>, 1 si <code>x = b</code>, <code>(x - a)/(b - a)</code> si <code>x &lt; b</code>, sinon <code>(c - x)/(c - b)</code>. Le test d'égalité avec <code>b</code> placé avant les divisions évite toute division par zéro dans les cas dégénérés.",
+        "en": "Returns 0 if <code>x &lt; a</code> or <code>x &gt; c</code>, 1 if <code>x = b</code>, <code>(x - a)/(b - a)</code> if <code>x &lt; b</code>, otherwise <code>(c - x)/(c - b)</code>. Checking equality with <code>b</code> before dividing avoids any division by zero in degenerate cases.",
+        "ar": "يُعيد 0 إذا كان <code>x &lt; a</code> أو <code>x &gt; c</code>، و1 إذا كان <code>x = b</code>، و<code>(x - a)/(b - a)</code> إذا كان <code>x &lt; b</code>، وإلا <code>(c - x)/(c - b)</code>. واختبار المساواة مع <code>b</code> قبل القسمة يمنع أي قسمة على صفر في الحالات المنحلّة."
+      },
+      "Triangular.parameters": {
+        "fr": "Renvoie le tuple <code>(a, b, c)</code>.",
+        "en": "Returns the tuple <code>(a, b, c)</code>.",
+        "ar": "يُعيد الصفّ <code>(a, b, c)</code>."
+      },
+      "Trapezoidal": {
+        "fr": "Trapèze de pieds <code>a</code>, <code>d</code> et de plateau <code>[b, c]</code> (<code>kind = trapezoid</code>) : 1 sur le plateau, <code>(x - a)/(b - a)</code> sur la montée, <code>(d - x)/(d - c)</code> sur la descente, 0 hors de <code>[a, d]</code>. Dataclass immuable ; exige <code>a &lt;= b &lt;= c &lt;= d</code> et <code>a &lt; d</code>.",
+        "en": "Trapezoid with feet <code>a</code>, <code>d</code> and plateau <code>[b, c]</code> (<code>kind = trapezoid</code>): 1 on the plateau, <code>(x - a)/(b - a)</code> on the rising edge, <code>(d - x)/(d - c)</code> on the falling edge, 0 outside <code>[a, d]</code>. Immutable dataclass; requires <code>a &lt;= b &lt;= c &lt;= d</code> and <code>a &lt; d</code>.",
+        "ar": "شبه منحرف قدماه <code>a</code> و<code>d</code> وهضبته <code>[b, c]</code> (<code>kind = trapezoid</code>): 1 على الهضبة، و<code>(x - a)/(b - a)</code> على الضلع الصاعد، و<code>(d - x)/(d - c)</code> على الضلع النازل، و0 خارج <code>[a, d]</code>. صنف بيانات غير قابل للتعديل؛ يشترط <code>a &lt;= b &lt;= c &lt;= d</code> و<code>a &lt; d</code>."
+      },
+      "Trapezoidal.__post_init__": {
+        "fr": "Valide que <code>a &lt;= b &lt;= c &lt;= d</code> (via <code>_require_sorted</code>) et que <code>a &lt; d</code> (base non nulle), sinon lève <code>DefinitionError</code>.",
+        "en": "Validates that <code>a &lt;= b &lt;= c &lt;= d</code> (through <code>_require_sorted</code>) and that <code>a &lt; d</code> (non-zero base), raising <code>DefinitionError</code> otherwise.",
+        "ar": "يتحقق من أن <code>a &lt;= b &lt;= c &lt;= d</code> (عبر <code>_require_sorted</code>) ومن أن <code>a &lt; d</code> (قاعدة غير منعدمة)، وإلا أطلق <code>DefinitionError</code>."
+      },
+      "Trapezoidal.__call__": {
+        "fr": "Renvoie 0 hors de <code>[a, d]</code>, 1 si <code>b &lt;= x &lt;= c</code>, <code>(x - a)/(b - a)</code> si <code>x &lt; b</code>, sinon <code>(d - x)/(d - c)</code> ; le test du plateau précède les divisions, ce qui protège des cas <code>a = b</code> ou <code>c = d</code>.",
+        "en": "Returns 0 outside <code>[a, d]</code>, 1 if <code>b &lt;= x &lt;= c</code>, <code>(x - a)/(b - a)</code> if <code>x &lt; b</code>, otherwise <code>(d - x)/(d - c)</code>; the plateau test comes before the divisions, which protects the cases <code>a = b</code> or <code>c = d</code>.",
+        "ar": "يُعيد 0 خارج <code>[a, d]</code>، و1 إذا كان <code>b &lt;= x &lt;= c</code>، و<code>(x - a)/(b - a)</code> إذا كان <code>x &lt; b</code>، وإلا <code>(d - x)/(d - c)</code>؛ ويسبق اختبارُ الهضبة عمليات القسمة، مما يحمي الحالتين <code>a = b</code> أو <code>c = d</code>."
+      },
+      "Trapezoidal.parameters": {
+        "fr": "Renvoie le tuple <code>(a, b, c, d)</code>.",
+        "en": "Returns the tuple <code>(a, b, c, d)</code>.",
+        "ar": "يُعيد الصفّ <code>(a, b, c, d)</code>."
+      },
+      "RampUp": {
+        "fr": "Épaule droite (<code>kind = ramp_up</code>) : 0 jusqu'à <code>a</code>, montée linéaire <code>(x - a)/(b - a)</code>, puis 1 à partir de <code>b</code> ; typique d'un terme comme élevé ou rapide en bord d'univers. Dataclass immuable avec <code>a &lt; b</code>.",
+        "en": "Right shoulder (<code>kind = ramp_up</code>): 0 up to <code>a</code>, linear rise <code>(x - a)/(b - a)</code>, then 1 from <code>b</code> on; typical of a term such as high or fast at the edge of the universe. Immutable dataclass with <code>a &lt; b</code>.",
+        "ar": "كتف أيمن (<code>kind = ramp_up</code>): 0 حتى <code>a</code>، ثم صعود خطي <code>(x - a)/(b - a)</code>، ثم 1 ابتداءً من <code>b</code>؛ نموذجي لحدّ مثل مرتفع أو سريع عند طرف مجال الخطاب. صنف بيانات غير قابل للتعديل بشرط <code>a &lt; b</code>."
+      },
+      "RampUp.__post_init__": {
+        "fr": "Exige strictement <code>a &lt; b</code> et lève <code>DefinitionError</code> (avec les valeurs reçues) dans le cas contraire.",
+        "en": "Requires strictly <code>a &lt; b</code> and raises <code>DefinitionError</code> (quoting the received values) otherwise.",
+        "ar": "يشترط بصرامة <code>a &lt; b</code>، ويطلق <code>DefinitionError</code> (مع ذكر القيم المستلمة) في الحالة المعاكسة."
+      },
+      "RampUp.__call__": {
+        "fr": "Renvoie 0 si <code>x &lt;= a</code>, 1 si <code>x &gt;= b</code>, sinon <code>(x - a)/(b - a)</code>.",
+        "en": "Returns 0 if <code>x &lt;= a</code>, 1 if <code>x &gt;= b</code>, otherwise <code>(x - a)/(b - a)</code>.",
+        "ar": "يُعيد 0 إذا كان <code>x &lt;= a</code>، و1 إذا كان <code>x &gt;= b</code>، وإلا <code>(x - a)/(b - a)</code>."
+      },
+      "RampUp.parameters": {
+        "fr": "Renvoie le tuple <code>(a, b)</code>.",
+        "en": "Returns the tuple <code>(a, b)</code>.",
+        "ar": "يُعيد الصفّ <code>(a, b)</code>."
+      },
+      "RampDown": {
+        "fr": "Épaule gauche (<code>kind = ramp_down</code>) : 1 jusqu'à <code>a</code>, descente linéaire <code>(b - x)/(b - a)</code>, puis 0 à partir de <code>b</code> ; typique d'un terme comme faible ou lent. Dataclass immuable avec <code>a &lt; b</code>.",
+        "en": "Left shoulder (<code>kind = ramp_down</code>): 1 up to <code>a</code>, linear fall <code>(b - x)/(b - a)</code>, then 0 from <code>b</code> on; typical of a term such as low or slow. Immutable dataclass with <code>a &lt; b</code>.",
+        "ar": "كتف أيسر (<code>kind = ramp_down</code>): 1 حتى <code>a</code>، ثم نزول خطي <code>(b - x)/(b - a)</code>، ثم 0 ابتداءً من <code>b</code>؛ نموذجي لحدّ مثل ضعيف أو بطيء. صنف بيانات غير قابل للتعديل بشرط <code>a &lt; b</code>."
+      },
+      "RampDown.__post_init__": {
+        "fr": "Exige strictement <code>a &lt; b</code> et lève <code>DefinitionError</code> (avec les valeurs reçues) dans le cas contraire.",
+        "en": "Requires strictly <code>a &lt; b</code> and raises <code>DefinitionError</code> (quoting the received values) otherwise.",
+        "ar": "يشترط بصرامة <code>a &lt; b</code>، ويطلق <code>DefinitionError</code> (مع ذكر القيم المستلمة) في الحالة المعاكسة."
+      },
+      "RampDown.__call__": {
+        "fr": "Renvoie 1 si <code>x &lt;= a</code>, 0 si <code>x &gt;= b</code>, sinon <code>(b - x)/(b - a)</code>.",
+        "en": "Returns 1 if <code>x &lt;= a</code>, 0 if <code>x &gt;= b</code>, otherwise <code>(b - x)/(b - a)</code>.",
+        "ar": "يُعيد 1 إذا كان <code>x &lt;= a</code>، و0 إذا كان <code>x &gt;= b</code>، وإلا <code>(b - x)/(b - a)</code>."
+      },
+      "RampDown.parameters": {
+        "fr": "Renvoie le tuple <code>(a, b)</code>.",
+        "en": "Returns the tuple <code>(a, b)</code>.",
+        "ar": "يُعيد الصفّ <code>(a, b)</code>."
+      },
+      "Gaussian": {
+        "fr": "Courbe en cloche (<code>kind = gaussian</code>) : <code>μ(x) = exp(-(x - mean)² / (2·sigma²))</code>, maximale (1) en <code>mean</code> et jamais nulle. Dataclass immuable avec <code>sigma &gt; 0</code>.",
+        "en": "Bell curve (<code>kind = gaussian</code>): <code>μ(x) = exp(-(x - mean)² / (2·sigma²))</code>, maximal (1) at <code>mean</code> and never zero. Immutable dataclass with <code>sigma &gt; 0</code>.",
+        "ar": "منحنى جرسي (<code>kind = gaussian</code>): <code>μ(x) = exp(-(x - mean)² / (2·sigma²))</code>، يبلغ قيمته العظمى (1) عند <code>mean</code> ولا ينعدم أبدًا. صنف بيانات غير قابل للتعديل بشرط <code>sigma &gt; 0</code>."
+      },
+      "Gaussian.__post_init__": {
+        "fr": "Lève <code>DefinitionError</code> si <code>sigma &lt;= 0</code>, une largeur nulle ou négative n'ayant pas de sens.",
+        "en": "Raises <code>DefinitionError</code> if <code>sigma &lt;= 0</code>, since a zero or negative width is meaningless.",
+        "ar": "يطلق <code>DefinitionError</code> إذا كان <code>sigma &lt;= 0</code>، إذ لا معنى لعرض منعدم أو سالب."
+      },
+      "Gaussian.__call__": {
+        "fr": "Calcule <code>z = (x - mean)/sigma</code> puis renvoie <code>exp(-0.5·z²)</code>.",
+        "en": "Computes <code>z = (x - mean)/sigma</code> and returns <code>exp(-0.5·z²)</code>.",
+        "ar": "يحسب <code>z = (x - mean)/sigma</code> ثم يُعيد <code>exp(-0.5·z²)</code>."
+      },
+      "Gaussian.parameters": {
+        "fr": "Renvoie le tuple <code>(mean, sigma)</code>.",
+        "en": "Returns the tuple <code>(mean, sigma)</code>.",
+        "ar": "يُعيد الصفّ <code>(mean, sigma)</code>."
+      },
+      "Singleton": {
+        "fr": "Valeur nette (<code>kind = singleton</code>) : 1 exactement en <code>value</code>, 0 ailleurs, soit un élément classique. Dataclass immuable sans validation particulière ; la docstring conseille un triangle étroit pour les sorties Mamdani, car un défuzzifieur sur grille ne voit le singleton que s'il tombe sur un point d'échantillonnage.",
+        "en": "Crisp value (<code>kind = singleton</code>): exactly 1 at <code>value</code>, 0 elsewhere, i.e. a classical element. Immutable dataclass with no specific validation; the docstring recommends a narrow triangle for Mamdani outputs, because a grid-based defuzzifier only sees the singleton if it falls on a sample point.",
+        "ar": "قيمة حادّة (<code>kind = singleton</code>): 1 تمامًا عند <code>value</code> و0 في ما عداها، أي عنصر كلاسيكي. صنف بيانات غير قابل للتعديل بلا تحقق خاص؛ وتنصح سلسلة التوثيق بمثلث ضيّق لمخرجات ماماداني، لأن مُزيل التضبيب القائم على شبكة لا يرى القيمة المفردة إلا إذا وقعت على نقطة من نقاط العيّنة."
+      },
+      "Singleton.__call__": {
+        "fr": "Renvoie 1.0 si <code>x == value</code> (égalité exacte), sinon 0.0.",
+        "en": "Returns 1.0 if <code>x == value</code> (exact equality), otherwise 0.0.",
+        "ar": "يُعيد 1.0 إذا كان <code>x == value</code> (مساواة تامة)، وإلا 0.0."
+      },
+      "Singleton.parameters": {
+        "fr": "Renvoie le tuple à un élément <code>(value,)</code>.",
+        "en": "Returns the one-element tuple <code>(value,)</code>.",
+        "ar": "يُعيد الصفّ الأحادي <code>(value,)</code>."
+      },
+      "MEMBERSHIP_REGISTRY": {
+        "fr": "Dictionnaire qui associe chaque nom de forme (<code>triangle</code>, <code>trapezoid</code>, <code>ramp_up</code>, <code>ramp_down</code>, <code>gaussian</code>, <code>singleton</code>) à sa classe, construit à partir de l'attribut <code>kind</code>. Il rend les formes adressables depuis les fichiers TOML ; ajouter une forme revient à y enregistrer une nouvelle sous-classe.",
+        "en": "Dictionary mapping each shape name (<code>triangle</code>, <code>trapezoid</code>, <code>ramp_up</code>, <code>ramp_down</code>, <code>gaussian</code>, <code>singleton</code>) to its class, built from the <code>kind</code> attribute. It makes shapes addressable from TOML files; adding a shape means registering a new subclass here.",
+        "ar": "قاموس يربط كل اسم شكل (<code>triangle</code> و<code>trapezoid</code> و<code>ramp_up</code> و<code>ramp_down</code> و<code>gaussian</code> و<code>singleton</code>) بصنفه، ويُبنى انطلاقًا من السمة <code>kind</code>. يجعل الأشكال قابلة للاستدعاء من ملفات TOML؛ وإضافة شكل جديد تعني تسجيل صنف فرعي جديد فيه."
+      },
+      "_numeric_parameters": {
+        "fr": "Convertit les paramètres bruts en liste de <code>float</code> ; lève <code>DefinitionError</code> pour toute valeur non numérique (les booléens sont explicitement refusés bien qu'étant des <code>int</code>) ou non finie (NaN, infini).",
+        "en": "Converts raw parameters into a list of <code>float</code>; raises <code>DefinitionError</code> for any non-numeric value (booleans are explicitly rejected even though they are <code>int</code>) or non-finite value (NaN, infinity).",
+        "ar": "تحوّل المعاملات الخام إلى قائمة من <code>float</code>؛ وتطلق <code>DefinitionError</code> لكل قيمة غير عددية (تُرفض القيم المنطقية صراحةً رغم أنها من نوع <code>int</code>) أو غير منتهية (NaN أو لانهاية)."
+      },
+      "membership_from_spec": {
+        "fr": "Fabrique : cherche la forme <code>kind</code> (insensible à la casse) dans <code>MEMBERSHIP_REGISTRY</code>, valide les paramètres avec <code>_numeric_parameters</code> puis instancie la classe, par exemple <code>membership_from_spec('triangle', [0, 5, 10])(5) = 1.0</code>. Lève <code>DefinitionError</code> si la forme est inconnue (en listant les formes connues), si le nombre de paramètres est faux ou si le constructeur rejette les valeurs ; utilisée par le chargeur TOML.",
+        "en": "Factory: looks up the shape <code>kind</code> (case-insensitive) in <code>MEMBERSHIP_REGISTRY</code>, validates the parameters with <code>_numeric_parameters</code> and instantiates the class, e.g. <code>membership_from_spec('triangle', [0, 5, 10])(5) = 1.0</code>. Raises <code>DefinitionError</code> if the shape is unknown (listing the known shapes), if the parameter count is wrong or if the constructor rejects the values; used by the TOML loader.",
+        "ar": "مصنع: يبحث عن الشكل <code>kind</code> (دون تمييز حالة الأحرف) في <code>MEMBERSHIP_REGISTRY</code>، ويتحقق من المعاملات عبر <code>_numeric_parameters</code> ثم ينشئ الصنف، مثل <code>membership_from_spec('triangle', [0, 5, 10])(5) = 1.0</code>. يطلق <code>DefinitionError</code> إذا كان الشكل مجهولًا (مع سرد الأشكال المعروفة)، أو كان عدد المعاملات خاطئًا، أو رفض المُنشئ القيم؛ ويستعمله مُحمِّل TOML."
+      }
+    }
+  },
+  "src/fuzzyengine/universe.py": {
+    "summary": {
+      "fr": "Univers de discours d'une variable linguistique : l'intervalle réel fermé <code>[lower, upper]</code> sur lequel elle prend ses valeurs (le domaine <em>D</em> du cours).",
+      "en": "Universe of discourse of a linguistic variable: the closed real interval <code>[lower, upper]</code> over which it takes its values (the domain <em>D</em> of the course).",
+      "ar": "مجال الخطاب لمتغير لغوي: المجال الحقيقي المغلق <code>[lower, upper]</code> الذي يأخذ فيه المتغير قيمه (المجال <em>D</em> في المقرَّر)."
+    },
+    "details": {
+      "fr": "Le module définit une seule dataclass immuable, <code>Universe</code>, dont l'invariant est <code>lower &lt; upper</code> strictement (sinon <code>DefinitionError</code>). Elle fournit les opérations géométriques dont les autres modules ont besoin :<ul><li><code>clamp</code> : utilisé par le <code>Fuzzifier</code> pour saturer une valeur ou un intervalle hors domaine aux bornes (avec un avertissement) ;</li><li><code>grid</code> : échantillonnage régulier utilisé par les défuzzifieurs (centroïde, bissectrice, moyenne des maxima) pour discrétiser l'ensemble de sortie agrégé ;</li><li><code>midpoint</code> : valeur de repli de <code>FuzzySystem</code> quand aucune règle ne conclut sur une sortie ;</li><li><code>contains</code> : utilisé par les présentateurs pour ne garder que les points de rupture visibles.</li></ul>Les univers sont construits par le chargeur TOML à partir de la clé <code>universe = [min, max]</code> de chaque variable.",
+      "en": "The module defines a single immutable dataclass, <code>Universe</code>, whose invariant is strictly <code>lower &lt; upper</code> (otherwise <code>DefinitionError</code>). It provides the geometric operations the other modules need:<ul><li><code>clamp</code>: used by the <code>Fuzzifier</code> to saturate an out-of-range value or interval at the bounds (with a warning);</li><li><code>grid</code>: regular sampling used by the defuzzifiers (centroid, bisector, mean of maximum) to discretise the aggregated output set;</li><li><code>midpoint</code>: fallback value of <code>FuzzySystem</code> when no rule concludes on an output;</li><li><code>contains</code>: used by the presenters to keep only the visible breakpoints.</li></ul>Universes are built by the TOML loader from the <code>universe = [min, max]</code> key of each variable.",
+      "ar": "يعرّف الملف صنف بيانات واحدًا غير قابل للتعديل هو <code>Universe</code>، وثابته هو <code>lower &lt; upper</code> بصرامة (وإلا <code>DefinitionError</code>). ويوفّر العمليات الهندسية التي تحتاجها الوحدات الأخرى:<ul><li><code>clamp</code>: يستعمله <code>Fuzzifier</code> لحصر قيمة أو مجال خارج النطاق عند الحدود (مع تحذير)؛</li><li><code>grid</code>: أخذ عيّنات منتظمة تستعمله مُزيلات التضبيب (مركز الثقل، المنصِّف، متوسط القيم العظمى) لتقطيع مجموعة المخرج المجمَّعة؛</li><li><code>midpoint</code>: القيمة الاحتياطية في <code>FuzzySystem</code> حين لا تستنتج أي قاعدة شيئًا عن أحد المخرجات؛</li><li><code>contains</code>: تستعمله المُقدِّمات للإبقاء على نقاط الانكسار المرئية فقط.</li></ul>ويبني مُحمِّل TOML مجالات الخطاب انطلاقًا من المفتاح <code>universe = [min, max]</code> لكل متغير."
+    },
+    "symbols": {
+      "Universe": {
+        "fr": "Dataclass immuable (<code>frozen=True, slots=True</code>) représentant l'intervalle fermé <code>[lower, upper]</code> sur lequel une variable prend ses valeurs ; invariant : <code>lower &lt; upper</code>.",
+        "en": "Immutable dataclass (<code>frozen=True, slots=True</code>) representing the closed interval <code>[lower, upper]</code> over which a variable takes its values; invariant: <code>lower &lt; upper</code>.",
+        "ar": "صنف بيانات غير قابل للتعديل (<code>frozen=True, slots=True</code>) يمثّل المجال المغلق <code>[lower, upper]</code> الذي يأخذ فيه المتغير قيمه؛ وثابته: <code>lower &lt; upper</code>."
+      },
+      "Universe.__post_init__": {
+        "fr": "Lève <code>DefinitionError</code> si <code>lower</code> n'est pas strictement inférieure à <code>upper</code> (un univers vide ou réduit à un point est refusé).",
+        "en": "Raises <code>DefinitionError</code> if <code>lower</code> is not strictly less than <code>upper</code> (an empty or single-point universe is rejected).",
+        "ar": "يطلق <code>DefinitionError</code> إذا لم تكن <code>lower</code> أصغر تمامًا من <code>upper</code> (يُرفض مجال الخطاب الفارغ أو المختزل في نقطة)."
+      },
+      "Universe.width": {
+        "fr": "Propriété : largeur de l'univers, <code>upper - lower</code> ; sert au calcul du pas de <code>grid</code>.",
+        "en": "Property: width of the universe, <code>upper - lower</code>; used to compute the step of <code>grid</code>.",
+        "ar": "خاصية: عرض مجال الخطاب، <code>upper - lower</code>؛ تُستعمل لحساب خطوة <code>grid</code>."
+      },
+      "Universe.midpoint": {
+        "fr": "Propriété : milieu de l'univers, <code>(lower + upper)/2</code> ; <code>FuzzySystem</code> l'utilise comme valeur par défaut d'une sortie dont l'ensemble agrégé est vide.",
+        "en": "Property: midpoint of the universe, <code>(lower + upper)/2</code>; <code>FuzzySystem</code> uses it as the default value of an output whose aggregated set is empty.",
+        "ar": "خاصية: منتصف مجال الخطاب، <code>(lower + upper)/2</code>؛ يستعمله <code>FuzzySystem</code> قيمةً افتراضية لمخرج تكون مجموعته المجمَّعة فارغة."
+      },
+      "Universe.contains": {
+        "fr": "Renvoie <code>True</code> si <code>lower &lt;= x &lt;= upper</code> (bornes incluses).",
+        "en": "Returns <code>True</code> if <code>lower &lt;= x &lt;= upper</code> (bounds included).",
+        "ar": "يُعيد <code>True</code> إذا كان <code>lower &lt;= x &lt;= upper</code> (مع احتساب الحدّين)."
+      },
+      "Universe.clamp": {
+        "fr": "Projette <code>x</code> sur l'univers : <code>min(max(x, lower), upper)</code>, les valeurs extérieures étant saturées aux bornes.",
+        "en": "Projects <code>x</code> onto the universe: <code>min(max(x, lower), upper)</code>, values outside being saturated at the bounds.",
+        "ar": "يُسقِط <code>x</code> على مجال الخطاب: <code>min(max(x, lower), upper)</code>، فتُحصر القيم الخارجية عند الحدّين."
+      },
+      "Universe.grid": {
+        "fr": "Renvoie <code>resolution</code> points régulièrement espacés de <code>lower</code> à <code>upper</code> inclus, avec un pas <code>width/(resolution - 1)</code> ; lève <code>DefinitionError</code> si <code>resolution &lt; 2</code>. Utilisée par les défuzzifieurs pour échantillonner l'ensemble de sortie.",
+        "en": "Returns <code>resolution</code> evenly spaced points from <code>lower</code> to <code>upper</code> inclusive, with step <code>width/(resolution - 1)</code>; raises <code>DefinitionError</code> if <code>resolution &lt; 2</code>. Used by the defuzzifiers to sample the output set.",
+        "ar": "يُعيد <code>resolution</code> نقطة متساوية التباعد من <code>lower</code> إلى <code>upper</code> شاملةً، بخطوة <code>width/(resolution - 1)</code>؛ ويطلق <code>DefinitionError</code> إذا كان <code>resolution &lt; 2</code>. تستعمله مُزيلات التضبيب لأخذ عيّنات من مجموعة المخرج."
+      }
+    }
+  },
+  "src/fuzzyengine/variables.py": {
+    "summary": {
+      "fr": "Ensembles flous (termes linguistiques) et variables linguistiques : un terme associe un libellé à une fonction d'appartenance, une variable regroupe les termes qui qualifient une même grandeur sur son univers de discours.",
+      "en": "Fuzzy sets (linguistic terms) and linguistic variables: a term pairs a label with a membership function, and a variable groups the terms describing one quantity over its universe of discourse.",
+      "ar": "المجموعات الضبابية (الحدود اللغوية) والمتغيرات اللغوية: يربط الحدّ تسميةً بدالة انتماء، ويجمع المتغير الحدود التي تصف كمية واحدة على مجال خطابها."
+    },
+    "details": {
+      "fr": "Dans le cours, un prédicat unaire <code>P</code> est une application <code>D → {Vrai, Faux}</code> ; un ensemble flou la généralise en <code>μ_P : D → [0, 1]</code>, et une variable linguistique rassemble les prédicats flous d'une grandeur (par exemple <em>vitesse</em> ∈ {lente, moyenne, rapide}). Le module contient deux dataclasses immuables :<ul><li><code>FuzzySet</code> : libellé non vide + <code>MembershipFunction</code> ; sa méthode <code>degree</code> écrête le résultat dans <code>[0, 1]</code> par sécurité numérique ;</li><li><code>LinguisticVariable</code> : nom, <code>Universe</code>, tuple ordonné de termes, description et unité facultatives ; elle construit à l'initialisation un index privé libellé → terme pour des recherches en temps constant.</li></ul>Les validations lèvent <code>DefinitionError</code> (nom vide, aucun terme, libellé dupliqué) et la recherche d'un terme inconnu lève <code>KnowledgeBaseError</code>. Ces objets sont créés par le chargeur TOML (ou directement en Python puis enregistrés via <code>FuzzySystemBuilder.add_input</code> / <code>add_output</code>), puis utilisés par le <code>Fuzzifier</code> (fuzzification des entrées), la validation des règles (<code>has_term</code>), l'inférence (degré des conséquents) et les présentateurs.",
+      "en": "In the course, a unary predicate <code>P</code> is a mapping <code>D → {True, False}</code>; a fuzzy set generalises it to <code>μ_P : D → [0, 1]</code>, and a linguistic variable gathers the fuzzy predicates of one quantity (e.g. <em>vitesse</em> ∈ {lente, moyenne, rapide}). The module holds two immutable dataclasses:<ul><li><code>FuzzySet</code>: a non-empty label + a <code>MembershipFunction</code>; its <code>degree</code> method clips the result to <code>[0, 1]</code> for numerical safety;</li><li><code>LinguisticVariable</code>: a name, a <code>Universe</code>, an ordered tuple of terms, an optional description and unit; on initialisation it builds a private label → term index for constant-time lookups.</li></ul>Validations raise <code>DefinitionError</code> (empty name, no term, duplicated label) and looking up an unknown term raises <code>KnowledgeBaseError</code>. These objects are created by the TOML loader (or directly in Python and registered through <code>FuzzySystemBuilder.add_input</code> / <code>add_output</code>), then used by the <code>Fuzzifier</code> (input fuzzification), rule validation (<code>has_term</code>), inference (consequent degrees) and the presenters.",
+      "ar": "في المقرَّر، المحمول الأحادي <code>P</code> هو تطبيق <code>D → {صحيح، خطأ}</code>؛ وتعمّمه المجموعة الضبابية إلى <code>μ_P : D → [0, 1]</code>، بينما يجمع المتغير اللغوي المحمولات الضبابية الخاصة بكمية واحدة (مثل <em>vitesse</em> ∈ {lente, moyenne, rapide}). يحتوي الملف على صنفَي بيانات غير قابلين للتعديل:<ul><li><code>FuzzySet</code>: تسمية غير فارغة + <code>MembershipFunction</code>؛ ويقصّ تابعه <code>degree</code> النتيجة ضمن <code>[0, 1]</code> احتياطًا عدديًا؛</li><li><code>LinguisticVariable</code>: اسم، و<code>Universe</code>، وصفّ مرتّب من الحدود، ووصف ووحدة اختياريان؛ ويبني عند الإنشاء فهرسًا خاصًا من التسمية إلى الحدّ لعمليات بحث في زمن ثابت.</li></ul>تطلق عمليات التحقق <code>DefinitionError</code> (اسم فارغ، غياب الحدود، تسمية مكرّرة)، ويطلق البحث عن حدّ مجهول <code>KnowledgeBaseError</code>. يُنشئ هذه الكائنات مُحمِّل TOML (أو تُنشأ مباشرة بلغة Python ثم تُسجَّل عبر <code>FuzzySystemBuilder.add_input</code> / <code>add_output</code>)، ثم يستعملها <code>Fuzzifier</code> (تضبيب المُدخلات)، والتحقق من القواعد (<code>has_term</code>)، والاستدلال (درجات التوالي)، والمُقدِّمات."
+    },
+    "symbols": {
+      "FuzzySet": {
+        "fr": "Terme linguistique : dataclass immuable (<code>frozen=True, slots=True</code>) associant un <code>label</code> à une <code>membership</code> (<code>MembershipFunction</code>).",
+        "en": "Linguistic term: immutable dataclass (<code>frozen=True, slots=True</code>) pairing a <code>label</code> with a <code>membership</code> (<code>MembershipFunction</code>).",
+        "ar": "حدّ لغوي: صنف بيانات غير قابل للتعديل (<code>frozen=True, slots=True</code>) يربط تسمية <code>label</code> بدالة انتماء <code>membership</code> (<code>MembershipFunction</code>)."
+      },
+      "FuzzySet.__post_init__": {
+        "fr": "Lève <code>DefinitionError</code> si le libellé est vide ou composé uniquement d'espaces.",
+        "en": "Raises <code>DefinitionError</code> if the label is empty or whitespace only.",
+        "ar": "يطلق <code>DefinitionError</code> إذا كانت التسمية فارغة أو مكوّنة من مسافات فقط."
+      },
+      "FuzzySet.degree": {
+        "fr": "Renvoie le degré d'appartenance de <code>x</code>, écrêté par <code>min(1, max(0, μ(x)))</code> pour garantir une valeur dans <code>[0, 1]</code> même si une forme personnalisée déborde.",
+        "en": "Returns the membership degree of <code>x</code>, clipped with <code>min(1, max(0, μ(x)))</code> to guarantee a value in <code>[0, 1]</code> even if a custom shape overshoots.",
+        "ar": "يُعيد درجة انتماء <code>x</code> بعد قصّها بالصيغة <code>min(1, max(0, μ(x)))</code> لضمان قيمة ضمن <code>[0, 1]</code> حتى لو تجاوزت دالة مخصّصة هذا النطاق."
+      },
+      "LinguisticVariable": {
+        "fr": "Grandeur nommée avec son <code>universe</code>, ses <code>terms</code> (tuple ordonné de <code>FuzzySet</code>) et une <code>description</code> et une <code>unit</code> facultatives. Dataclass immuable ; le champ privé <code>_index</code> (exclu de l'init, du repr et des comparaisons) sert de table de recherche libellé → terme.",
+        "en": "Named quantity with its <code>universe</code>, its <code>terms</code> (ordered tuple of <code>FuzzySet</code>) and an optional <code>description</code> and <code>unit</code>. Immutable dataclass; the private field <code>_index</code> (excluded from init, repr and comparisons) acts as a label → term lookup table.",
+        "ar": "كمية مسمّاة مع مجال خطابها <code>universe</code> وحدودها <code>terms</code> (صفّ مرتّب من <code>FuzzySet</code>)، ووصف <code>description</code> ووحدة <code>unit</code> اختياريين. صنف بيانات غير قابل للتعديل؛ ويعمل الحقل الخاص <code>_index</code> (المستبعد من الإنشاء والعرض والمقارنات) جدولَ بحث من التسمية إلى الحدّ."
+      },
+      "LinguisticVariable.__post_init__": {
+        "fr": "Vérifie que le nom n'est pas vide et qu'il existe au moins un terme, puis construit l'index en refusant les libellés en double ; chaque violation lève <code>DefinitionError</code>. L'index est affecté via <code>object.__setattr__</code> car la dataclass est figée.",
+        "en": "Checks that the name is not empty and that there is at least one term, then builds the index while rejecting duplicate labels; each violation raises <code>DefinitionError</code>. The index is assigned through <code>object.__setattr__</code> because the dataclass is frozen.",
+        "ar": "يتحقق من أن الاسم غير فارغ ومن وجود حدّ واحد على الأقل، ثم يبني الفهرس رافضًا التسميات المكرّرة؛ وكل مخالفة تطلق <code>DefinitionError</code>. ويُسنَد الفهرس عبر <code>object.__setattr__</code> لأن صنف البيانات مجمَّد."
+      },
+      "LinguisticVariable.__iter__": {
+        "fr": "Permet d'itérer directement sur la variable : renvoie un itérateur sur ses termes dans l'ordre de déclaration.",
+        "en": "Makes the variable directly iterable: returns an iterator over its terms in declaration order.",
+        "ar": "يجعل المتغير قابلًا للتكرار مباشرة: يُعيد مُكرِّرًا على حدوده بترتيب التصريح بها."
+      },
+      "LinguisticVariable.labels": {
+        "fr": "Propriété : tuple des libellés des termes, dans l'ordre de déclaration ; utilisée notamment dans les messages d'erreur et pour compléter les degrés manquants.",
+        "en": "Property: tuple of the term labels, in declaration order; used notably in error messages and to fill in missing degrees.",
+        "ar": "خاصية: صفّ تسميات الحدود بترتيب التصريح؛ تُستعمل خصوصًا في رسائل الخطأ ولإكمال الدرجات الناقصة."
+      },
+      "LinguisticVariable.has_term": {
+        "fr": "Indique en temps constant si un terme portant ce libellé existe ; utilisée par la validation des règles et par le <code>Fuzzifier</code> pour les catégories et degrés explicites.",
+        "en": "Tells in constant time whether a term with this label exists; used by rule validation and by the <code>Fuzzifier</code> for categories and explicit degrees.",
+        "ar": "تبيّن في زمن ثابت ما إذا كان هناك حدّ بهذه التسمية؛ يستعملها التحقق من القواعد و<code>Fuzzifier</code> في حالتَي الفئات والدرجات الصريحة."
+      },
+      "LinguisticVariable.term": {
+        "fr": "Renvoie le <code>FuzzySet</code> correspondant au libellé ; lève <code>KnowledgeBaseError</code> en listant les termes connus si le libellé est inconnu.",
+        "en": "Returns the <code>FuzzySet</code> matching the label; raises <code>KnowledgeBaseError</code> listing the known terms if the label is unknown.",
+        "ar": "يُعيد <code>FuzzySet</code> الموافق للتسمية؛ ويطلق <code>KnowledgeBaseError</code> مع سرد الحدود المعروفة إذا كانت التسمية مجهولة."
+      },
+      "LinguisticVariable.fuzzify": {
+        "fr": "Calcule l'interprétation floue d'une valeur précise : un dictionnaire libellé → degré pour chaque terme, par exemple <code>{lente: 0.0, moyenne: 0.4, rapide: 0.6}</code>. Ne borne pas <code>x</code> ; la saturation à l'univers est faite en amont par le <code>Fuzzifier</code>.",
+        "en": "Computes the fuzzy interpretation of a precise value: a label → degree dictionary for every term, e.g. <code>{lente: 0.0, moyenne: 0.4, rapide: 0.6}</code>. It does not clamp <code>x</code>; saturation to the universe is done upstream by the <code>Fuzzifier</code>.",
+        "ar": "يحسب التأويل الضبابي لقيمة دقيقة: قاموس من التسمية إلى الدرجة لكل حدّ، مثل <code>{lente: 0.0, moyenne: 0.4, rapide: 0.6}</code>. لا يحصر <code>x</code>؛ إذ يتولّى <code>Fuzzifier</code> مسبقًا حصرها ضمن مجال الخطاب."
+      }
+    }
+  },
+  "src/fuzzyengine/fuzzification.py": {
+    "summary": {
+      "fr": "Étape de fuzzification du moteur : transforme les observations d'entrée (nombre précis, intervalle, catégorie ou degrés explicites) en une <code>Interpretation</code>, c'est-à-dire un degré dans <code>[0, 1]</code> pour chaque terme de chaque variable.",
+      "en": "The engine's fuzzification step: turns the input observations (precise number, interval, category or explicit degrees) into an <code>Interpretation</code>, i.e. a degree in <code>[0, 1]</code> for every term of every variable.",
+      "ar": "مرحلة التضبيب في المحرّك: تحوّل ملاحظات المُدخلات (عدد دقيق، أو مجال، أو فئة، أو درجات صريحة) إلى <code>Interpretation</code>، أي درجة ضمن <code>[0, 1]</code> لكل حدّ من حدود كل متغير."
+    },
+    "details": {
+      "fr": "C'est ici que l'interprétation du cours <code>δ : P → {□, ■}</code> devient <code>δ : P → [0, 1]</code>. La classe <code>Fuzzifier</code>, créée une fois par <code>FuzzySystem</code> avec ses variables d'entrée, applique une stratégie différente selon le type d'observation :<ul><li><strong>nombre précis</strong> : conversion en flottant fini, saturation à l'univers (avec avertissement si la valeur était hors domaine), puis fuzzification singleton via <code>LinguisticVariable.fuzzify</code> ;</li><li><strong>intervalle</strong> : bornes ramenées dans l'univers, puis degré de possibilité <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code> calculé par <code>_possibility</code> sur les bornes, les paramètres de forme compris dans l'intervalle et <code>INTERVAL_SAMPLES</code> points réguliers (exact pour les formes linéaires par morceaux) ;</li><li><strong>catégorie</strong> : degré 1 pour le terme nommé et 0 pour les autres ;</li><li><strong>degrés</strong> : repris tels quels, les termes absents valant 0 (c'est ainsi qu'une étape de pipeline transmet sa conclusion floue sans défuzzifier).</li></ul>Le résultat est un <code>FuzzificationResult</code> (interprétation, valeurs précises utilisées, avertissements, observations effectivement utilisées) consommé par <code>FuzzySystem.evaluate</code>. Une entrée manquante, une valeur non numérique ou non finie, une catégorie ou un terme inconnu lèvent <code>EvaluationError</code> ; les clés supplémentaires sont ignorées.",
+      "en": "This is where the course's interpretation <code>δ : P → {□, ■}</code> becomes <code>δ : P → [0, 1]</code>. The <code>Fuzzifier</code> class, created once per <code>FuzzySystem</code> with its input variables, applies a different strategy depending on the observation type:<ul><li><strong>precise number</strong>: conversion to a finite float, saturation to the universe (with a warning if the value was out of range), then singleton fuzzification through <code>LinguisticVariable.fuzzify</code>;</li><li><strong>interval</strong>: bounds brought back into the universe, then the possibility degree <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code> computed by <code>_possibility</code> over the bounds, the shape parameters lying inside the interval and <code>INTERVAL_SAMPLES</code> regular points (exact for piecewise-linear shapes);</li><li><strong>category</strong>: degree 1 for the named term and 0 for the others;</li><li><strong>degrees</strong>: taken as given, missing terms counting as 0 (this is how a pipeline stage hands over its fuzzy conclusion without defuzzifying).</li></ul>The result is a <code>FuzzificationResult</code> (interpretation, precise values used, warnings, observations actually used) consumed by <code>FuzzySystem.evaluate</code>. A missing input, a non-numeric or non-finite value, or an unknown category or term raises <code>EvaluationError</code>; extra keys are ignored.",
+      "ar": "هنا يتحوّل تأويل المقرَّر <code>δ : P → {□, ■}</code> إلى <code>δ : P → [0, 1]</code>. يطبّق الصنف <code>Fuzzifier</code>، الذي يُنشأ مرة واحدة لكل <code>FuzzySystem</code> بمتغيرات مُدخلاته، استراتيجيةً مختلفة بحسب نوع الملاحظة:<ul><li><strong>عدد دقيق</strong>: تحويل إلى عدد عشري منتهٍ، ثم حصر ضمن مجال الخطاب (مع تحذير إن كانت القيمة خارجه)، ثم تضبيب مفرد عبر <code>LinguisticVariable.fuzzify</code>؛</li><li><strong>مجال</strong>: إرجاع الحدّين إلى داخل مجال الخطاب، ثم حساب درجة الإمكان <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code> بواسطة <code>_possibility</code> على الحدّين، ومعاملات الشكل الواقعة داخل المجال، و<code>INTERVAL_SAMPLES</code> نقطة منتظمة (والنتيجة دقيقة للأشكال الخطية متعددة القطع)؛</li><li><strong>فئة</strong>: الدرجة 1 للحدّ المسمّى و0 لغيره؛</li><li><strong>درجات</strong>: تؤخذ كما هي، وتُحتسب الحدود الغائبة 0 (وبهذا تمرّر مرحلة من خط المعالجة استنتاجها الضبابي دون إزالة التضبيب).</li></ul>النتيجة كائن <code>FuzzificationResult</code> (التأويل، والقيم الدقيقة المستعملة، والتحذيرات، والملاحظات المستعملة فعلًا) يستهلكه <code>FuzzySystem.evaluate</code>. ويؤدي غياب مُدخل، أو قيمة غير عددية أو غير منتهية، أو فئة أو حدّ مجهول إلى <code>EvaluationError</code>؛ أما المفاتيح الزائدة فتُتجاهل."
+    },
+    "symbols": {
+      "INTERVAL_SAMPLES": {
+        "fr": "Nombre de points réguliers (101, bornes comprises) utilisés pour évaluer un terme sur un intervalle, en plus des paramètres de forme ; ceux-ci étant les points de rupture des formes linéaires par morceaux, le supremum est exact pour les triangles, trapèzes et rampes.",
+        "en": "Number of regular points (101, bounds included) used to evaluate a term over an interval, on top of the shape parameters; since those are the breakpoints of piecewise-linear shapes, the supremum is exact for triangles, trapezoids and ramps.",
+        "ar": "عدد النقاط المنتظمة (101، مع احتساب الحدّين) المستعملة لتقييم حدّ على مجال، إضافةً إلى معاملات الشكل؛ وبما أن هذه الأخيرة هي نقاط انكسار الأشكال الخطية متعددة القطع، يكون الحدّ الأعلى دقيقًا للمثلثات وأشباه المنحرف والمنحدرات."
+      },
+      "FuzzificationResult": {
+        "fr": "Dataclass immuable renvoyée par <code>Fuzzifier.fuzzify</code> : <code>interpretation</code> (degrés par variable et par terme), <code>values</code> (valeurs précises effectivement utilisées après saturation ; les entrées imprécises en sont absentes), <code>warnings</code> (tuple de messages) et <code>observations</code> (chaque entrée telle qu'utilisée : nombre, intervalle saturé, catégorie ou degrés).",
+        "en": "Immutable dataclass returned by <code>Fuzzifier.fuzzify</code>: <code>interpretation</code> (degrees per variable and term), <code>values</code> (precise values actually used after clamping; imprecise inputs are absent), <code>warnings</code> (tuple of messages) and <code>observations</code> (each input as used: number, clamped interval, category or degrees).",
+        "ar": "صنف بيانات غير قابل للتعديل يُعيده <code>Fuzzifier.fuzzify</code>: <code>interpretation</code> (الدرجات لكل متغير وحدّ)، و<code>values</code> (القيم الدقيقة المستعملة فعلًا بعد الحصر؛ ولا تظهر فيها المُدخلات غير الدقيقة)، و<code>warnings</code> (صفّ من الرسائل)، و<code>observations</code> (كل مُدخل كما استُعمل: عدد، أو مجال محصور، أو فئة، أو درجات)."
+      },
+      "_as_finite_float": {
+        "fr": "Convertit une valeur brute en <code>float</code> ; lève <code>EvaluationError</code> si la conversion échoue (valeur non numérique) ou si le résultat est NaN ou infini, en citant le nom de l'entrée.",
+        "en": "Converts a raw value to <code>float</code>; raises <code>EvaluationError</code> if the conversion fails (non-numeric value) or if the result is NaN or infinite, naming the input.",
+        "ar": "تحوّل قيمة خامًا إلى <code>float</code>؛ وتطلق <code>EvaluationError</code> مع ذكر اسم المُدخل إذا فشل التحويل (قيمة غير عددية) أو كانت النتيجة NaN أو لانهائية."
+      },
+      "_possibility": {
+        "fr": "Approche <code>sup { μ(x) : x ∈ [lower, upper] }</code> en prenant le maximum de <code>term.degree</code> sur les bornes, les paramètres de forme situés dans l'intervalle et, si <code>upper &gt; lower</code>, les points intérieurs d'une grille de <code>INTERVAL_SAMPLES</code> points. Pour un intervalle réduit à un point, c'est le degré de ce point.",
+        "en": "Approximates <code>sup { μ(x) : x ∈ [lower, upper] }</code> by taking the maximum of <code>term.degree</code> over the bounds, the shape parameters lying in the interval and, if <code>upper &gt; lower</code>, the interior points of a grid of <code>INTERVAL_SAMPLES</code> points. For a single-point interval it is the degree of that point.",
+        "ar": "تقرّب <code>sup { μ(x) : x ∈ [lower, upper] }</code> بأخذ القيمة العظمى لـ<code>term.degree</code> على الحدّين، ومعاملات الشكل الواقعة داخل المجال، و—إذا كان <code>upper &gt; lower</code>—النقاط الداخلية لشبكة من <code>INTERVAL_SAMPLES</code> نقطة. وفي حالة مجال مختزل في نقطة واحدة، تكون النتيجة درجة تلك النقطة."
+      },
+      "Fuzzifier": {
+        "fr": "Fuzzifie un ensemble d'observations par rapport aux variables d'entrée déclarées d'un système ; instancié une seule fois dans <code>FuzzySystem.__post_init__</code> puis réutilisé à chaque évaluation.",
+        "en": "Fuzzifies a set of observations against the declared input variables of a system; instantiated once in <code>FuzzySystem.__post_init__</code> and reused for every evaluation.",
+        "ar": "يضبّب مجموعة ملاحظات وفق متغيرات المُدخلات المصرَّح بها في نظام ما؛ يُنشأ مرة واحدة في <code>FuzzySystem.__post_init__</code> ثم يُعاد استعماله في كل تقييم."
+      },
+      "Fuzzifier.__init__": {
+        "fr": "Mémorise une copie (<code>dict</code>) du mapping nom → <code>LinguisticVariable</code>, pour ne pas dépendre de modifications ultérieures du mapping d'origine.",
+        "en": "Stores a copy (<code>dict</code>) of the name → <code>LinguisticVariable</code> mapping, so later changes to the original mapping have no effect.",
+        "ar": "يحفظ نسخة (<code>dict</code>) من الربط اسم → <code>LinguisticVariable</code>، كي لا يتأثر بأي تعديل لاحق على الربط الأصلي."
+      },
+      "Fuzzifier.fuzzify": {
+        "fr": "Vérifie d'abord que chaque variable déclarée a une valeur (sinon <code>EvaluationError</code> listant les manquantes), puis traite chaque entrée selon son type : <code>Interval</code>, <code>Category</code>, <code>Degrees</code> ou nombre (converti, saturé à l'univers avec avertissement, puis fuzzifié). Renvoie un <code>FuzzificationResult</code> regroupant l'<code>Interpretation</code>, les valeurs précises utilisées, les avertissements et les observations.",
+        "en": "First checks that every declared variable has a value (otherwise <code>EvaluationError</code> listing the missing ones), then handles each input according to its type: <code>Interval</code>, <code>Category</code>, <code>Degrees</code> or number (converted, clamped to the universe with a warning, then fuzzified). Returns a <code>FuzzificationResult</code> bundling the <code>Interpretation</code>, the precise values used, the warnings and the observations.",
+        "ar": "يتحقق أولًا من وجود قيمة لكل متغير مصرَّح به (وإلا أطلق <code>EvaluationError</code> مع سرد الناقصة)، ثم يعالج كل مُدخل بحسب نوعه: <code>Interval</code> أو <code>Category</code> أو <code>Degrees</code> أو عدد (يُحوَّل، ويُحصر ضمن مجال الخطاب مع تحذير، ثم يُضبَّب). يُعيد <code>FuzzificationResult</code> يجمع <code>Interpretation</code> والقيم الدقيقة المستعملة والتحذيرات والملاحظات."
+      },
+      "Fuzzifier._out_of_universe": {
+        "fr": "Méthode statique qui formate l'avertissement (en français) signalant qu'une valeur ou un intervalle est hors de l'univers <code>[lower, upper]</code> et indiquant à quoi il a été ramené.",
+        "en": "Static method that formats the (French) warning reporting that a value or interval lies outside the universe <code>[lower, upper]</code> and stating what it was brought back to.",
+        "ar": "تابع ساكن يصوغ رسالة التحذير (بالفرنسية) التي تفيد بأن قيمة أو مجالًا يقع خارج مجال الخطاب <code>[lower, upper]</code> وتبيّن القيمة التي أُرجع إليها."
+      },
+      "Fuzzifier._interval": {
+        "fr": "Ramène les deux bornes de l'intervalle dans l'univers (avertissement si elles ont changé ; un intervalle entièrement extérieur se réduit à une borne), puis calcule pour chaque terme son degré de possibilité via <code>_possibility</code>. Renvoie l'intervalle saturé et le dictionnaire des degrés.",
+        "en": "Brings both interval bounds back into the universe (warning if they changed; an interval lying entirely outside collapses onto a bound), then computes each term's possibility degree via <code>_possibility</code>. Returns the clamped interval and the degree dictionary.",
+        "ar": "يُرجع حدَّي المجال إلى داخل مجال الخطاب (مع تحذير إذا تغيّرا؛ والمجال الواقع كليًا خارجه يُختزل في أحد الحدّين)، ثم يحسب درجة الإمكان لكل حدّ لغوي عبر <code>_possibility</code>. يُعيد المجال المحصور وقاموس الدرجات."
+      },
+      "Fuzzifier._category": {
+        "fr": "Méthode statique : vérifie que la catégorie est un terme de la variable (sinon <code>EvaluationError</code> listant les catégories possibles) et renvoie un degré de 1 pour ce terme et 0 pour tous les autres.",
+        "en": "Static method: checks that the category is a term of the variable (otherwise <code>EvaluationError</code> listing the possible categories) and returns degree 1 for that term and 0 for all others.",
+        "ar": "تابع ساكن: يتحقق من أن الفئة حدّ من حدود المتغير (وإلا أطلق <code>EvaluationError</code> مع سرد الفئات الممكنة)، ويُعيد الدرجة 1 لذلك الحدّ و0 لجميع الحدود الأخرى."
+      },
+      "Fuzzifier._degrees": {
+        "fr": "Méthode statique : refuse les termes inconnus de la variable (<code>EvaluationError</code>) et renvoie un degré pour chaque libellé, les termes non fournis valant 0.",
+        "en": "Static method: rejects terms unknown to the variable (<code>EvaluationError</code>) and returns a degree for every label, terms not supplied counting as 0.",
+        "ar": "تابع ساكن: يرفض الحدود المجهولة لدى المتغير (<code>EvaluationError</code>) ويُعيد درجة لكل تسمية، وتُحتسب الحدود غير المقدَّمة 0."
+      }
+    }
+  },
+  "src/fuzzyengine/observations.py": {
+    "summary": {
+      "fr": "Modèle des observations imprécises acceptées en entrée du moteur (nombre précis, intervalle, catégorie, degrés explicites) et analyseur tolérant <code>parse_observation</code> qui les lit depuis une cellule CSV, une valeur JSON ou un argument de CLI.",
+      "en": "Model of the imprecise observations accepted as engine inputs (precise number, interval, category, explicit degrees) and the lenient parser <code>parse_observation</code> that reads them from a CSV cell, a JSON value or a CLI argument.",
+      "ar": "نموذج الملاحظات غير الدقيقة المقبولة مُدخلاتٍ للمحرّك (عدد دقيق، مجال، فئة، درجات صريحة)، والمحلّل المتساهل <code>parse_observation</code> الذي يقرؤها من خلية CSV أو قيمة JSON أو وسيط سطر أوامر."
+    },
+    "details": {
+      "fr": "Une mesure n'est pas toujours un nombre : un recruteur peut connaître un temps de sprint exactement (<code>4.12</code>), seulement dans une plage (<code>[4.0 ; 4.3]</code>) ou seulement sous forme de jugement (<code>court</code>). Le module définit trois dataclasses immuables qui valident leurs données et lèvent <code>EvaluationError</code> :<ul><li><code>Interval</code> : bornes finies avec <code>lower &lt;= upper</code> ;</li><li><code>Category</code> : un terme linguistique de la variable, considéré comme entièrement vrai ;</li><li><code>Degrees</code> : le degré de chaque terme fourni directement, dans <code>[0, 1]</code>, stocké dans un mapping en lecture seule ; c'est la forme sous laquelle une conclusion floue passe d'une étape de pipeline à la suivante.</li></ul>Le type <code>Observation = float | Interval | Category | Degrees</code> désigne tout ce que le <code>Fuzzifier</code> accepte ; un intervalle y est fuzzifié selon la théorie des possibilités, <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code>. La fonction <code>parse_observation</code> s'appuie sur des expressions régulières (<code>_NUMBER</code>, <code>_INTERVAL_PATTERNS</code>) qui acceptent la virgule décimale française, les formes <code>30..33</code> et <code>[30 ; 33]</code>, les paires JSON et les objets <code>{min, max}</code>. Elle est utilisée par le dépôt CSV d'observations, par l'option <code>--obs</code> de la CLI et par l'API de <code>fuzzyscout</code>.",
+      "en": "A measurement is not always a number: a scout may know a sprint time exactly (<code>4.12</code>), only within a range (<code>[4.0 ; 4.3]</code>) or only as a judgement (<code>court</code>). The module defines three immutable dataclasses that validate their data and raise <code>EvaluationError</code>:<ul><li><code>Interval</code>: finite bounds with <code>lower &lt;= upper</code>;</li><li><code>Category</code>: a linguistic term of the variable, taken as fully true;</li><li><code>Degrees</code>: the degree of each term given directly, within <code>[0, 1]</code>, stored in a read-only mapping; this is the form in which a fuzzy conclusion is passed from one pipeline stage to the next.</li></ul>The type <code>Observation = float | Interval | Category | Degrees</code> denotes everything the <code>Fuzzifier</code> accepts; an interval is fuzzified there following possibility theory, <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code>. The <code>parse_observation</code> function relies on regular expressions (<code>_NUMBER</code>, <code>_INTERVAL_PATTERNS</code>) that accept the French decimal comma, the forms <code>30..33</code> and <code>[30 ; 33]</code>, JSON pairs and <code>{min, max}</code> objects. It is used by the CSV observation repository, by the CLI <code>--obs</code> option and by the <code>fuzzyscout</code> API.",
+      "ar": "ليس القياس عددًا دائمًا: فقد يعرف مستكشف المواهب زمن العدو بدقة (<code>4.12</code>)، أو ضمن نطاق فقط (<code>[4.0 ; 4.3]</code>)، أو في صورة حكم فحسب (<code>court</code>). يعرّف الملف ثلاثة أصناف بيانات غير قابلة للتعديل تتحقق من بياناتها وتطلق <code>EvaluationError</code>:<ul><li><code>Interval</code>: حدّان منتهيان مع <code>lower &lt;= upper</code>؛</li><li><code>Category</code>: حدّ لغوي للمتغير، يُعدّ صحيحًا تمامًا؛</li><li><code>Degrees</code>: درجة كل حدّ معطاة مباشرة ضمن <code>[0, 1]</code>، ومخزّنة في ربط للقراءة فقط؛ وهي الصيغة التي ينتقل بها استنتاج ضبابي من مرحلة إلى التالية في خط المعالجة.</li></ul>ويدلّ النوع <code>Observation = float | Interval | Category | Degrees</code> على كل ما يقبله <code>Fuzzifier</code>؛ حيث يُضبَّب المجال وفق نظرية الإمكان، <code>Π(T) = sup { μ_T(x) : x ∈ [a, b] }</code>. وتعتمد الدالة <code>parse_observation</code> على تعابير نمطية (<code>_NUMBER</code> و<code>_INTERVAL_PATTERNS</code>) تقبل الفاصلة العشرية الفرنسية، والصيغتين <code>30..33</code> و<code>[30 ; 33]</code>، وأزواج JSON، والكائنات <code>{min, max}</code>. يستعملها مستودع ملاحظات CSV، والخيار <code>--obs</code> في واجهة سطر الأوامر، وواجهة API في <code>fuzzyscout</code>."
+    },
+    "symbols": {
+      "Interval": {
+        "fr": "Observation imprécise : la valeur se trouve quelque part dans <code>[lower, upper]</code>. Dataclass immuable ; un intervalle réduit à un point (<code>lower = upper</code>) équivaut à une valeur précise.",
+        "en": "Imprecise observation: the value lies somewhere in <code>[lower, upper]</code>. Immutable dataclass; a single-point interval (<code>lower = upper</code>) is equivalent to a precise value.",
+        "ar": "ملاحظة غير دقيقة: تقع القيمة في مكان ما داخل <code>[lower, upper]</code>. صنف بيانات غير قابل للتعديل؛ والمجال المختزل في نقطة (<code>lower = upper</code>) يكافئ قيمة دقيقة."
+      },
+      "Interval.__post_init__": {
+        "fr": "Lève <code>EvaluationError</code> si une borne est NaN ou infinie, ou si <code>lower &gt; upper</code>.",
+        "en": "Raises <code>EvaluationError</code> if a bound is NaN or infinite, or if <code>lower &gt; upper</code>.",
+        "ar": "يطلق <code>EvaluationError</code> إذا كان أحد الحدّين NaN أو لانهائيًا، أو إذا كان <code>lower &gt; upper</code>."
+      },
+      "Interval.midpoint": {
+        "fr": "Propriété : milieu de l'intervalle, <code>(lower + upper)/2</code>.",
+        "en": "Property: midpoint of the interval, <code>(lower + upper)/2</code>.",
+        "ar": "خاصية: منتصف المجال، <code>(lower + upper)/2</code>."
+      },
+      "Interval.__str__": {
+        "fr": "Rend l'intervalle sous la forme française <code>[lower ; upper]</code> avec un formatage compact <code>:g</code>, par exemple <code>[4 ; 4.3]</code> ; utilisé dans les avertissements et les explications.",
+        "en": "Renders the interval in the French form <code>[lower ; upper]</code> with compact <code>:g</code> formatting, e.g. <code>[4 ; 4.3]</code>; used in warnings and explanations.",
+        "ar": "يعرض المجال بالصيغة الفرنسية <code>[lower ; upper]</code> مع تنسيق مختصر <code>:g</code>، مثل <code>[4 ; 4.3]</code>؛ ويُستعمل في التحذيرات والتفسيرات."
+      },
+      "Category": {
+        "fr": "Observation qualitative : la valeur n'est connue que comme un terme linguistique de sa variable (par exemple <code>moyenne</code>), considéré comme entièrement vrai. Dataclass immuable ; l'existence du terme n'est vérifiée qu'à la fuzzification.",
+        "en": "Qualitative observation: the value is only known as a linguistic term of its variable (e.g. <code>moyenne</code>), taken as fully true. Immutable dataclass; whether the term exists is only checked at fuzzification time.",
+        "ar": "ملاحظة نوعية: لا تُعرف القيمة إلا بوصفها حدًّا لغويًا لمتغيرها (مثل <code>moyenne</code>)، ويُعدّ صحيحًا تمامًا. صنف بيانات غير قابل للتعديل؛ ولا يُتحقق من وجود الحدّ إلا عند التضبيب."
+      },
+      "Category.__post_init__": {
+        "fr": "Lève <code>EvaluationError</code> si le terme est vide ou composé uniquement d'espaces.",
+        "en": "Raises <code>EvaluationError</code> if the term is empty or whitespace only.",
+        "ar": "يطلق <code>EvaluationError</code> إذا كان الحدّ فارغًا أو مكوّنًا من مسافات فقط."
+      },
+      "Category.__str__": {
+        "fr": "Renvoie simplement le nom du terme.",
+        "en": "Simply returns the term name.",
+        "ar": "يُعيد ببساطة اسم الحدّ."
+      },
+      "Degrees": {
+        "fr": "Observation donnant directement le degré de vérité de chaque terme (les termes omis valent 0), par exemple <code>{fort: 0.7, moyenne: 0.3}</code>. Dataclass immuable dont le mapping est figé en lecture seule ; c'est ainsi qu'une conclusion floue est transmise à l'étape suivante d'un pipeline sans défuzzification.",
+        "en": "Observation giving the truth degree of each term directly (omitted terms count as 0), e.g. <code>{fort: 0.7, moyenne: 0.3}</code>. Immutable dataclass whose mapping is frozen read-only; this is how a fuzzy conclusion is handed to the next pipeline stage without defuzzification.",
+        "ar": "ملاحظة تعطي مباشرة درجة صدق كل حدّ (وتُحتسب الحدود المحذوفة 0)، مثل <code>{fort: 0.7, moyenne: 0.3}</code>. صنف بيانات غير قابل للتعديل، وربطه مجمَّد للقراءة فقط؛ وبهذا يُمرَّر استنتاج ضبابي إلى المرحلة التالية من خط المعالجة دون إزالة التضبيب."
+      },
+      "Degrees.__post_init__": {
+        "fr": "Convertit chaque degré en <code>float</code> (sinon <code>EvaluationError</code> « degré non numérique »), vérifie <code>0 &lt;= degré &lt;= 1</code> (ce test rejette aussi NaN) puis remplace le mapping par une copie en lecture seule <code>MappingProxyType</code> via <code>object.__setattr__</code>.",
+        "en": "Converts each degree to <code>float</code> (otherwise <code>EvaluationError</code> for a non-numeric degree), checks <code>0 &lt;= degree &lt;= 1</code> (which also rejects NaN) and replaces the mapping with a read-only <code>MappingProxyType</code> copy via <code>object.__setattr__</code>.",
+        "ar": "يحوّل كل درجة إلى <code>float</code> (وإلا أطلق <code>EvaluationError</code> لدرجة غير عددية)، ويتحقق من <code>0 &lt;= degree &lt;= 1</code> (وهو اختبار يرفض NaN أيضًا)، ثم يستبدل الربط بنسخة للقراءة فقط <code>MappingProxyType</code> عبر <code>object.__setattr__</code>."
+      },
+      "Degrees.__str__": {
+        "fr": "Rend les degrés sous la forme <code>{terme=0.70, autre=0.30}</code>, avec deux décimales.",
+        "en": "Renders the degrees as <code>{term=0.70, other=0.30}</code>, with two decimals.",
+        "ar": "يعرض الدرجات بالصيغة <code>{term=0.70, other=0.30}</code> بمنزلتين عشريتين."
+      },
+      "Observation": {
+        "fr": "Alias de type <code>float | Interval | Category | Degrees</code> : tout ce que le fuzzifieur accepte comme valeur d'une entrée ; utilisé dans les signatures de <code>FuzzySystem.evaluate</code>, des pipelines et des adaptateurs de <code>fuzzyscout</code>.",
+        "en": "Type alias <code>float | Interval | Category | Degrees</code>: everything the fuzzifier accepts as the value of an input; used in the signatures of <code>FuzzySystem.evaluate</code>, the pipelines and the <code>fuzzyscout</code> adapters.",
+        "ar": "اسم مستعار للنوع <code>float | Interval | Category | Degrees</code>: كل ما يقبله المُضبِّب قيمةً لمُدخل؛ ويُستعمل في تواقيع <code>FuzzySystem.evaluate</code> وخطوط المعالجة ومُحوِّلات <code>fuzzyscout</code>."
+      },
+      "_NUMBER": {
+        "fr": "Fragment d'expression régulière d'un nombre décimal : signe facultatif, chiffres avec partie décimale introduite par un point ou une virgule (ou forme <code>,5</code>), exposant facultatif.",
+        "en": "Regular-expression fragment for a decimal number: optional sign, digits with a decimal part introduced by a dot or a comma (or the <code>,5</code> form), optional exponent.",
+        "ar": "جزء من تعبير نمطي لعدد عشري: إشارة اختيارية، وأرقام مع جزء عشري يُقدَّم بنقطة أو فاصلة (أو بالصيغة <code>,5</code>)، وأُسّ اختياري."
+      },
+      "_INTERVAL_PATTERNS": {
+        "fr": "Tuple de deux expressions régulières compilées reconnaissant un intervalle textuel : la forme entre crochets <code>[a ; b]</code> (séparateur point-virgule, car la virgule peut être décimale) et la forme <code>a..b</code> ; chacune capture les deux bornes.",
+        "en": "Tuple of two compiled regular expressions recognising a textual interval: the bracketed form <code>[a ; b]</code> (semicolon separator, since the comma may be a decimal mark) and the <code>a..b</code> form; each captures both bounds.",
+        "ar": "صفّ من تعبيرين نمطيين مُصرَّفين يتعرّفان على مجال نصي: الصيغة بين معقوفين <code>[a ; b]</code> (بفاصل منقوطة، لأن الفاصلة قد تكون عشرية) والصيغة <code>a..b</code>؛ ويلتقط كلٌّ منهما الحدّين."
+      },
+      "_NUMBER_PATTERN": {
+        "fr": "Expression régulière compilée, ancrée en début et fin, qui teste si une chaîne entière est un nombre au format de <code>_NUMBER</code>.",
+        "en": "Compiled regular expression, anchored at both ends, that tests whether a whole string is a number in the <code>_NUMBER</code> format.",
+        "ar": "تعبير نمطي مُصرَّف ومثبَّت في الطرفين، يختبر ما إذا كانت السلسلة بأكملها عددًا بصيغة <code>_NUMBER</code>."
+      },
+      "_NON_FINITE": {
+        "fr": "Ensemble des écritures (en minuscules) de valeurs non finies, <code>nan</code>, <code>inf</code>, <code>+inf</code>, <code>-inf</code>, <code>infinity</code>, <code>+infinity</code>, <code>-infinity</code>, rejetées explicitement par <code>parse_observation</code> ; sans lui, <code>nan</code> ou <code>inf</code> seraient pris pour des noms de catégorie.",
+        "en": "Set of (lower-case) spellings of non-finite values, <code>nan</code>, <code>inf</code>, <code>+inf</code>, <code>-inf</code>, <code>infinity</code>, <code>+infinity</code>, <code>-infinity</code>, explicitly rejected by <code>parse_observation</code>; without it, <code>nan</code> or <code>inf</code> would be read as category names.",
+        "ar": "مجموعة كتابات القيم غير المنتهية (بأحرف صغيرة)، <code>nan</code> و<code>inf</code> و<code>+inf</code> و<code>-inf</code> و<code>infinity</code> و<code>+infinity</code> و<code>-infinity</code>، التي ترفضها <code>parse_observation</code> صراحةً؛ ولولاها لقُرئت <code>nan</code> أو <code>inf</code> أسماءَ فئات."
+      },
+      "_number": {
+        "fr": "Convertit un texte numérique en <code>float</code> en remplaçant la virgule décimale par un point ; lève <code>EvaluationError</code> si le résultat n'est pas fini (par exemple un dépassement comme <code>1e999</code>).",
+        "en": "Converts numeric text to <code>float</code>, replacing the decimal comma with a dot; raises <code>EvaluationError</code> if the result is not finite (e.g. an overflow such as <code>1e999</code>).",
+        "ar": "تحوّل نصًا عدديًا إلى <code>float</code> مع استبدال الفاصلة العشرية بنقطة؛ وتطلق <code>EvaluationError</code> إذا لم تكن النتيجة منتهية (مثل تجاوز السعة في <code>1e999</code>)."
+      },
+      "parse_observation": {
+        "fr": "Lit une observation depuis une donnée faiblement typée, dans cet ordre : objet déjà <code>Interval</code>/<code>Category</code>/<code>Degrees</code> renvoyé tel quel ; booléen refusé ; nombre fini -&gt; <code>float</code> ; liste ou tuple de deux nombres -&gt; <code>Interval</code> ; mapping <code>{min, max}</code> -&gt; <code>Interval</code>, autre mapping -&gt; <code>Degrees</code> ; texte : nombre (<code>34,5</code> accepté), intervalle <code>30..33</code> ou <code>[30 ; 33]</code>, ou catégorie s'il commence par une lettre ou <code>_</code>. Toute autre entrée (texte vide, valeur non finie, texte illisible, type inattendu) lève <code>EvaluationError</code>.",
+        "en": "Reads an observation from loosely typed data, in this order: an existing <code>Interval</code>/<code>Category</code>/<code>Degrees</code> is returned unchanged; a boolean is rejected; a finite number -&gt; <code>float</code>; a list or tuple of two numbers -&gt; <code>Interval</code>; a <code>{min, max}</code> mapping -&gt; <code>Interval</code>, any other mapping -&gt; <code>Degrees</code>; text: a number (<code>34,5</code> accepted), an interval <code>30..33</code> or <code>[30 ; 33]</code>, or a category if it starts with a letter or <code>_</code>. Any other input (empty text, non-finite value, unreadable text, unexpected type) raises <code>EvaluationError</code>.",
+        "ar": "تقرأ ملاحظة من بيانات ضعيفة التنميط بهذا الترتيب: يُعاد كائن <code>Interval</code>/<code>Category</code>/<code>Degrees</code> كما هو؛ وتُرفض القيمة المنطقية؛ والعدد المنتهي -&gt; <code>float</code>؛ والقائمة أو الصفّ المكوّن من عددين -&gt; <code>Interval</code>؛ والربط <code>{min, max}</code> -&gt; <code>Interval</code>، وأي ربط آخر -&gt; <code>Degrees</code>؛ والنص: عدد (تُقبل <code>34,5</code>)، أو مجال <code>30..33</code> أو <code>[30 ; 33]</code>، أو فئة إذا بدأ بحرف أو بـ<code>_</code>. وأي مُدخل آخر (نص فارغ، قيمة غير منتهية، نص تعذّرت قراءته، نوع غير متوقَّع) يطلق <code>EvaluationError</code>."
+      }
+    }
+  },
+  "src/fuzzyengine/modifiers.py": {
+    "summary": {
+      "fr": "Modificateurs linguistiques (très, assez, extrêmement) : des transformations du degré d'appartenance qui permettent d'écrire <code>vitesse EST très rapide</code> sans définir de nouveau terme.",
+      "en": "Linguistic hedges (very, somewhat, extremely): transformations of the membership degree that let rules say <code>vitesse EST très rapide</code> without defining a new term.",
+      "ar": "المُعدِّلات اللغوية (جدًّا، نوعًا ما، للغاية): تحويلات لدرجة الانتماء تتيح كتابة <code>vitesse EST très rapide</code> دون تعريف حدّ لغوي جديد."
+    },
+    "details": {
+      "fr": "Le module implémente les opérateurs de concentration et de dilatation de Zadeh sous forme d'objets appelables conformes au protocole <code>Modifier</code> (attribut <code>name</code> + <code>__call__(degree)</code>) :<ul><li><code>Very</code> : concentration <code>μ²</code>, rend le prédicat plus exigeant (0.5 devient 0.25) ;</li><li><code>Somewhat</code> : dilatation <code>√μ</code>, le rend plus tolérant (0.25 devient 0.5) ;</li><li><code>Extremely</code> : concentration forte <code>μ³</code>.</li></ul>Les instances partagées sont rangées dans le registre <code>MODIFIERS</code>, et <code>MODIFIER_ALIASES</code> associe les mots acceptés en anglais et en français (avec ou sans accents : <code>très</code>/<code>tres</code>, <code>assez</code>/<code>plutôt</code>/<code>plutot</code>, <code>extrêmement</code>/<code>extremement</code>) au nom canonique. L'analyseur syntaxique du DSL utilise <code>is_modifier_name</code> pour reconnaître un modificateur après <code>EST</code>/<code>IS</code> et <code>modifier_from_name</code> pour l'obtenir ; le modificateur est ensuite stocké dans l'<code>Atom</code> et appliqué au degré lu dans l'interprétation. Un nom inconnu lève <code>DefinitionError</code>.",
+      "en": "The module implements Zadeh's concentration and dilation operators as callable objects conforming to the <code>Modifier</code> protocol (a <code>name</code> attribute + <code>__call__(degree)</code>):<ul><li><code>Very</code>: concentration <code>μ²</code>, makes the predicate more demanding (0.5 becomes 0.25);</li><li><code>Somewhat</code>: dilation <code>√μ</code>, makes it more lenient (0.25 becomes 0.5);</li><li><code>Extremely</code>: strong concentration <code>μ³</code>.</li></ul>The shared instances live in the <code>MODIFIERS</code> registry, and <code>MODIFIER_ALIASES</code> maps the accepted English and French words (with or without accents: <code>très</code>/<code>tres</code>, <code>assez</code>/<code>plutôt</code>/<code>plutot</code>, <code>extrêmement</code>/<code>extremement</code>) to the canonical name. The DSL parser uses <code>is_modifier_name</code> to recognise a hedge after <code>EST</code>/<code>IS</code> and <code>modifier_from_name</code> to obtain it; the modifier is then stored in the <code>Atom</code> and applied to the degree read from the interpretation. An unknown name raises <code>DefinitionError</code>.",
+      "ar": "يطبّق الملف مؤثرَي التركيز والتمديد لزاده في صورة كائنات قابلة للاستدعاء تمتثل للبروتوكول <code>Modifier</code> (سمة <code>name</code> + <code>__call__(degree)</code>):<ul><li><code>Very</code>: التركيز <code>μ²</code>، يجعل المحمول أكثر تشدّدًا (0.5 تصبح 0.25)؛</li><li><code>Somewhat</code>: التمديد <code>√μ</code>، يجعله أكثر تساهلًا (0.25 تصبح 0.5)؛</li><li><code>Extremely</code>: تركيز قوي <code>μ³</code>.</li></ul>تُحفظ النسخ المشتركة في السجلّ <code>MODIFIERS</code>، ويربط <code>MODIFIER_ALIASES</code> الكلمات المقبولة بالإنجليزية والفرنسية (مع الحروف المُشكَّلة أو بدونها: <code>très</code>/<code>tres</code>، <code>assez</code>/<code>plutôt</code>/<code>plutot</code>، <code>extrêmement</code>/<code>extremement</code>) بالاسم المعياري. يستعمل المحلل النحوي للغة القواعد <code>is_modifier_name</code> للتعرّف على مُعدِّل بعد <code>EST</code>/<code>IS</code>، و<code>modifier_from_name</code> للحصول عليه؛ ثم يُخزَّن المُعدِّل في <code>Atom</code> ويُطبَّق على الدرجة المقروءة من التأويل. ويطلق الاسم المجهول <code>DefinitionError</code>."
+    },
+    "symbols": {
+      "Modifier": {
+        "fr": "Protocole (<code>typing.Protocol</code>, vérifiable à l'exécution via <code>runtime_checkable</code>) d'un modificateur : un attribut <code>name</code> et un appel qui transforme un degré ; c'est le type du champ <code>modifier</code> d'un <code>Atom</code>.",
+        "en": "Protocol (<code>typing.Protocol</code>, checkable at run time thanks to <code>runtime_checkable</code>) of a hedge: a <code>name</code> attribute and a call that transforms a degree; it is the type of the <code>modifier</code> field of an <code>Atom</code>.",
+        "ar": "بروتوكول (<code>typing.Protocol</code>، قابل للفحص أثناء التنفيذ بفضل <code>runtime_checkable</code>) للمُعدِّل: سمة <code>name</code> واستدعاء يحوّل درجة؛ وهو نوع الحقل <code>modifier</code> في <code>Atom</code>."
+      },
+      "Modifier.__call__": {
+        "fr": "Signature attendue : reçoit un degré d'appartenance dans <code>[0, 1]</code> et renvoie le degré modifié, également dans <code>[0, 1]</code>.",
+        "en": "Expected signature: takes a membership degree in <code>[0, 1]</code> and returns the modified degree, also in <code>[0, 1]</code>.",
+        "ar": "التوقيع المنتظر: يستقبل درجة انتماء ضمن <code>[0, 1]</code> ويُعيد الدرجة المعدَّلة، وتكون أيضًا ضمن <code>[0, 1]</code>."
+      },
+      "Very": {
+        "fr": "Modificateur de concentration <code>μ²</code> (<code>name = very</code>, alias français <code>très</code>) : rend le prédicat plus exigeant.",
+        "en": "Concentration hedge <code>μ²</code> (<code>name = very</code>, French alias <code>très</code>): makes the predicate more demanding.",
+        "ar": "مُعدِّل التركيز <code>μ²</code> (<code>name = very</code>، والاسم المستعار الفرنسي <code>très</code>): يجعل المحمول أكثر تشدّدًا."
+      },
+      "Very.__call__": {
+        "fr": "Renvoie <code>degree · degree</code>, par exemple 0.8 donne 0.64.",
+        "en": "Returns <code>degree · degree</code>, e.g. 0.8 gives 0.64.",
+        "ar": "يُعيد <code>degree · degree</code>، فمثلًا 0.8 تعطي 0.64."
+      },
+      "Somewhat": {
+        "fr": "Modificateur de dilatation <code>√μ</code> (<code>name = somewhat</code>, alias français <code>assez</code> / <code>plutôt</code>) : rend le prédicat plus tolérant.",
+        "en": "Dilation hedge <code>√μ</code> (<code>name = somewhat</code>, French aliases <code>assez</code> / <code>plutôt</code>): makes the predicate more lenient.",
+        "ar": "مُعدِّل التمديد <code>√μ</code> (<code>name = somewhat</code>، والاسمان المستعاران الفرنسيان <code>assez</code> / <code>plutôt</code>): يجعل المحمول أكثر تساهلًا."
+      },
+      "Somewhat.__call__": {
+        "fr": "Renvoie <code>math.sqrt(degree)</code>, par exemple 0.64 donne 0.8.",
+        "en": "Returns <code>math.sqrt(degree)</code>, e.g. 0.64 gives 0.8.",
+        "ar": "يُعيد <code>math.sqrt(degree)</code>، فمثلًا 0.64 تعطي 0.8."
+      },
+      "Extremely": {
+        "fr": "Modificateur de concentration forte <code>μ³</code> (<code>name = extremely</code>, alias français <code>extrêmement</code>).",
+        "en": "Strong concentration hedge <code>μ³</code> (<code>name = extremely</code>, French alias <code>extrêmement</code>).",
+        "ar": "مُعدِّل التركيز القوي <code>μ³</code> (<code>name = extremely</code>، والاسم المستعار الفرنسي <code>extrêmement</code>)."
+      },
+      "Extremely.__call__": {
+        "fr": "Renvoie <code>degree · degree · degree</code>, par exemple 0.5 donne 0.125.",
+        "en": "Returns <code>degree · degree · degree</code>, e.g. 0.5 gives 0.125.",
+        "ar": "يُعيد <code>degree · degree · degree</code>، فمثلًا 0.5 تعطي 0.125."
+      },
+      "MODIFIERS": {
+        "fr": "Registre nom canonique -&gt; instance partagée : <code>very</code>, <code>somewhat</code>, <code>extremely</code> ; c'est là que <code>modifier_from_name</code> puise l'objet renvoyé.",
+        "en": "Registry canonical name -&gt; shared instance: <code>very</code>, <code>somewhat</code>, <code>extremely</code>; <code>modifier_from_name</code> takes the returned object from here.",
+        "ar": "سجلّ من الاسم المعياري -&gt; النسخة المشتركة: <code>very</code> و<code>somewhat</code> و<code>extremely</code>؛ ومنه تأخذ <code>modifier_from_name</code> الكائن الذي تُعيده."
+      },
+      "MODIFIER_ALIASES": {
+        "fr": "Table des mots acceptés dans les règles vers le nom canonique : anglais (<code>very</code>, <code>somewhat</code>, <code>extremely</code>) et français avec ou sans accents (<code>très</code>/<code>tres</code> -&gt; <code>very</code>, <code>assez</code>/<code>plutôt</code>/<code>plutot</code> -&gt; <code>somewhat</code>, <code>extrêmement</code>/<code>extremement</code> -&gt; <code>extremely</code>) ; elle rend le DSL bilingue.",
+        "en": "Table mapping the words accepted in rules to the canonical name: English (<code>very</code>, <code>somewhat</code>, <code>extremely</code>) and French with or without accents (<code>très</code>/<code>tres</code> -&gt; <code>very</code>, <code>assez</code>/<code>plutôt</code>/<code>plutot</code> -&gt; <code>somewhat</code>, <code>extrêmement</code>/<code>extremement</code> -&gt; <code>extremely</code>); it makes the DSL bilingual.",
+        "ar": "جدول يربط الكلمات المقبولة في القواعد بالاسم المعياري: الإنجليزية (<code>very</code> و<code>somewhat</code> و<code>extremely</code>) والفرنسية مع الحروف المُشكَّلة أو بدونها (<code>très</code>/<code>tres</code> -&gt; <code>very</code>، و<code>assez</code>/<code>plutôt</code>/<code>plutot</code> -&gt; <code>somewhat</code>، و<code>extrêmement</code>/<code>extremement</code> -&gt; <code>extremely</code>)؛ وبه تصبح لغة القواعد ثنائية اللغة."
+      },
+      "is_modifier_name": {
+        "fr": "Renvoie <code>True</code> si le mot (comparé en minuscules) est un alias connu de <code>MODIFIER_ALIASES</code> ; utilisée par l'analyseur syntaxique pour décider si le mot qui suit <code>EST</code>/<code>IS</code> est un modificateur ou un terme.",
+        "en": "Returns <code>True</code> if the word (compared in lower case) is a known alias in <code>MODIFIER_ALIASES</code>; used by the parser to decide whether the word following <code>EST</code>/<code>IS</code> is a hedge or a term.",
+        "ar": "تُعيد <code>True</code> إذا كانت الكلمة (مقارنةً بأحرف صغيرة) اسمًا مستعارًا معروفًا في <code>MODIFIER_ALIASES</code>؛ يستعملها المحلل النحوي ليقرّر ما إذا كانت الكلمة التالية لـ<code>EST</code>/<code>IS</code> مُعدِّلًا أم حدًّا لغويًا."
+      },
+      "modifier_from_name": {
+        "fr": "Résout un alias (insensible à la casse) vers son nom canonique et renvoie l'instance partagée de <code>MODIFIERS</code> ; lève <code>DefinitionError</code> en listant tous les alias connus si le nom est inconnu.",
+        "en": "Resolves an alias (case-insensitive) to its canonical name and returns the shared instance from <code>MODIFIERS</code>; raises <code>DefinitionError</code> listing every known alias if the name is unknown.",
+        "ar": "تحلّ اسمًا مستعارًا (دون تمييز حالة الأحرف) إلى اسمه المعياري وتُعيد النسخة المشتركة من <code>MODIFIERS</code>؛ وتطلق <code>DefinitionError</code> مع سرد جميع الأسماء المستعارة المعروفة إذا كان الاسم مجهولًا."
+      }
+    }
+  },
+  "src/fuzzyengine/operators.py": {
+    "summary": {
+      "fr": "Connecteurs flous du moteur : t-normes (ET), t-conormes (OU), complément (NON) et implications (Mamdani, Larsen), regroupés en familles d'opérateurs et en registres adressables par nom.",
+      "en": "The engine's fuzzy connectives: t-norms (AND), t-conorms (OR), complement (NOT) and implications (Mamdani, Larsen), grouped into operator families and name-addressable registries.",
+      "ar": "الروابط الضبابية في المحرّك: المعايير المثلثية (t-norm) للعطف، والمعايير المثلثية المرافقة (t-conorm) للفصل، والمتمِّم للنفي، والاستلزامات (ماماداني، لارسن)، مجمَّعة في عائلات مؤثرات وسجلّات يُستدعى منها بالاسم."
+    },
+    "details": {
+      "fr": "Ces opérateurs généralisent les tables de vérité du cours ; restreinte à <code>{0, 1}</code>, chaque famille reproduit exactement les tables classiques (vérifié par <code>tests/engine/test_operators.py</code>), ce qui fait de la logique floue une extension conservatrice de la logique propositionnelle. Chaque opérateur est un petit objet appelable sans état portant un <code>name</code>, typé par trois protocoles (<code>BinaryOperator</code>, <code>UnaryOperator</code>, <code>Implication</code>) :<ul><li>t-normes : <code>min(a, b)</code> (Zadeh), <code>a · b</code> (produit), <code>max(0, a + b - 1)</code> (Łukasiewicz) ;</li><li>t-conormes : <code>max(a, b)</code>, <code>a + b - a·b</code> (somme probabiliste), <code>min(1, a + b)</code> (somme bornée) ;</li><li>complément standard <code>1 - a</code> ;</li><li>implications : <code>min(α, μ)</code> (Mamdani, écrêtage) et <code>α · μ</code> (Larsen, mise à l'échelle).</li></ul>La dataclass <code>FuzzyOperators</code> regroupe un triplet (ET, OU, NON) utilisé par les formules (<code>And</code>, <code>Or</code>, <code>Not</code>) ; trois familles prédéfinies sont fournies : <code>ZADEH</code>, <code>PROBABILISTIC</code>, <code>LUKASIEWICZ</code>. Les registres <code>OPERATOR_FAMILIES</code>, <code>IMPLICATIONS</code> et <code>AGGREGATIONS</code> et les fonctions <code>operators_from_name</code>, <code>implication_from_name</code>, <code>aggregation_from_name</code> permettent au chargeur TOML de lire les clés <code>operators</code> (défaut <code>zadeh</code>), <code>implication</code> (défaut <code>min</code>) et <code>aggregation</code> (défaut <code>max</code>) d'un système ; un nom inconnu lève <code>DefinitionError</code>.",
+      "en": "These operators generalise the truth tables of the course; restricted to <code>{0, 1}</code>, every family reproduces the classical tables exactly (checked by <code>tests/engine/test_operators.py</code>), which makes fuzzy logic a conservative extension of propositional logic. Each operator is a small stateless callable object carrying a <code>name</code>, typed by three protocols (<code>BinaryOperator</code>, <code>UnaryOperator</code>, <code>Implication</code>):<ul><li>t-norms: <code>min(a, b)</code> (Zadeh), <code>a · b</code> (product), <code>max(0, a + b - 1)</code> (Łukasiewicz);</li><li>t-conorms: <code>max(a, b)</code>, <code>a + b - a·b</code> (probabilistic sum), <code>min(1, a + b)</code> (bounded sum);</li><li>standard complement <code>1 - a</code>;</li><li>implications: <code>min(α, μ)</code> (Mamdani, clipping) and <code>α · μ</code> (Larsen, scaling).</li></ul>The <code>FuzzyOperators</code> dataclass bundles an (AND, OR, NOT) triple used by the formulas (<code>And</code>, <code>Or</code>, <code>Not</code>); three predefined families are provided: <code>ZADEH</code>, <code>PROBABILISTIC</code>, <code>LUKASIEWICZ</code>. The registries <code>OPERATOR_FAMILIES</code>, <code>IMPLICATIONS</code> and <code>AGGREGATIONS</code> and the functions <code>operators_from_name</code>, <code>implication_from_name</code>, <code>aggregation_from_name</code> let the TOML loader read a system's <code>operators</code> (default <code>zadeh</code>), <code>implication</code> (default <code>min</code>) and <code>aggregation</code> (default <code>max</code>) keys; an unknown name raises <code>DefinitionError</code>.",
+      "ar": "تعمّم هذه المؤثرات جداول الصدق في المقرَّر؛ فإذا قُصرت على <code>{0, 1}</code> أعادت كل عائلة إنتاج الجداول الكلاسيكية بدقة (يتحقق من ذلك <code>tests/engine/test_operators.py</code>)، مما يجعل المنطق الضبابي امتدادًا محافظًا لمنطق القضايا. كل مؤثر كائن صغير قابل للاستدعاء وعديم الحالة يحمل اسمًا <code>name</code>، ومنمَّط بثلاثة بروتوكولات (<code>BinaryOperator</code> و<code>UnaryOperator</code> و<code>Implication</code>):<ul><li>المعايير المثلثية (t-norm): <code>min(a, b)</code> (زاده)، و<code>a · b</code> (الجداء)، و<code>max(0, a + b - 1)</code> (لوكاشيفيتش)؛</li><li>المعايير المثلثية المرافقة (t-conorm): <code>max(a, b)</code>، و<code>a + b - a·b</code> (المجموع الاحتمالي)، و<code>min(1, a + b)</code> (المجموع المحدود)؛</li><li>المتمِّم القياسي <code>1 - a</code>؛</li><li>الاستلزامات: <code>min(α, μ)</code> (ماماداني، بالقصّ) و<code>α · μ</code> (لارسن، بالتحجيم).</li></ul>ويجمع صنف البيانات <code>FuzzyOperators</code> ثلاثية (عطف، فصل، نفي) تستعملها الصيغ (<code>And</code> و<code>Or</code> و<code>Not</code>)؛ وتُقدَّم ثلاث عائلات جاهزة: <code>ZADEH</code> و<code>PROBABILISTIC</code> و<code>LUKASIEWICZ</code>. وتتيح السجلّات <code>OPERATOR_FAMILIES</code> و<code>IMPLICATIONS</code> و<code>AGGREGATIONS</code> والدوال <code>operators_from_name</code> و<code>implication_from_name</code> و<code>aggregation_from_name</code> لمُحمِّل TOML قراءة مفاتيح النظام <code>operators</code> (الافتراضي <code>zadeh</code>) و<code>implication</code> (الافتراضي <code>min</code>) و<code>aggregation</code> (الافتراضي <code>max</code>)؛ ويطلق الاسم المجهول <code>DefinitionError</code>."
+    },
+    "symbols": {
+      "T": {
+        "fr": "Variable de type générique (<code>TypeVar</code>) qui permet à <code>_lookup</code> de renvoyer le type exact des valeurs du registre interrogé.",
+        "en": "Generic type variable (<code>TypeVar</code>) that lets <code>_lookup</code> return the exact value type of the queried registry.",
+        "ar": "متغير نوع عام (<code>TypeVar</code>) يتيح لـ<code>_lookup</code> إعادة النوع الدقيق لقيم السجلّ المستعلَم عنه."
+      },
+      "BinaryOperator": {
+        "fr": "Protocole vérifiable à l'exécution d'un opérateur binaire sur <code>[0, 1]</code> (commutatif, associatif, monotone) doté d'un <code>name</code> ; type des t-normes, des t-conormes et des opérateurs d'agrégation.",
+        "en": "Run-time checkable protocol of a binary operator on <code>[0, 1]</code> (commutative, associative, monotone) with a <code>name</code>; the type of t-norms, t-conorms and aggregation operators.",
+        "ar": "بروتوكول قابل للفحص أثناء التنفيذ لمؤثر ثنائي على <code>[0, 1]</code> (تبديلي، تجميعي، رتيب) يحمل اسمًا <code>name</code>؛ وهو نوع المعايير المثلثية والمعايير المثلثية المرافقة ومؤثرات التجميع."
+      },
+      "BinaryOperator.__call__": {
+        "fr": "Signature attendue : combine deux degrés <code>a</code> et <code>b</code> de <code>[0, 1]</code> en un degré de <code>[0, 1]</code>.",
+        "en": "Expected signature: combines two degrees <code>a</code> and <code>b</code> in <code>[0, 1]</code> into one degree in <code>[0, 1]</code>.",
+        "ar": "التوقيع المنتظر: يجمع درجتين <code>a</code> و<code>b</code> من <code>[0, 1]</code> في درجة واحدة من <code>[0, 1]</code>."
+      },
+      "UnaryOperator": {
+        "fr": "Protocole vérifiable à l'exécution d'un opérateur unaire nommé ; type de la négation (complément) d'une famille d'opérateurs.",
+        "en": "Run-time checkable protocol of a named unary operator; the type of the negation (complement) of an operator family.",
+        "ar": "بروتوكول قابل للفحص أثناء التنفيذ لمؤثر أحادي مسمّى؛ وهو نوع النفي (المتمِّم) في عائلة المؤثرات."
+      },
+      "UnaryOperator.__call__": {
+        "fr": "Signature attendue : transforme un degré <code>a</code> de <code>[0, 1]</code> en un autre degré de <code>[0, 1]</code>.",
+        "en": "Expected signature: maps a degree <code>a</code> in <code>[0, 1]</code> to another degree in <code>[0, 1]</code>.",
+        "ar": "التوقيع المنتظر: يحوّل درجة <code>a</code> من <code>[0, 1]</code> إلى درجة أخرى من <code>[0, 1]</code>."
+      },
+      "Implication": {
+        "fr": "Protocole vérifiable à l'exécution d'une implication : combine la force d'activation d'une règle avec le degré d'appartenance du conséquent ; utilisé par l'inférence Mamdani pour construire l'ensemble de sortie de chaque règle.",
+        "en": "Run-time checkable protocol of an implication: combines a rule's firing strength with the consequent's membership degree; used by Mamdani inference to build each rule's output set.",
+        "ar": "بروتوكول قابل للفحص أثناء التنفيذ للاستلزام: يجمع قوة تفعيل القاعدة مع درجة انتماء التالي؛ ويستعمله الاستدلال (ماماداني) لبناء مجموعة المخرج لكل قاعدة."
+      },
+      "Implication.__call__": {
+        "fr": "Signature attendue : reçoit la force d'activation <code>strength</code> (α) et le degré <code>degree</code> (μ) du terme conclu en un point, et renvoie le degré impliqué.",
+        "en": "Expected signature: takes the firing strength <code>strength</code> (α) and the degree <code>degree</code> (μ) of the concluded term at a point, and returns the implied degree.",
+        "ar": "التوقيع المنتظر: يستقبل قوة التفعيل <code>strength</code> (α) ودرجة <code>degree</code> (μ) للحدّ المستنتج عند نقطة ما، ويُعيد الدرجة المستلزَمة."
+      },
+      "MinimumTNorm": {
+        "fr": "Conjonction de Zadeh <code>min(a, b)</code> (<code>name = min</code>) ; t-norme de la famille <code>ZADEH</code>.",
+        "en": "Zadeh conjunction <code>min(a, b)</code> (<code>name = min</code>); the t-norm of the <code>ZADEH</code> family.",
+        "ar": "عطف زاده <code>min(a, b)</code> (<code>name = min</code>)؛ وهو المعيار المثلثي (t-norm) لعائلة <code>ZADEH</code>."
+      },
+      "MinimumTNorm.__call__": {
+        "fr": "Renvoie <code>min(a, b)</code>.",
+        "en": "Returns <code>min(a, b)</code>.",
+        "ar": "يُعيد <code>min(a, b)</code>."
+      },
+      "ProductTNorm": {
+        "fr": "Conjonction probabiliste <code>a · b</code> (<code>name = product</code>) ; t-norme de la famille <code>PROBABILISTIC</code>.",
+        "en": "Probabilistic conjunction <code>a · b</code> (<code>name = product</code>); the t-norm of the <code>PROBABILISTIC</code> family.",
+        "ar": "العطف الاحتمالي <code>a · b</code> (<code>name = product</code>)؛ وهو المعيار المثلثي لعائلة <code>PROBABILISTIC</code>."
+      },
+      "ProductTNorm.__call__": {
+        "fr": "Renvoie le produit <code>a · b</code>.",
+        "en": "Returns the product <code>a · b</code>.",
+        "ar": "يُعيد الجداء <code>a · b</code>."
+      },
+      "LukasiewiczTNorm": {
+        "fr": "Différence bornée de Łukasiewicz <code>max(0, a + b - 1)</code> (<code>name = lukasiewicz</code>) ; t-norme de la famille <code>LUKASIEWICZ</code>, la plus sévère des trois.",
+        "en": "Łukasiewicz bounded difference <code>max(0, a + b - 1)</code> (<code>name = lukasiewicz</code>); the t-norm of the <code>LUKASIEWICZ</code> family, the strictest of the three.",
+        "ar": "الفرق المحدود للوكاشيفيتش <code>max(0, a + b - 1)</code> (<code>name = lukasiewicz</code>)؛ وهو المعيار المثلثي لعائلة <code>LUKASIEWICZ</code>، والأشدّ صرامة بين الثلاثة."
+      },
+      "LukasiewiczTNorm.__call__": {
+        "fr": "Renvoie <code>max(0, a + b - 1)</code>.",
+        "en": "Returns <code>max(0, a + b - 1)</code>.",
+        "ar": "يُعيد <code>max(0, a + b - 1)</code>."
+      },
+      "MaximumSNorm": {
+        "fr": "Disjonction de Zadeh <code>max(a, b)</code> (<code>name = max</code>) ; t-conorme de la famille <code>ZADEH</code> et opérateur d'agrégation par défaut de l'inférence Mamdani.",
+        "en": "Zadeh disjunction <code>max(a, b)</code> (<code>name = max</code>); the t-conorm of the <code>ZADEH</code> family and the default aggregation operator of Mamdani inference.",
+        "ar": "فصل زاده <code>max(a, b)</code> (<code>name = max</code>)؛ وهو المعيار المثلثي المرافق (t-conorm) لعائلة <code>ZADEH</code> ومؤثر التجميع الافتراضي في استدلال ماماداني."
+      },
+      "MaximumSNorm.__call__": {
+        "fr": "Renvoie <code>max(a, b)</code>.",
+        "en": "Returns <code>max(a, b)</code>.",
+        "ar": "يُعيد <code>max(a, b)</code>."
+      },
+      "ProbabilisticSumSNorm": {
+        "fr": "Somme probabiliste <code>a + b - a·b</code> (<code>name = probabilistic_sum</code>) ; t-conorme de la famille <code>PROBABILISTIC</code>, aussi disponible comme agrégation.",
+        "en": "Probabilistic sum <code>a + b - a·b</code> (<code>name = probabilistic_sum</code>); the t-conorm of the <code>PROBABILISTIC</code> family, also available as an aggregation.",
+        "ar": "المجموع الاحتمالي <code>a + b - a·b</code> (<code>name = probabilistic_sum</code>)؛ وهو المعيار المثلثي المرافق لعائلة <code>PROBABILISTIC</code>، ومتاح أيضًا مؤثرَ تجميع."
+      },
+      "ProbabilisticSumSNorm.__call__": {
+        "fr": "Renvoie <code>a + b - a·b</code>.",
+        "en": "Returns <code>a + b - a·b</code>.",
+        "ar": "يُعيد <code>a + b - a·b</code>."
+      },
+      "BoundedSumSNorm": {
+        "fr": "Somme bornée <code>min(1, a + b)</code> (<code>name = bounded_sum</code>) ; t-conorme de la famille <code>LUKASIEWICZ</code>, aussi disponible comme agrégation.",
+        "en": "Bounded sum <code>min(1, a + b)</code> (<code>name = bounded_sum</code>); the t-conorm of the <code>LUKASIEWICZ</code> family, also available as an aggregation.",
+        "ar": "المجموع المحدود <code>min(1, a + b)</code> (<code>name = bounded_sum</code>)؛ وهو المعيار المثلثي المرافق لعائلة <code>LUKASIEWICZ</code>، ومتاح أيضًا مؤثرَ تجميع."
+      },
+      "BoundedSumSNorm.__call__": {
+        "fr": "Renvoie <code>min(1, a + b)</code>.",
+        "en": "Returns <code>min(1, a + b)</code>.",
+        "ar": "يُعيد <code>min(1, a + b)</code>."
+      },
+      "StandardComplement": {
+        "fr": "Complément standard <code>1 - a</code> (<code>name = standard</code>) ; négation commune aux trois familles prédéfinies.",
+        "en": "Standard complement <code>1 - a</code> (<code>name = standard</code>); the negation shared by the three predefined families.",
+        "ar": "المتمِّم القياسي <code>1 - a</code> (<code>name = standard</code>)؛ وهو النفي المشترك بين العائلات الجاهزة الثلاث."
+      },
+      "StandardComplement.__call__": {
+        "fr": "Renvoie <code>1 - a</code>.",
+        "en": "Returns <code>1 - a</code>.",
+        "ar": "يُعيد <code>1 - a</code>."
+      },
+      "MinimumImplication": {
+        "fr": "Implication de Mamdani <code>min(α, μ)</code> (<code>name = min</code>) : l'ensemble conséquent est écrêté à la hauteur de la force d'activation ; implication par défaut de l'inférence.",
+        "en": "Mamdani implication <code>min(α, μ)</code> (<code>name = min</code>): the consequent set is clipped at the height of the firing strength; the default implication of the inference.",
+        "ar": "استلزام ماماداني <code>min(α, μ)</code> (<code>name = min</code>): تُقصّ مجموعة التالي عند ارتفاع قوة التفعيل؛ وهو الاستلزام الافتراضي في الاستدلال."
+      },
+      "MinimumImplication.__call__": {
+        "fr": "Renvoie <code>min(strength, degree)</code>.",
+        "en": "Returns <code>min(strength, degree)</code>.",
+        "ar": "يُعيد <code>min(strength, degree)</code>."
+      },
+      "ProductImplication": {
+        "fr": "Implication de Larsen <code>α · μ</code> (<code>name = product</code>) : l'ensemble conséquent est mis à l'échelle par la force d'activation, ce qui conserve sa forme.",
+        "en": "Larsen implication <code>α · μ</code> (<code>name = product</code>): the consequent set is scaled by the firing strength, which preserves its shape.",
+        "ar": "استلزام لارسن <code>α · μ</code> (<code>name = product</code>): تُحجَّم مجموعة التالي بقوة التفعيل، مما يحافظ على شكلها."
+      },
+      "ProductImplication.__call__": {
+        "fr": "Renvoie <code>strength · degree</code>.",
+        "en": "Returns <code>strength · degree</code>.",
+        "ar": "يُعيد <code>strength · degree</code>."
+      },
+      "FuzzyOperators": {
+        "fr": "Dataclass immuable (<code>frozen=True, slots=True</code>) regroupant le triplet <code>conjunction</code> (ET), <code>disjunction</code> (OU), <code>negation</code> (NON) et un <code>name</code> (défaut <code>custom</code>) ; elle est passée à <code>Formula.truth</code> pour évaluer les formules <code>And</code>, <code>Or</code>, <code>Not</code>.",
+        "en": "Immutable dataclass (<code>frozen=True, slots=True</code>) bundling the triple <code>conjunction</code> (AND), <code>disjunction</code> (OR), <code>negation</code> (NOT) and a <code>name</code> (default <code>custom</code>); it is passed to <code>Formula.truth</code> to evaluate <code>And</code>, <code>Or</code>, <code>Not</code> formulas.",
+        "ar": "صنف بيانات غير قابل للتعديل (<code>frozen=True, slots=True</code>) يجمع الثلاثية <code>conjunction</code> (عطف) و<code>disjunction</code> (فصل) و<code>negation</code> (نفي) واسمًا <code>name</code> (الافتراضي <code>custom</code>)؛ ويُمرَّر إلى <code>Formula.truth</code> لتقييم الصيغ <code>And</code> و<code>Or</code> و<code>Not</code>."
+      },
+      "ZADEH": {
+        "fr": "Famille <code>zadeh</code> : <code>min(a, b)</code>, <code>max(a, b)</code>, <code>1 - a</code> ; famille par défaut du chargeur TOML, pour laquelle les lois de De Morgan sont vérifiées.",
+        "en": "The <code>zadeh</code> family: <code>min(a, b)</code>, <code>max(a, b)</code>, <code>1 - a</code>; the TOML loader's default family, for which De Morgan's laws hold.",
+        "ar": "العائلة <code>zadeh</code>: <code>min(a, b)</code> و<code>max(a, b)</code> و<code>1 - a</code>؛ وهي العائلة الافتراضية لمُحمِّل TOML، وتتحقق فيها قوانين دي مورغان."
+      },
+      "PROBABILISTIC": {
+        "fr": "Famille <code>probabilistic</code> : <code>a · b</code>, <code>a + b - a·b</code>, <code>1 - a</code> ; chaque condition supplémentaire de degré &lt; 1 réduit la force d'activation, contrairement au minimum.",
+        "en": "The <code>probabilistic</code> family: <code>a · b</code>, <code>a + b - a·b</code>, <code>1 - a</code>; every extra condition with a degree &lt; 1 lowers the firing strength, unlike the minimum.",
+        "ar": "العائلة <code>probabilistic</code>: <code>a · b</code> و<code>a + b - a·b</code> و<code>1 - a</code>؛ وفيها يُنقص كل شرط إضافي درجته &lt; 1 قوة التفعيل، خلافًا للقيمة الدنيا."
+      },
+      "LUKASIEWICZ": {
+        "fr": "Famille <code>lukasiewicz</code> : <code>max(0, a + b - 1)</code>, <code>min(1, a + b)</code>, <code>1 - a</code>.",
+        "en": "The <code>lukasiewicz</code> family: <code>max(0, a + b - 1)</code>, <code>min(1, a + b)</code>, <code>1 - a</code>.",
+        "ar": "العائلة <code>lukasiewicz</code>: <code>max(0, a + b - 1)</code> و<code>min(1, a + b)</code> و<code>1 - a</code>."
+      },
+      "OPERATOR_FAMILIES": {
+        "fr": "Registre nom -&gt; famille : <code>zadeh</code>, <code>probabilistic</code>, <code>lukasiewicz</code> ; consulté par <code>operators_from_name</code>.",
+        "en": "Registry name -&gt; family: <code>zadeh</code>, <code>probabilistic</code>, <code>lukasiewicz</code>; queried by <code>operators_from_name</code>.",
+        "ar": "سجلّ من الاسم -&gt; العائلة: <code>zadeh</code> و<code>probabilistic</code> و<code>lukasiewicz</code>؛ تستعلم عنه <code>operators_from_name</code>."
+      },
+      "IMPLICATIONS": {
+        "fr": "Registre des implications disponibles : <code>min</code> (Mamdani) et <code>product</code> (Larsen) ; consulté par <code>implication_from_name</code>.",
+        "en": "Registry of available implications: <code>min</code> (Mamdani) and <code>product</code> (Larsen); queried by <code>implication_from_name</code>.",
+        "ar": "سجلّ الاستلزامات المتاحة: <code>min</code> (ماماداني) و<code>product</code> (لارسن)؛ تستعلم عنه <code>implication_from_name</code>."
+      },
+      "AGGREGATIONS": {
+        "fr": "Registre des opérateurs d'agrégation des sorties de règles (des t-conormes) : <code>max</code>, <code>probabilistic_sum</code>, <code>bounded_sum</code> ; consulté par <code>aggregation_from_name</code>.",
+        "en": "Registry of operators that aggregate rule outputs (t-conorms): <code>max</code>, <code>probabilistic_sum</code>, <code>bounded_sum</code>; queried by <code>aggregation_from_name</code>.",
+        "ar": "سجلّ مؤثرات تجميع مخرجات القواعد (وهي معايير مثلثية مرافقة): <code>max</code> و<code>probabilistic_sum</code> و<code>bounded_sum</code>؛ تستعلم عنه <code>aggregation_from_name</code>."
+      },
+      "_lookup": {
+        "fr": "Recherche générique et insensible à la casse d'un nom dans un registre ; lève <code>DefinitionError</code> (libellé <code>what</code> en tête du message) en listant les valeurs connues triées si le nom est absent.",
+        "en": "Generic, case-insensitive lookup of a name in a registry; raises <code>DefinitionError</code> (with the <code>what</code> label at the start of the message) listing the sorted known values if the name is absent.",
+        "ar": "بحث عام لا يميّز حالة الأحرف عن اسم داخل سجلّ؛ ويطلق <code>DefinitionError</code> (مع التسمية <code>what</code> في بداية الرسالة) سارِدًا القيم المعروفة مرتّبة إذا غاب الاسم."
+      },
+      "operators_from_name": {
+        "fr": "Renvoie la famille <code>FuzzyOperators</code> nommée (<code>zadeh</code>, <code>probabilistic</code>, <code>lukasiewicz</code>) ; utilisée par le chargeur TOML pour la clé <code>operators</code>. Lève <code>DefinitionError</code> si le nom est inconnu.",
+        "en": "Returns the named <code>FuzzyOperators</code> family (<code>zadeh</code>, <code>probabilistic</code>, <code>lukasiewicz</code>); used by the TOML loader for the <code>operators</code> key. Raises <code>DefinitionError</code> if the name is unknown.",
+        "ar": "تُعيد عائلة <code>FuzzyOperators</code> المسمّاة (<code>zadeh</code> أو <code>probabilistic</code> أو <code>lukasiewicz</code>)؛ يستعملها مُحمِّل TOML للمفتاح <code>operators</code>. وتطلق <code>DefinitionError</code> إذا كان الاسم مجهولًا."
+      },
+      "implication_from_name": {
+        "fr": "Renvoie l'implication nommée (<code>min</code> ou <code>product</code>) ; utilisée par le chargeur TOML pour la clé <code>implication</code>. Lève <code>DefinitionError</code> si le nom est inconnu.",
+        "en": "Returns the named implication (<code>min</code> or <code>product</code>); used by the TOML loader for the <code>implication</code> key. Raises <code>DefinitionError</code> if the name is unknown.",
+        "ar": "تُعيد الاستلزام المسمّى (<code>min</code> أو <code>product</code>)؛ يستعملها مُحمِّل TOML للمفتاح <code>implication</code>. وتطلق <code>DefinitionError</code> إذا كان الاسم مجهولًا."
+      },
+      "aggregation_from_name": {
+        "fr": "Renvoie l'opérateur d'agrégation nommé (<code>max</code>, <code>probabilistic_sum</code> ou <code>bounded_sum</code>) ; utilisée par le chargeur TOML pour la clé <code>aggregation</code>. Lève <code>DefinitionError</code> si le nom est inconnu.",
+        "en": "Returns the named aggregation operator (<code>max</code>, <code>probabilistic_sum</code> or <code>bounded_sum</code>); used by the TOML loader for the <code>aggregation</code> key. Raises <code>DefinitionError</code> if the name is unknown.",
+        "ar": "تُعيد مؤثر التجميع المسمّى (<code>max</code> أو <code>probabilistic_sum</code> أو <code>bounded_sum</code>)؛ يستعملها مُحمِّل TOML للمفتاح <code>aggregation</code>. وتطلق <code>DefinitionError</code> إذا كان الاسم مجهولًا."
+      }
+    }
+  },
+  "src/fuzzyengine/py.typed": {
+    "summary": {
+      "fr": "Fichier marqueur vide (PEP 561) qui déclare que le paquet <code>fuzzyengine</code> embarque ses propres annotations de type.",
+      "en": "Empty marker file (PEP 561) declaring that the <code>fuzzyengine</code> package ships its own type annotations.",
+      "ar": "ملف مؤشّر فارغ (PEP 561) يُعلن أن الحزمة <code>fuzzyengine</code> تتضمّن تعليقات الأنواع الخاصة بها."
+    },
+    "details": {
+      "fr": "Ce fichier ne contient rien et ne définit aucun symbole : seule sa présence compte. Selon la PEP 561, un vérificateur de types (<code>mypy</code>, <code>pyright</code>) n'exploite les annotations d'un paquet installé que si celui-ci contient <code>py.typed</code> ; grâce à lui, les applications qui importent <code>fuzzyengine</code> (comme <code>fuzzyscout</code> et <code>fuzzyirrigation</code>) bénéficient d'une vérification statique complète. Il est inclus dans la distribution via la section <code>[tool.setuptools.package-data]</code> de <code>pyproject.toml</code> (<code>fuzzyengine = [py.typed]</code>).",
+      "en": "This file contains nothing and defines no symbol: only its presence matters. Per PEP 561, a type checker (<code>mypy</code>, <code>pyright</code>) only uses the annotations of an installed package if it contains <code>py.typed</code>; thanks to it, the applications importing <code>fuzzyengine</code> (such as <code>fuzzyscout</code> and <code>fuzzyirrigation</code>) get full static checking. It is shipped in the distribution through the <code>[tool.setuptools.package-data]</code> section of <code>pyproject.toml</code> (<code>fuzzyengine = [py.typed]</code>).",
+      "ar": "لا يحتوي هذا الملف على شيء ولا يعرّف أي رمز: المهم وجوده فقط. فوفق PEP 561، لا يستعمل مدقّق الأنواع (<code>mypy</code> أو <code>pyright</code>) تعليقات الأنواع في حزمة مثبَّتة إلا إذا احتوت على <code>py.typed</code>؛ وبفضله تستفيد التطبيقات التي تستورد <code>fuzzyengine</code> (مثل <code>fuzzyscout</code> و<code>fuzzyirrigation</code>) من فحص ثابت كامل. ويُضمَّن في التوزيعة عبر القسم <code>[tool.setuptools.package-data]</code> من <code>pyproject.toml</code> (<code>fuzzyengine = [py.typed]</code>)."
+    },
+    "symbols": {}
+  }
+}

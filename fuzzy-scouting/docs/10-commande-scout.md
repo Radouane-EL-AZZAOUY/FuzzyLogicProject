@@ -167,7 +167,7 @@ observations de ce fichier complètent les statistiques du fichier des joueurs e
 elles. Un joueur auquel il manque une mesure n'est pas évalué ; il est listé avec la raison.
 
 Le fichier d'exemple est **synthétique** (`scripts/generate_command_observations.py`, graine fixe) :
-40 joueurs, dont environ une cellule sur cinq est volontairement un intervalle ou une catégorie.
+50 joueurs, dont environ une cellule sur cinq est volontairement un intervalle ou une catégorie.
 
 ## 10.8 Limites
 

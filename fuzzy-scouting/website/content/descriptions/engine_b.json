@@ -1,0 +1,625 @@
+{
+  "src/fuzzyengine/formulas.py": {
+    "summary": {
+      "fr": "Définit les formules bien formées (fbf) floues du moteur sous forme d'arbre syntaxique immuable (<code>Atom</code>, <code>Not</code>, <code>And</code>, <code>Or</code>) et l'<code>Interpretation</code> qui leur attribue un degré de vérité dans <code>[0, 1]</code>. C'est le langage des antécédents de règles, évalué à chaque inférence.",
+      "en": "Defines the engine's fuzzy well-formed formulas as an immutable syntax tree (<code>Atom</code>, <code>Not</code>, <code>And</code>, <code>Or</code>) and the <code>Interpretation</code> that gives them a truth degree in <code>[0, 1]</code>. It is the language of rule antecedents, evaluated at every inference.",
+      "ar": "يعرّف الصيغ الضبابية جيدة التكوين في المحرك على شكل شجرة نحوية ثابتة (<code>Atom</code> و<code>Not</code> و<code>And</code> و<code>Or</code>)، ويعرّف <code>Interpretation</code> التي تمنح كل صيغة درجة صدق في <code>[0, 1]</code>. إنها لغة مقدَّمات القواعد التي تُقيَّم في كل عملية استدلال."
+    },
+    "details": {
+      "fr": "Le module reproduit la définition récursive du cours <code>F = p | ¬H | H □ K</code> avec un AST immuable (dataclasses gelées à <code>__slots__</code>, donc hachables). L'<code>Interpretation</code> joue le rôle de l'interprétation <code>δ</code> du cours, mais associe à chaque atome <code>variable IS terme</code> un degré dans <code>[0, 1]</code> au lieu d'une valeur vrai/faux ; elle est produite par la fuzzification. Patron Composite : chaque nœud implémente récursivement <ul><li><code>truth(interpretation, operators)</code> : l'atome lit <code>δ(variable, terme)</code> et applique son modificateur éventuel, <code>Not</code> applique le complément, <code>And</code> la t-norme et <code>Or</code> la t-conorme de la famille <code>FuzzyOperators</code> choisie (Zadeh, probabiliste, Łukasiewicz) - la même formule peut donc être évaluée sous plusieurs logiques ;</li><li><code>atoms()</code> : les atomes de gauche à droite avec répétitions (utilisé par <code>RuleBase.validate</code> et par la trace d'inférence) ;</li><li><code>render(syntax)</code> : le texte en anglais ou en français avec le minimum de parenthèses, selon les priorités <code>¬ &gt; ∧ &gt; ∨</code> (atome 4, <code>Not</code> 3, <code>And</code> 2, <code>Or</code> 1), la même convention que l'analyseur syntaxique du DSL.</li></ul> Erreurs : <code>EvaluationError</code> si un atome n'a pas de degré, <code>ValueError</code> si <code>conjunction()</code> est appelée sans argument.",
+      "en": "The module mirrors the course's recursive definition <code>F = p | ¬H | H □ K</code> with an immutable AST (frozen slotted dataclasses, hence hashable). <code>Interpretation</code> plays the role of the course's interpretation <code>δ</code>, but maps each atom <code>variable IS term</code> to a degree in <code>[0, 1]</code> instead of true/false; it is produced by fuzzification. Composite pattern: every node recursively implements <ul><li><code>truth(interpretation, operators)</code>: an atom reads <code>δ(variable, term)</code> and applies its optional modifier, <code>Not</code> applies the complement, <code>And</code> the t-norm and <code>Or</code> the t-conorm of the chosen <code>FuzzyOperators</code> family (Zadeh, probabilistic, Łukasiewicz) - so the same formula can be evaluated under several logics;</li><li><code>atoms()</code>: the atoms from left to right with repetitions (used by <code>RuleBase.validate</code> and by the inference trace);</li><li><code>render(syntax)</code>: English or French text with the minimal parentheses, following the precedences <code>¬ &gt; ∧ &gt; ∨</code> (atom 4, <code>Not</code> 3, <code>And</code> 2, <code>Or</code> 1), the same convention as the DSL parser.</li></ul> Errors: <code>EvaluationError</code> when an atom has no degree, <code>ValueError</code> when <code>conjunction()</code> is called without arguments.",
+      "ar": "تحاكي هذه الوحدة التعريف التعاودي الوارد في المقرر <code>F = p | ¬H | H □ K</code> بواسطة شجرة نحوية مجرّدة ثابتة (أصناف بيانات مجمَّدة بـ<code>__slots__</code>، وبالتالي قابلة للتجزئة). تؤدي <code>Interpretation</code> دور التأويل <code>δ</code> في المقرر، لكنها تُسند إلى كل ذرّة <code>variable IS term</code> درجة في <code>[0, 1]</code> بدل قيمة صحيح/خطأ، وتُنتَج في مرحلة التضبيب. وفق نمط المركّب (Composite) تنفّذ كل عقدة تعاوديًا: <ul><li><code>truth(interpretation, operators)</code>: تقرأ الذرّة <code>δ(variable, term)</code> وتطبّق المُعدِّل إن وُجد، ويطبّق <code>Not</code> المتمِّم، و<code>And</code> المعيار المثلثي (t-norm)، و<code>Or</code> المعيار المثلثي المرافق (t-conorm) من عائلة <code>FuzzyOperators</code> المختارة (زاده، الاحتمالية، لوكاسيفيتش)، فيمكن تقييم الصيغة نفسها وفق منطقيات مختلفة؛</li><li><code>atoms()</code>: الذرّات من اليسار إلى اليمين مع التكرار (تستعملها <code>RuleBase.validate</code> وأثر الاستدلال)؛</li><li><code>render(syntax)</code>: النص بالإنجليزية أو الفرنسية بأقل عدد من الأقواس، وفق الأولويات <code>¬ &gt; ∧ &gt; ∨</code> (الذرّة 4، <code>Not</code> 3، <code>And</code> 2، <code>Or</code> 1)، وهو الاصطلاح نفسه الذي يعتمده المحلل النحوي للغة القواعد.</li></ul> الأخطاء: <code>EvaluationError</code> إذا لم تكن للذرّة درجة، و<code>ValueError</code> إذا استُدعيت <code>conjunction()</code> بلا وسائط."
+    },
+    "symbols": {
+      "Interpretation": {
+        "fr": "Affectation de degrés de vérité <code>δ : (variable, terme) -&gt; [0, 1]</code>, généralisation floue de l'interprétation du cours qui donne vrai ou faux à chaque proposition. Stockée en dictionnaire de dictionnaires avec <code>__slots__</code> ; construite par le <code>Fuzzifier</code> et lue par les atomes pendant l'inférence.",
+        "en": "Truth-degree assignment <code>δ : (variable, term) -&gt; [0, 1]</code>, the fuzzy generalisation of the course's interpretation that gives each proposition true or false. Stored as a dict of dicts with <code>__slots__</code>; built by the <code>Fuzzifier</code> and read by atoms during inference.",
+        "ar": "إسناد درجات الصدق <code>δ : (variable, term) -&gt; [0, 1]</code>، وهو التعميم الضبابي للتأويل في المقرر الذي يمنح كل قضية قيمة صحيح أو خطأ. يُخزَّن كقاموس من القواميس مع <code>__slots__</code>، ويبنيه <code>Fuzzifier</code> وتقرؤه الذرّات أثناء الاستدلال."
+      },
+      "Interpretation.__init__": {
+        "fr": "Copie le mapping <code>variable -&gt; {terme: degré}</code> reçu dans un dictionnaire privé (copie défensive sur deux niveaux), afin qu'une modification ultérieure de la source n'affecte pas l'évaluation. Aucune vérification de plage n'est faite ici.",
+        "en": "Copies the given <code>variable -&gt; {term: degree}</code> mapping into a private dict (two-level defensive copy), so that later changes to the source do not affect evaluation. No range check is performed here.",
+        "ar": "ينسخ التطبيق المُمرَّر <code>variable -&gt; {term: degree}</code> إلى قاموس خاص (نسخة دفاعية على مستويين)، كي لا يؤثر أي تعديل لاحق على المصدر في التقييم. لا يجري هنا أي تحقق من مجال القيم."
+      },
+      "Interpretation.degree": {
+        "fr": "Renvoie <code>δ(variable, terme)</code>. Lève <code>EvaluationError</code> (en nommant l'atome <code>variable IS terme</code>) si la variable n'a pas été fuzzifiée ou si le terme n'existe pas.",
+        "en": "Returns <code>δ(variable, term)</code>. Raises <code>EvaluationError</code> (naming the atom <code>variable IS term</code>) when the variable was not fuzzified or the term does not exist.",
+        "ar": "يعيد <code>δ(variable, term)</code>. يرفع <code>EvaluationError</code> (مع ذكر الذرّة <code>variable IS term</code>) إذا لم يُضبَّب المتغير أو لم يكن الحدّ موجودًا."
+      },
+      "Interpretation.variables": {
+        "fr": "Renvoie le tuple des noms de variables qui possèdent des degrés, dans l'ordre d'insertion.",
+        "en": "Returns the tuple of variable names that have degrees, in insertion order.",
+        "ar": "يعيد مجموعة (tuple) أسماء المتغيرات التي لها درجات، بترتيب إدراجها."
+      },
+      "Interpretation.as_dict": {
+        "fr": "Renvoie une copie neuve (sur deux niveaux) des degrés sous forme <code>dict[str, dict[str, float]]</code> ; utilisée par <code>FuzzySystem.evaluate</code> pour remplir <code>EvaluationResult.fuzzified_inputs</code>.",
+        "en": "Returns a fresh two-level copy of the degrees as <code>dict[str, dict[str, float]]</code>; used by <code>FuzzySystem.evaluate</code> to fill <code>EvaluationResult.fuzzified_inputs</code>.",
+        "ar": "يعيد نسخة جديدة (على مستويين) من الدرجات بصيغة <code>dict[str, dict[str, float]]</code>، ويستعملها <code>FuzzySystem.evaluate</code> لملء <code>EvaluationResult.fuzzified_inputs</code>."
+      },
+      "Formula": {
+        "fr": "Classe de base abstraite (ABC) des nœuds de l'AST : chaque sous-classe déclare une priorité <code>precedence</code> (ClassVar) et implémente <code>truth</code>, <code>atoms</code> et <code>render</code>. Le calcul de vérité est récursif sur la structure, comme le calcul de la valeur de vérité en logique propositionnelle.",
+        "en": "Abstract base class (ABC) of the AST nodes: each subclass declares a <code>precedence</code> ClassVar and implements <code>truth</code>, <code>atoms</code> and <code>render</code>. Truth is computed recursively over the structure, like truth values in propositional logic.",
+        "ar": "صنف أساسي مجرّد (ABC) لعقد الشجرة النحوية: يصرّح كل صنف فرعي بأولوية <code>precedence</code> (ClassVar) وينفّذ <code>truth</code> و<code>atoms</code> و<code>render</code>. تُحسب درجة الصدق تعاوديًا على البنية، كما تُحسب قيمة الصدق في منطق القضايا."
+      },
+      "Formula.truth": {
+        "fr": "Méthode abstraite : degré de vérité dans <code>[0, 1]</code> de la formule sous l'interprétation donnée, avec les connecteurs (t-norme, t-conorme, complément) de l'objet <code>FuzzyOperators</code> fourni.",
+        "en": "Abstract method: truth degree in <code>[0, 1]</code> of the formula under the given interpretation, using the connectives (t-norm, t-conorm, complement) of the supplied <code>FuzzyOperators</code>.",
+        "ar": "دالة مجرّدة: درجة صدق الصيغة في <code>[0, 1]</code> وفق التأويل المعطى، باستعمال روابط كائن <code>FuzzyOperators</code> المُمرَّر (المعيار المثلثي، المعيار المثلثي المرافق، المتمِّم)."
+      },
+      "Formula.atoms": {
+        "fr": "Méthode abstraite : itérateur sur tous les atomes de la formule, de gauche à droite et avec répétitions ; sert à valider les références des règles et à construire la trace par atome.",
+        "en": "Abstract method: iterator over every atom of the formula, left to right and with repetitions; used to validate rule references and to build the per-atom trace.",
+        "ar": "دالة مجرّدة: مُكرِّر على جميع ذرّات الصيغة من اليسار إلى اليمين مع التكرار، يُستعمل للتحقق من مراجع القواعد وبناء الأثر لكل ذرّة."
+      },
+      "Formula.render": {
+        "fr": "Méthode abstraite : forme textuelle de la formule dans la <code>Syntax</code> donnée (<code>ENGLISH</code> par défaut, ou <code>FRENCH</code>), avec uniquement les parenthèses nécessaires.",
+        "en": "Abstract method: textual form of the formula in the given <code>Syntax</code> (<code>ENGLISH</code> by default, or <code>FRENCH</code>), with only the necessary parentheses.",
+        "ar": "دالة مجرّدة: الصيغة النصية للصيغة وفق <code>Syntax</code> المعطاة (<code>ENGLISH</code> افتراضيًا، أو <code>FRENCH</code>)، مع الأقواس الضرورية فقط."
+      },
+      "Formula.__str__": {
+        "fr": "Renvoie <code>render(ENGLISH)</code> : <code>str(formule)</code> donne donc la forme anglaise, par exemple <code>x IS a AND y IS b</code>.",
+        "en": "Returns <code>render(ENGLISH)</code>, so <code>str(formula)</code> gives the English form, e.g. <code>x IS a AND y IS b</code>.",
+        "ar": "يعيد <code>render(ENGLISH)</code>، فيعطي <code>str(formula)</code> الصيغة الإنجليزية، مثل <code>x IS a AND y IS b</code>."
+      },
+      "Formula._child": {
+        "fr": "Rend une sous-formule et ne l'entoure de parenthèses que si sa priorité est strictement inférieure à celle du parent (par exemple un <code>Or</code> sous un <code>And</code>). À priorité égale, pas de parenthèses, les connecteurs étant associatifs.",
+        "en": "Renders a sub-formula and wraps it in parentheses only when its precedence is strictly lower than the parent's (e.g. an <code>Or</code> under an <code>And</code>). Equal precedence gets no parentheses, since the connectives are associative.",
+        "ar": "يُخرج صيغة فرعية نصيًا ولا يحيطها بأقواس إلا إذا كانت أولويتها أدنى تمامًا من أولوية الأب (مثل <code>Or</code> داخل <code>And</code>). عند تساوي الأولوية لا تُضاف أقواس لأن الروابط تجميعية."
+      },
+      "Atom": {
+        "fr": "Proposition élémentaire <code>variable IS [modificateur] terme</code> (dataclass gelée : <code>variable</code>, <code>term</code>, <code>modifier</code> optionnel ; priorité 4, la plus forte). Correspond à la variable propositionnelle <code>p</code> du cours.",
+        "en": "Elementary proposition <code>variable IS [modifier] term</code> (frozen dataclass: <code>variable</code>, <code>term</code>, optional <code>modifier</code>; precedence 4, the highest). Corresponds to the propositional variable <code>p</code> of the course.",
+        "ar": "قضية أولية <code>variable IS [modifier] term</code> (صنف بيانات مجمَّد: <code>variable</code> و<code>term</code> و<code>modifier</code> اختياري؛ الأولوية 4، وهي الأعلى). تقابل المتغير القضوي <code>p</code> في المقرر."
+      },
+      "Atom.truth": {
+        "fr": "Lit <code>δ(variable, terme)</code> dans l'interprétation puis, si un modificateur est présent, l'applique au degré (<code>very</code> : <code>μ²</code>, <code>somewhat</code> : <code>√μ</code>, <code>extremely</code> : <code>μ³</code>). Les opérateurs ne servent pas ici ; une <code>EvaluationError</code> est propagée si le degré manque.",
+        "en": "Reads <code>δ(variable, term)</code> from the interpretation and, when a modifier is present, applies it to the degree (<code>very</code>: <code>μ²</code>, <code>somewhat</code>: <code>√μ</code>, <code>extremely</code>: <code>μ³</code>). The operators are unused here; an <code>EvaluationError</code> propagates if the degree is missing.",
+        "ar": "يقرأ <code>δ(variable, term)</code> من التأويل، وإن وُجد مُعدِّل طبّقه على الدرجة (<code>very</code>: <code>μ²</code>، <code>somewhat</code>: <code>√μ</code>، <code>extremely</code>: <code>μ³</code>). لا تُستعمل المؤثرات هنا، ويُمرَّر الخطأ <code>EvaluationError</code> إذا غابت الدرجة."
+      },
+      "Atom.atoms": {
+        "fr": "Produit l'atome lui-même (itérateur à un seul élément).",
+        "en": "Yields the atom itself (single-element iterator).",
+        "ar": "يُنتج الذرّة نفسها (مُكرِّر بعنصر واحد)."
+      },
+      "Atom.render": {
+        "fr": "Produit <code>variable IS terme</code> avec le mot-clé de la syntaxe (<code>IS</code> ou <code>EST</code>), en incluant le modificateur traduit s'il existe.",
+        "en": "Produces <code>variable IS term</code> with the syntax's keyword (<code>IS</code> or <code>EST</code>), including the translated modifier when there is one.",
+        "ar": "يُنتج <code>variable IS term</code> بالكلمة المفتاحية للصياغة (<code>IS</code> أو <code>EST</code>)، مع المُعدِّل مترجَمًا إن وُجد."
+      },
+      "Atom._term_text": {
+        "fr": "Renvoie le terme seul, ou <code>modificateur terme</code> avec le mot du modificateur traduit par <code>syntax.modifier</code> (par exemple <code>very</code> devient <code>très</code> en français). Réutilisée par <code>Not.render</code> pour la forme <code>IS NOT</code>.",
+        "en": "Returns the bare term, or <code>modifier term</code> with the modifier word translated by <code>syntax.modifier</code> (e.g. <code>very</code> becomes <code>très</code> in French). Reused by <code>Not.render</code> for the <code>IS NOT</code> form.",
+        "ar": "يعيد الحدّ وحده، أو <code>modifier term</code> مع ترجمة كلمة المُعدِّل عبر <code>syntax.modifier</code> (مثلًا يصبح <code>very</code> بالفرنسية <code>très</code>). تعيد <code>Not.render</code> استعماله لصيغة <code>IS NOT</code>."
+      },
+      "Not": {
+        "fr": "Nœud de négation <code>¬H</code> (dataclass gelée, champ <code>operand</code>, priorité 3).",
+        "en": "Negation node <code>¬H</code> (frozen dataclass, field <code>operand</code>, precedence 3).",
+        "ar": "عقدة النفي <code>¬H</code> (صنف بيانات مجمَّد، حقل <code>operand</code>، الأولوية 3)."
+      },
+      "Not.truth": {
+        "fr": "Applique le complément de la famille d'opérateurs (<code>negation</code>, standard <code>1 - a</code>) au degré de vérité de l'opérande.",
+        "en": "Applies the operator family's complement (<code>negation</code>, standard <code>1 - a</code>) to the operand's truth degree.",
+        "ar": "يطبّق المتمِّم الخاص بعائلة المؤثرات (<code>negation</code>، والمعياري <code>1 - a</code>) على درجة صدق المُعامَل."
+      },
+      "Not.atoms": {
+        "fr": "Délègue à <code>atoms()</code> de l'opérande.",
+        "en": "Delegates to the operand's <code>atoms()</code>.",
+        "ar": "يفوّض إلى <code>atoms()</code> الخاصة بالمُعامَل."
+      },
+      "Not.render": {
+        "fr": "Si l'opérande est un <code>Atom</code>, produit la forme compacte <code>variable IS NOT terme</code> (<code>N'EST PAS</code> en français) ; sinon <code>NOT</code> / <code>NON</code> suivi de l'opérande, parenthésé s'il est de priorité plus faible (par exemple <code>NOT (a AND b)</code>).",
+        "en": "If the operand is an <code>Atom</code>, produces the compact form <code>variable IS NOT term</code> (<code>N'EST PAS</code> in French); otherwise <code>NOT</code> / <code>NON</code> followed by the operand, parenthesised when its precedence is lower (e.g. <code>NOT (a AND b)</code>).",
+        "ar": "إذا كان المُعامَل <code>Atom</code> يُنتج الصيغة المختصرة <code>variable IS NOT term</code> (<code>N'EST PAS</code> بالفرنسية)، وإلا يُنتج <code>NOT</code> / <code>NON</code> متبوعًا بالمُعامَل بين أقواس إذا كانت أولويته أدنى (مثل <code>NOT (a AND b)</code>)."
+      },
+      "And": {
+        "fr": "Nœud de conjonction <code>H ∧ K</code> (champs <code>left</code> et <code>right</code>, priorité 2).",
+        "en": "Conjunction node <code>H ∧ K</code> (fields <code>left</code> and <code>right</code>, precedence 2).",
+        "ar": "عقدة الوصل <code>H ∧ K</code> (الحقلان <code>left</code> و<code>right</code>، الأولوية 2)."
+      },
+      "And.truth": {
+        "fr": "Combine les degrés des deux opérandes avec la t-norme de la famille : <code>min(a, b)</code> pour Zadeh, <code>a·b</code> pour la famille probabiliste, <code>max(0, a + b - 1)</code> pour Łukasiewicz.",
+        "en": "Combines the two operands' degrees with the family's t-norm: <code>min(a, b)</code> for Zadeh, <code>a·b</code> for the probabilistic family, <code>max(0, a + b - 1)</code> for Łukasiewicz.",
+        "ar": "يجمع درجتي المُعامَلين بالمعيار المثلثي (t-norm) للعائلة: <code>min(a, b)</code> لزاده، و<code>a·b</code> للعائلة الاحتمالية، و<code>max(0, a + b - 1)</code> للوكاسيفيتش."
+      },
+      "And.atoms": {
+        "fr": "Produit les atomes du membre gauche puis ceux du membre droit.",
+        "en": "Yields the atoms of the left operand, then those of the right one.",
+        "ar": "يُنتج ذرّات المُعامَل الأيسر ثم ذرّات الأيمن."
+      },
+      "And.render": {
+        "fr": "Produit <code>gauche AND droite</code> (<code>ET</code> en français), chaque côté n'étant parenthésé que s'il est de priorité plus faible, c'est-à-dire un <code>Or</code>.",
+        "en": "Produces <code>left AND right</code> (<code>ET</code> in French), each side parenthesised only when its precedence is lower, i.e. an <code>Or</code>.",
+        "ar": "يُنتج <code>left AND right</code> (<code>ET</code> بالفرنسية)، ولا يوضع أيّ طرف بين أقواس إلا إذا كانت أولويته أدنى، أي إذا كان <code>Or</code>."
+      },
+      "Or": {
+        "fr": "Nœud de disjonction <code>H ∨ K</code> (champs <code>left</code> et <code>right</code>, priorité 1, la plus faible).",
+        "en": "Disjunction node <code>H ∨ K</code> (fields <code>left</code> and <code>right</code>, precedence 1, the lowest).",
+        "ar": "عقدة الفصل <code>H ∨ K</code> (الحقلان <code>left</code> و<code>right</code>، الأولوية 1، وهي الأدنى)."
+      },
+      "Or.truth": {
+        "fr": "Combine les degrés des deux opérandes avec la t-conorme de la famille : <code>max(a, b)</code> (Zadeh), <code>a + b - a·b</code> (probabiliste) ou <code>min(1, a + b)</code> (Łukasiewicz).",
+        "en": "Combines the two operands' degrees with the family's t-conorm: <code>max(a, b)</code> (Zadeh), <code>a + b - a·b</code> (probabilistic) or <code>min(1, a + b)</code> (Łukasiewicz).",
+        "ar": "يجمع درجتي المُعامَلين بالمعيار المثلثي المرافق (t-conorm) للعائلة: <code>max(a, b)</code> (زاده)، أو <code>a + b - a·b</code> (الاحتمالية)، أو <code>min(1, a + b)</code> (لوكاسيفيتش)."
+      },
+      "Or.atoms": {
+        "fr": "Produit les atomes du membre gauche puis ceux du membre droit.",
+        "en": "Yields the atoms of the left operand, then those of the right one.",
+        "ar": "يُنتج ذرّات المُعامَل الأيسر ثم ذرّات الأيمن."
+      },
+      "Or.render": {
+        "fr": "Produit <code>gauche OR droite</code> (<code>OU</code> en français) ; <code>Or</code> ayant la priorité la plus faible, ses opérandes ne sont jamais parenthésés.",
+        "en": "Produces <code>left OR right</code> (<code>OU</code> in French); since <code>Or</code> has the lowest precedence, its operands are never parenthesised.",
+        "ar": "يُنتج <code>left OR right</code> (<code>OU</code> بالفرنسية)؛ ولأن أولوية <code>Or</code> هي الأدنى فلا توضع مُعامَلاته بين أقواس أبدًا."
+      },
+      "conjunction": {
+        "fr": "Construit la conjonction associative à gauche de plusieurs formules : <code>conjunction(p, q, r)</code> donne <code>And(And(p, q), r)</code>, une seule formule étant renvoyée telle quelle. Lève <code>ValueError</code> sans argument ; aide pour les constructions par code et les tests.",
+        "en": "Builds the left-associative conjunction of several formulas: <code>conjunction(p, q, r)</code> gives <code>And(And(p, q), r)</code>, and a single formula is returned unchanged. Raises <code>ValueError</code> with no argument; a helper for building rules in code and for tests.",
+        "ar": "يبني الوصل التجميعي من اليسار لعدة صيغ: <code>conjunction(p, q, r)</code> يعطي <code>And(And(p, q), r)</code>، وتُعاد الصيغة الوحيدة كما هي. يرفع <code>ValueError</code> عند غياب الوسائط؛ وهو أداة مساعدة لبناء القواعد برمجيًا وللاختبارات."
+      }
+    }
+  },
+  "src/fuzzyengine/rules.py": {
+    "summary": {
+      "fr": "Définit les règles de production floues (<code>Rule</code>), leurs conclusions (<code>Consequent</code>) et la base de règles (<code>RuleBase</code>) qui les regroupe et vérifie leur cohérence avec les variables déclarées.",
+      "en": "Defines fuzzy production rules (<code>Rule</code>), their conclusions (<code>Consequent</code>) and the rule base (<code>RuleBase</code>) that groups them and checks their consistency with the declared variables.",
+      "ar": "يعرّف قواعد الإنتاج الضبابية (<code>Rule</code>) واستنتاجاتها (<code>Consequent</code>) وقاعدة القواعد (<code>RuleBase</code>) التي تجمعها وتتحقق من اتساقها مع المتغيرات المُصرَّح بها."
+    },
+    "details": {
+      "fr": "Une règle <code>IF antécédent THEN sortie IS terme</code> est l'analogue gradué d'une clause de Horn <code>tête :- c1, c2, …, cn</code> (cours, partie Prolog) : la tête est vraie <em>au degré</em> où le corps l'est ; la <code>RuleBase</code> constitue l'ensemble des axiomes du système formel. L'antécédent est une <code>Formula</code> quelconque de <code>formulas.py</code> et une règle peut avoir plusieurs conséquents (tête conjonctive <code>THEN a IS x AND b IS y</code>). Les trois classes sont des dataclasses gelées à <code>__slots__</code>. Toutes les incohérences lèvent <code>KnowledgeBaseError</code> : identifiant vide, aucune conclusion, poids hors de <code>]0, 1]</code>, identifiant dupliqué, variable ou terme inconnu. Les règles sont créées par l'analyseur du DSL (<code>parse_rule</code>) et le chargeur TOML ; <code>FuzzySystem.__post_init__</code> appelle <code>validate</code>, si bien qu'une base de connaissances incohérente est refusée dès le chargement avec un message précis (liste des variables ou termes connus). Le poids est ensuite utilisé par l'inférence : <code>α = poids × vérité(antécédent)</code>.",
+      "en": "A rule <code>IF antecedent THEN output IS term</code> is the graded counterpart of a Horn clause <code>head :- c1, c2, …, cn</code> (course, Prolog part): the head holds <em>to the degree</em> the body holds; the <code>RuleBase</code> is the set of axioms of the formal system. The antecedent is any <code>Formula</code> from <code>formulas.py</code> and a rule may have several consequents (conjunctive head <code>THEN a IS x AND b IS y</code>). All three classes are frozen slotted dataclasses. Every inconsistency raises <code>KnowledgeBaseError</code>: empty identifier, no conclusion, weight outside <code>]0, 1]</code>, duplicate identifier, unknown variable or term. Rules are created by the DSL parser (<code>parse_rule</code>) and the TOML loader; <code>FuzzySystem.__post_init__</code> calls <code>validate</code>, so an inconsistent knowledge base is rejected at load time with a precise message (listing the known variables or terms). The weight is later used by inference: <code>α = weight × truth(antecedent)</code>.",
+      "ar": "القاعدة <code>IF antecedent THEN output IS term</code> هي النظير المتدرّج لعبارة هورن <code>head :- c1, c2, …, cn</code> (المقرر، جزء Prolog): يصدق الرأس <em>بالدرجة</em> التي يصدق بها الجسم، وتمثّل <code>RuleBase</code> مجموعة بديهيات النظام الصوري. المقدَّم أي صيغة <code>Formula</code> من <code>formulas.py</code>، ويمكن أن يكون للقاعدة عدة توالٍ (رأس وصلي <code>THEN a IS x AND b IS y</code>). الأصناف الثلاثة أصناف بيانات مجمَّدة بـ<code>__slots__</code>. كل تناقض يرفع <code>KnowledgeBaseError</code>: معرّف فارغ، أو غياب الاستنتاج، أو وزن خارج <code>]0, 1]</code>، أو معرّف مكرّر، أو متغير أو حدّ مجهول. ينشئ القواعدَ المحللُ النحوي للغة القواعد (<code>parse_rule</code>) والمُحمِّل TOML، ويستدعي <code>FuzzySystem.__post_init__</code> الدالة <code>validate</code>، فتُرفض قاعدة المعرفة غير المتسقة منذ التحميل برسالة دقيقة (تسرد المتغيرات أو الحدود المعروفة). يُستعمل الوزن لاحقًا في الاستدلال: <code>α = weight × truth(antecedent)</code>."
+    },
+    "symbols": {
+      "Consequent": {
+        "fr": "Conclusion <code>variable IS terme</code> en partie droite d'une règle (dataclass gelée) ; ni modificateur ni négation n'y sont possibles.",
+        "en": "Conclusion <code>variable IS term</code> on the right-hand side of a rule (frozen dataclass); neither modifier nor negation is possible there.",
+        "ar": "استنتاج <code>variable IS term</code> في الطرف الأيمن من القاعدة (صنف بيانات مجمَّد)؛ لا يُسمح فيه بمُعدِّل ولا بنفي."
+      },
+      "Consequent.render": {
+        "fr": "Produit <code>variable IS terme</code> avec le mot-clé de la syntaxe donnée (<code>IS</code> ou <code>EST</code>).",
+        "en": "Produces <code>variable IS term</code> with the given syntax's keyword (<code>IS</code> or <code>EST</code>).",
+        "ar": "يُنتج <code>variable IS term</code> بالكلمة المفتاحية للصياغة المعطاة (<code>IS</code> أو <code>EST</code>)."
+      },
+      "Consequent.__str__": {
+        "fr": "Renvoie <code>render(ENGLISH)</code>.",
+        "en": "Returns <code>render(ENGLISH)</code>.",
+        "ar": "يعيد <code>render(ENGLISH)</code>."
+      },
+      "Rule": {
+        "fr": "Règle floue (dataclass gelée) : <code>identifier</code>, antécédent <code>Formula</code>, tuple de <code>Consequent</code>, <code>weight</code> (1.0 par défaut) et <code>description</code> libre affichée dans les explications.",
+        "en": "Fuzzy rule (frozen dataclass): <code>identifier</code>, antecedent <code>Formula</code>, tuple of <code>Consequent</code>, <code>weight</code> (1.0 by default) and a free-text <code>description</code> shown in explanations.",
+        "ar": "قاعدة ضبابية (صنف بيانات مجمَّد): <code>identifier</code>، والمقدَّم <code>Formula</code>، ومجموعة من <code>Consequent</code>، و<code>weight</code> (1.0 افتراضيًا)، و<code>description</code> نصي حرّ يظهر في التفسيرات."
+      },
+      "Rule.__post_init__": {
+        "fr": "Vérifie que l'identifiant n'est pas vide, qu'il y a au moins un conséquent et que <code>0 &lt; poids &lt;= 1</code> ; lève sinon <code>KnowledgeBaseError</code> en nommant la règle.",
+        "en": "Checks that the identifier is not blank, that there is at least one consequent and that <code>0 &lt; weight &lt;= 1</code>; otherwise raises <code>KnowledgeBaseError</code> naming the rule.",
+        "ar": "يتحقق من أن المعرّف غير فارغ، ومن وجود تالٍ واحد على الأقل، ومن أن <code>0 &lt; weight &lt;= 1</code>؛ وإلا يرفع <code>KnowledgeBaseError</code> مع ذكر اسم القاعدة."
+      },
+      "Rule.render": {
+        "fr": "Produit <code>IF antécédent THEN c1 AND c2 …</code> dans la syntaxe donnée (<code>SI … ALORS … ET …</code> en français) ; utilisée par les explications et l'API pour afficher les règles.",
+        "en": "Produces <code>IF antecedent THEN c1 AND c2 …</code> in the given syntax (<code>SI … ALORS … ET …</code> in French); used by explanations and the API to display rules.",
+        "ar": "يُنتج <code>IF antecedent THEN c1 AND c2 …</code> بالصياغة المعطاة (<code>SI … ALORS … ET …</code> بالفرنسية)، وتستعمله التفسيرات وواجهة البرمجة لعرض القواعد."
+      },
+      "Rule.__str__": {
+        "fr": "Renvoie <code>render(ENGLISH)</code>.",
+        "en": "Returns <code>render(ENGLISH)</code>.",
+        "ar": "يعيد <code>render(ENGLISH)</code>."
+      },
+      "RuleBase": {
+        "fr": "Collection ordonnée et sans doublon de règles (dataclass gelée), avec un index privé <code>identifiant -&gt; règle</code> construit à la création et exclu de <code>repr</code> et de la comparaison.",
+        "en": "Ordered, duplicate-free collection of rules (frozen dataclass), with a private <code>identifier -&gt; rule</code> index built at creation and excluded from <code>repr</code> and comparison.",
+        "ar": "مجموعة مرتّبة من القواعد بلا تكرار (صنف بيانات مجمَّد)، مع فهرس خاص <code>identifier -&gt; rule</code> يُبنى عند الإنشاء ويُستثنى من <code>repr</code> ومن المقارنة."
+      },
+      "RuleBase.__post_init__": {
+        "fr": "Construit l'index des règles et lève <code>KnowledgeBaseError</code> sur un identifiant dupliqué ; affecte <code>_index</code> via <code>object.__setattr__</code> car la dataclass est gelée.",
+        "en": "Builds the rule index and raises <code>KnowledgeBaseError</code> on a duplicate identifier; sets <code>_index</code> through <code>object.__setattr__</code> because the dataclass is frozen.",
+        "ar": "يبني فهرس القواعد ويرفع <code>KnowledgeBaseError</code> عند وجود معرّف مكرّر، ثم يعيّن <code>_index</code> عبر <code>object.__setattr__</code> لأن صنف البيانات مجمَّد."
+      },
+      "RuleBase.__iter__": {
+        "fr": "Itère sur les règles dans l'ordre de déclaration (utilisé par <code>MamdaniInference.infer</code>).",
+        "en": "Iterates over the rules in declaration order (used by <code>MamdaniInference.infer</code>).",
+        "ar": "يمرّ على القواعد بترتيب التصريح بها (تستعمله <code>MamdaniInference.infer</code>)."
+      },
+      "RuleBase.__len__": {
+        "fr": "Renvoie le nombre de règles.",
+        "en": "Returns the number of rules.",
+        "ar": "يعيد عدد القواعد."
+      },
+      "RuleBase.get": {
+        "fr": "Renvoie la règle d'identifiant donné, ou lève <code>KnowledgeBaseError</code> (« Règle inconnue ») si elle n'existe pas.",
+        "en": "Returns the rule with the given identifier, or raises <code>KnowledgeBaseError</code> ('Règle inconnue') when it does not exist.",
+        "ar": "يعيد القاعدة ذات المعرّف المعطى، أو يرفع <code>KnowledgeBaseError</code> («Règle inconnue») إن لم تكن موجودة."
+      },
+      "RuleBase.validate": {
+        "fr": "Pour chaque règle, vérifie que chaque atome de l'antécédent désigne une variable <em>d'entrée</em> déclarée et un de ses termes, et que chaque conséquent désigne une variable <em>de sortie</em> et un de ses termes. Lève <code>KnowledgeBaseError</code> à la première incohérence ; appelée par <code>FuzzySystem.__post_init__</code>.",
+        "en": "For every rule, checks that each antecedent atom refers to a declared <em>input</em> variable and one of its terms, and that each consequent refers to an <em>output</em> variable and one of its terms. Raises <code>KnowledgeBaseError</code> at the first inconsistency; called by <code>FuzzySystem.__post_init__</code>.",
+        "ar": "يتحقق، لكل قاعدة، من أن كل ذرّة في المقدَّم تشير إلى متغير <em>إدخال</em> مُصرَّح به وإلى أحد حدوده، ومن أن كل تالٍ يشير إلى متغير <em>إخراج</em> وإلى أحد حدوده. يرفع <code>KnowledgeBaseError</code> عند أول تناقض، ويستدعيه <code>FuzzySystem.__post_init__</code>."
+      },
+      "_check_reference": {
+        "fr": "Fonction utilitaire : cherche la variable dans le mapping et lève <code>KnowledgeBaseError</code> si elle est inconnue (en listant les variables déclarées, ou « aucune ») ou si le terme n'y est pas défini (en listant ses termes). Le paramètre <code>role</code> (« d'entrée » / « de sortie ») personnalise le message.",
+        "en": "Helper: looks the variable up in the mapping and raises <code>KnowledgeBaseError</code> if it is unknown (listing the declared variables, or 'aucune') or if the term is not defined on it (listing its terms). The <code>role</code> parameter ('d'entrée' / 'de sortie') customises the message.",
+        "ar": "دالة مساعدة: تبحث عن المتغير في التطبيق وترفع <code>KnowledgeBaseError</code> إذا كان مجهولًا (مع سرد المتغيرات المُصرَّح بها، أو «aucune») أو إذا لم يكن الحدّ معرّفًا فيه (مع سرد حدوده). تخصّص المعاملة <code>role</code> («d'entrée» / «de sortie») نص الرسالة."
+      }
+    }
+  },
+  "src/fuzzyengine/inference.py": {
+    "summary": {
+      "fr": "Implémente l'étape d'inférence : le modus ponens généralisé appliqué à toute la base de règles selon la méthode de Mamdani. Elle produit une trace d'activation par règle et, pour chaque sortie, un ensemble flou agrégé (<code>OutputDistribution</code>) prêt à être défuzzifié.",
+      "en": "Implements the inference step: generalised modus ponens applied to the whole rule base with the Mamdani method. It produces an activation trace per rule and, for each output, an aggregated fuzzy set (<code>OutputDistribution</code>) ready to be defuzzified.",
+      "ar": "ينفّذ مرحلة الاستدلال: قاعدة الإثبات بالوضع (modus ponens) المعمَّمة مطبَّقة على قاعدة القواعد كلها وفق طريقة ماماداني. يُنتج أثر تفعيل لكل قاعدة، ولكل متغير إخراج مجموعة ضبابية مجمَّعة (<code>OutputDistribution</code>) جاهزة لإزالة التضبيب."
+    },
+    "details": {
+      "fr": "Le modus ponens classique du cours <code>G -&gt; H, G ⊢ H</code> devient généralisé : de <code>G -&gt; H</code> et d'une prémisse vraie au degré α, on conclut <code>H'</code>, l'ensemble flou de <code>H</code> « impliqué » à la force α. Patron Stratégie : <code>InferenceMethod</code> (abstraite) et <code>MamdaniInference</code> (concrète). Étapes de l'algorithme : <ul><li><strong>Activation</strong> : pour chaque règle, dans l'ordre, la vérité de l'antécédent est calculée sur l'interprétation <code>δ</code> avec la famille d'opérateurs (par défaut <code>ZADEH</code> : min / max / <code>1 - a</code>), puis la force d'activation <code>α = poids × vérité(antécédent)</code> ;</li><li><strong>Contributions</strong> : chaque conséquent <code>sortie IS t</code> donne une <code>Contribution</code> (règle, conséquent, α) rattachée à sa sortie ; toutes les règles se déclenchent en parallèle (chaînage avant) ;</li><li><strong>Implication</strong> : en un point <code>y</code>, chaque contribution vaut <code>I(α, μ_t(y))</code>, soit <code>min(α, μ)</code> (Mamdani, écrêtage, par défaut) soit <code>α·μ</code> (Larsen, mise à l'échelle) ;</li><li><strong>Agrégation</strong> : les ensembles impliqués sont combinés par une t-conorme en partant de 0 (<code>max</code> par défaut, ou <code>probabilistic_sum</code>, <code>bounded_sum</code>).</li></ul> L'ensemble agrégé n'est jamais matérialisé : <code>OutputDistribution.membership</code> est une fonction évaluée point par point par le défuzzificateur sur sa grille d'échantillonnage. <code>term_strengths</code> fournit la conclusion linguistique avant défuzzification. Tous les résultats sont des dataclasses gelées, ce qui permet à <code>explanation.py</code> et aux présentateurs d'afficher la trace (degré de chaque atome, force de chaque règle). Utilisé par <code>system.py</code> ; configuré depuis TOML par le chargeur (clés <code>operators</code>, <code>implication</code>, <code>aggregation</code>).",
+      "en": "The course's classical modus ponens <code>G -&gt; H, G ⊢ H</code> is generalised: from <code>G -&gt; H</code> and a premise true to degree α we conclude <code>H'</code>, the fuzzy set of <code>H</code> 'implied' at strength α. Strategy pattern: <code>InferenceMethod</code> (abstract) and <code>MamdaniInference</code> (concrete). Algorithm steps: <ul><li><strong>Activation</strong>: for each rule, in order, the antecedent's truth is computed on the interpretation <code>δ</code> with the operator family (default <code>ZADEH</code>: min / max / <code>1 - a</code>), then the firing strength <code>α = weight × truth(antecedent)</code>;</li><li><strong>Contributions</strong>: each consequent <code>output IS t</code> yields a <code>Contribution</code> (rule, consequent, α) attached to its output; all rules fire in parallel (forward chaining);</li><li><strong>Implication</strong>: at a point <code>y</code>, each contribution is <code>I(α, μ_t(y))</code>, either <code>min(α, μ)</code> (Mamdani, clipping, default) or <code>α·μ</code> (Larsen, scaling);</li><li><strong>Aggregation</strong>: the implied sets are combined with a t-conorm starting from 0 (<code>max</code> by default, or <code>probabilistic_sum</code>, <code>bounded_sum</code>).</li></ul> The aggregated set is never materialised: <code>OutputDistribution.membership</code> is a function evaluated pointwise by the defuzzifier on its sampling grid. <code>term_strengths</code> gives the linguistic conclusion before defuzzification. All results are frozen dataclasses, which lets <code>explanation.py</code> and the presenters display the trace (degree of each atom, strength of each rule). Used by <code>system.py</code>; configured from TOML by the loader (keys <code>operators</code>, <code>implication</code>, <code>aggregation</code>).",
+      "ar": "تصبح قاعدة الإثبات بالوضع الكلاسيكية في المقرر <code>G -&gt; H, G ⊢ H</code> معمَّمة: من <code>G -&gt; H</code> ومن مقدّمة صادقة بالدرجة α نستنتج <code>H'</code>، أي المجموعة الضبابية لـ<code>H</code> بعد تطبيق الاستلزام بالقوة α. نمط الاستراتيجية: <code>InferenceMethod</code> (مجرّد) و<code>MamdaniInference</code> (ملموس). مراحل الخوارزمية: <ul><li><strong>التفعيل</strong>: لكل قاعدة، بالترتيب، تُحسب درجة صدق المقدَّم على التأويل <code>δ</code> بعائلة المؤثرات (افتراضيًا <code>ZADEH</code>: min / max / <code>1 - a</code>)، ثم قوة التفعيل <code>α = weight × truth(antecedent)</code>؛</li><li><strong>المساهمات</strong>: كل تالٍ <code>output IS t</code> يعطي <code>Contribution</code> (القاعدة، التالي، α) مرتبطة بمتغير الإخراج الخاص بها، وتُفعَّل جميع القواعد بالتوازي (التسلسل الأمامي)؛</li><li><strong>الاستلزام</strong>: عند نقطة <code>y</code> تساوي كل مساهمة <code>I(α, μ_t(y))</code>، أي <code>min(α, μ)</code> (ماماداني، قصّ، افتراضيًا) أو <code>α·μ</code> (لارسن، تحجيم)؛</li><li><strong>التجميع</strong>: تُدمج المجموعات الناتجة بمعيار مثلثي مرافق (t-conorm) انطلاقًا من 0 (<code>max</code> افتراضيًا، أو <code>probabilistic_sum</code> أو <code>bounded_sum</code>).</li></ul> لا تُبنى المجموعة المجمَّعة صراحةً أبدًا: <code>OutputDistribution.membership</code> دالة يقيّمها مُزيل التضبيب نقطةً نقطة على شبكة أخذ العينات. وتعطي <code>term_strengths</code> الاستنتاج اللغوي قبل إزالة التضبيب. جميع النتائج أصناف بيانات مجمَّدة، مما يتيح لـ<code>explanation.py</code> وللمُقدِّمات عرض الأثر (درجة كل ذرّة وقوة كل قاعدة). يستعمله <code>system.py</code>، ويهيّئه المُحمِّل من ملفات TOML (المفاتيح <code>operators</code> و<code>implication</code> و<code>aggregation</code>)."
+    },
+    "symbols": {
+      "AtomEvaluation": {
+        "fr": "Élément de trace (dataclass gelée) : un atome et son degré de vérité (modificateur appliqué) pour une évaluation ; permet de montrer quelle condition élémentaire a limité la règle.",
+        "en": "Trace record (frozen dataclass): an atom and its truth degree (modifier applied) for one evaluation; lets the UI show which elementary condition limited the rule.",
+        "ar": "عنصر أثر (صنف بيانات مجمَّد): ذرّة ودرجة صدقها (بعد تطبيق المُعدِّل) في تقييم واحد؛ يتيح إظهار الشرط الأولي الذي حدّ من قوة القاعدة."
+      },
+      "RuleActivation": {
+        "fr": "Trace d'une règle pour l'explicabilité : la règle, <code>antecedent_truth</code> (degré de l'antécédent), <code>strength</code> = force d'activation <code>α = poids × antecedent_truth</code>, et <code>atom_degrees</code> (tuple d'<code>AtomEvaluation</code> de gauche à droite).",
+        "en": "Trace of one rule for explainability: the rule, <code>antecedent_truth</code> (degree of the antecedent), <code>strength</code> = firing strength <code>α = weight × antecedent_truth</code>, and <code>atom_degrees</code> (tuple of <code>AtomEvaluation</code> from left to right).",
+        "ar": "أثر قاعدة واحدة لأغراض التفسير: القاعدة، و<code>antecedent_truth</code> (درجة المقدَّم)، و<code>strength</code> أي قوة التفعيل <code>α = weight × antecedent_truth</code>، و<code>atom_degrees</code> (مجموعة من <code>AtomEvaluation</code> من اليسار إلى اليمين)."
+      },
+      "RuleActivation.fired": {
+        "fr": "Propriété : vraie lorsque <code>strength &gt; 0</code>, c'est-à-dire quand la règle a effectivement contribué à la conclusion.",
+        "en": "Property: true when <code>strength &gt; 0</code>, i.e. when the rule actually contributed to the conclusion.",
+        "ar": "خاصية: تكون صحيحة عندما <code>strength &gt; 0</code>، أي عندما تسهم القاعدة فعلًا في الاستنتاج."
+      },
+      "Contribution": {
+        "fr": "Une conclusion impliquée : identifiant de la règle, conséquent <code>variable IS terme</code> et force α à laquelle il est affirmé.",
+        "en": "One implied conclusion: rule identifier, consequent <code>variable IS term</code> and the strength α at which it is asserted.",
+        "ar": "استنتاج ناتج واحد: معرّف القاعدة، والتالي <code>variable IS term</code>، والقوة α التي يُثبَت بها."
+      },
+      "OutputDistribution": {
+        "fr": "Conclusion floue agrégée pour une variable de sortie (un « théorème » flou) : la variable, ses contributions, ainsi que les opérateurs d'implication et d'agrégation servant à calculer la fonction d'appartenance à la demande.",
+        "en": "Aggregated fuzzy conclusion for one output variable (a fuzzy 'theorem'): the variable, its contributions, and the implication and aggregation operators used to compute the membership function on demand.",
+        "ar": "الاستنتاج الضبابي المجمَّع لمتغير إخراج واحد («مبرهنة» ضبابية): المتغير ومساهماته، ومؤثّرا الاستلزام والتجميع اللذان يُستعملان لحساب دالة الانتماء عند الطلب."
+      },
+      "OutputDistribution.membership": {
+        "fr": "Calcule <code>μ</code> de l'ensemble agrégé en <code>x</code> : en partant de 0, pour chaque contribution de force <code>α &gt; 0</code>, évalue <code>μ_terme(x)</code>, applique l'implication <code>I(α, μ)</code> (min = écrêtage, produit = mise à l'échelle) et agrège avec la t-conorme. Passée comme fonction au défuzzificateur.",
+        "en": "Computes <code>μ</code> of the aggregated set at <code>x</code>: starting from 0, for each contribution with strength <code>α &gt; 0</code>, evaluates <code>μ_term(x)</code>, applies the implication <code>I(α, μ)</code> (min = clipping, product = scaling) and aggregates with the t-conorm. Passed as a callable to the defuzzifier.",
+        "ar": "يحسب <code>μ</code> للمجموعة المجمَّعة عند <code>x</code>: انطلاقًا من 0، ولكل مساهمة قوتها <code>α &gt; 0</code>، يقيّم <code>μ_term(x)</code> ويطبّق الاستلزام <code>I(α, μ)</code> (min = قصّ، product = تحجيم) ثم يجمّع بالمعيار المثلثي المرافق. تُمرَّر كدالة إلى مُزيل التضبيب."
+      },
+      "OutputDistribution.is_empty": {
+        "fr": "Propriété : vraie si aucune contribution n'a une force strictement positive (aucune règle n'a conclu sur cette sortie).",
+        "en": "Property: true when no contribution has a strictly positive strength (no rule concluded on this output).",
+        "ar": "خاصية: تكون صحيحة إذا لم تكن لأي مساهمة قوة موجبة تمامًا (أي لم تستنتج أي قاعدة شيئًا حول هذا الإخراج)."
+      },
+      "OutputDistribution.term_strengths": {
+        "fr": "Renvoie <code>terme -&gt; force</code> : pour chaque terme de la variable (initialisé à 0.0, dans l'ordre de déclaration), l'agrégation par la t-conorme des forces des règles qui le concluent, par exemple <code>{faible: 0.0, moyenne: 0.3, fort: 0.7}</code>. C'est la conclusion linguistique avant défuzzification, stockée dans <code>EvaluationResult.conclusions</code> et transmise à l'étape suivante en chaînage flou.",
+        "en": "Returns <code>term -&gt; strength</code>: for each term of the variable (initialised to 0.0, in declaration order), the t-conorm aggregation of the strengths of the rules concluding it, e.g. <code>{faible: 0.0, moyenne: 0.3, fort: 0.7}</code>. This is the linguistic conclusion before defuzzification, stored in <code>EvaluationResult.conclusions</code> and handed to the next stage in fuzzy chaining.",
+        "ar": "يعيد <code>term -&gt; strength</code>: لكل حدّ من حدود المتغير (مُهيَّأ بـ0.0 وبترتيب التصريح)، تجميعَ قوى القواعد التي تستنتجه بالمعيار المثلثي المرافق، مثل <code>{faible: 0.0, moyenne: 0.3, fort: 0.7}</code>. إنه الاستنتاج اللغوي قبل إزالة التضبيب، ويُخزَّن في <code>EvaluationResult.conclusions</code> ويُمرَّر إلى المرحلة التالية في التسلسل الضبابي."
+      },
+      "InferenceOutcome": {
+        "fr": "Résultat de l'inférence (dataclass gelée) : le tuple des <code>RuleActivation</code> (une par règle, dans l'ordre de la base) et le dictionnaire <code>nom de sortie -&gt; OutputDistribution</code>.",
+        "en": "Result of inference (frozen dataclass): the tuple of <code>RuleActivation</code> (one per rule, in rule-base order) and the dict <code>output name -&gt; OutputDistribution</code>.",
+        "ar": "نتيجة الاستدلال (صنف بيانات مجمَّد): مجموعة <code>RuleActivation</code> (واحدة لكل قاعدة بترتيب القاعدة) والقاموس <code>output name -&gt; OutputDistribution</code>."
+      },
+      "InferenceMethod": {
+        "fr": "Stratégie abstraite (ABC) qui transforme une base de règles, une interprétation et les variables de sortie en <code>InferenceOutcome</code> ; permet à <code>FuzzySystem</code> de changer de méthode d'inférence.",
+        "en": "Abstract strategy (ABC) turning a rule base, an interpretation and the output variables into an <code>InferenceOutcome</code>; lets <code>FuzzySystem</code> swap its inference method.",
+        "ar": "استراتيجية مجرّدة (ABC) تحوّل قاعدة القواعد والتأويل ومتغيرات الإخراج إلى <code>InferenceOutcome</code>؛ تتيح لـ<code>FuzzySystem</code> تبديل طريقة الاستدلال."
+      },
+      "InferenceMethod.infer": {
+        "fr": "Signature abstraite <code>infer(rule_base, interpretation, outputs) -&gt; InferenceOutcome</code> que toute méthode d'inférence doit implémenter.",
+        "en": "Abstract signature <code>infer(rule_base, interpretation, outputs) -&gt; InferenceOutcome</code> that every inference method must implement.",
+        "ar": "التوقيع المجرّد <code>infer(rule_base, interpretation, outputs) -&gt; InferenceOutcome</code> الذي يجب أن تنفّذه كل طريقة استدلال."
+      },
+      "MamdaniInference": {
+        "fr": "Inférence de Mamdani, max-min par défaut mais configurable : famille d'opérateurs pour évaluer les antécédents, implication et agrégation.",
+        "en": "Mamdani inference, max-min by default but configurable: operator family used to evaluate antecedents, implication and aggregation.",
+        "ar": "استدلال ماماداني، بصيغة max-min افتراضيًا لكنه قابل للتهيئة: عائلة المؤثرات لتقييم المقدَّمات، والاستلزام، والتجميع."
+      },
+      "MamdaniInference.__init__": {
+        "fr": "Mémorise <code>operators</code> (par défaut <code>ZADEH</code>), <code>implication</code> (par défaut <code>MinimumImplication</code>, soit <code>min(α, μ)</code>) et <code>aggregation</code> (par défaut <code>MaximumSNorm</code>, soit <code>max</code>) ; <code>None</code> signifie la valeur par défaut. Construit par le chargeur TOML à partir des clés <code>operators</code>, <code>implication</code> et <code>aggregation</code>.",
+        "en": "Stores <code>operators</code> (default <code>ZADEH</code>), <code>implication</code> (default <code>MinimumImplication</code>, i.e. <code>min(α, μ)</code>) and <code>aggregation</code> (default <code>MaximumSNorm</code>, i.e. <code>max</code>); <code>None</code> means the default. Built by the TOML loader from the <code>operators</code>, <code>implication</code> and <code>aggregation</code> keys.",
+        "ar": "يحفظ <code>operators</code> (افتراضيًا <code>ZADEH</code>) و<code>implication</code> (افتراضيًا <code>MinimumImplication</code> أي <code>min(α, μ)</code>) و<code>aggregation</code> (افتراضيًا <code>MaximumSNorm</code> أي <code>max</code>)؛ وتعني <code>None</code> القيمة الافتراضية. يبنيه المُحمِّل TOML من المفاتيح <code>operators</code> و<code>implication</code> و<code>aggregation</code>."
+      },
+      "MamdaniInference.infer": {
+        "fr": "Active chaque règle dans l'ordre, ajoute une <code>Contribution</code> par conséquent (même si <code>α = 0</code>) à la liste de sa sortie, puis construit une <code>OutputDistribution</code> par sortie déclarée (éventuellement sans contribution). Renvoie l'<code>InferenceOutcome</code>. Suppose que les variables des conséquents sont des sorties déclarées, ce que garantit <code>RuleBase.validate</code>.",
+        "en": "Activates every rule in order, appends one <code>Contribution</code> per consequent (even when <code>α = 0</code>) to its output's list, then builds one <code>OutputDistribution</code> per declared output (possibly with no contribution). Returns the <code>InferenceOutcome</code>. Assumes that consequent variables are declared outputs, which <code>RuleBase.validate</code> guarantees.",
+        "ar": "يفعّل كل قاعدة بالترتيب، ويضيف <code>Contribution</code> لكل تالٍ (حتى عندما <code>α = 0</code>) إلى قائمة متغير الإخراج الخاص به، ثم يبني <code>OutputDistribution</code> لكل إخراج مُصرَّح به (ولو بلا مساهمات). يعيد <code>InferenceOutcome</code>. يفترض أن متغيرات التوالي إخراجات مُصرَّح بها، وهو ما تضمنه <code>RuleBase.validate</code>."
+      },
+      "MamdaniInference._activate": {
+        "fr": "Calcule la vérité de l'antécédent avec les opérateurs, réévalue chaque atome séparément pour la trace, et renvoie un <code>RuleActivation</code> de force <code>poids × vérité</code>. Une <code>EvaluationError</code> d'<code>Interpretation.degree</code> est propagée.",
+        "en": "Computes the antecedent's truth with the operators, re-evaluates each atom separately for the trace, and returns a <code>RuleActivation</code> with strength <code>weight × truth</code>. An <code>EvaluationError</code> from <code>Interpretation.degree</code> propagates.",
+        "ar": "يحسب درجة صدق المقدَّم بالمؤثرات، ويعيد تقييم كل ذرّة على حدة لأجل الأثر، ثم يعيد <code>RuleActivation</code> قوته <code>weight × truth</code>. يُمرَّر أي خطأ <code>EvaluationError</code> صادر عن <code>Interpretation.degree</code>."
+      }
+    }
+  },
+  "src/fuzzyengine/defuzzification.py": {
+    "summary": {
+      "fr": "Transforme la conclusion floue agrégée d'une sortie en un nombre net, avec trois stratégies interchangeables (centroïde, bissectrice, moyenne des maxima) et un registre par nom utilisé par le chargeur TOML.",
+      "en": "Turns the aggregated fuzzy conclusion of an output into a crisp number, with three interchangeable strategies (centroid, bisector, mean of maximum) and a name-based registry used by the TOML loader.",
+      "ar": "يحوّل الاستنتاج الضبابي المجمَّع لمتغير إخراج إلى عدد حادّ (crisp)، عبر ثلاث استراتيجيات قابلة للتبديل (مركز الثقل، المنصِّف، متوسط القيم العظمى) وسجلّ بالأسماء يستعمله المُحمِّل TOML."
+    },
+    "details": {
+      "fr": "Toutes les stratégies échantillonnent l'univers de discours sur une grille régulière de <code>resolution</code> points (<code>Universe.grid</code>, 501 par défaut, bornes incluses) et évaluent la fonction d'appartenance fournie, en pratique <code>OutputDistribution.membership</code> ; la résolution arbitre entre précision et vitesse. Patron Stratégie + registre : la classe abstraite <code>Defuzzifier</code>, et les dataclasses gelées <code>Centroid</code>, <code>Bisector</code>, <code>MeanOfMaximum</code>, dont l'attribut de classe <code>name</code> sert de clé dans <code>DEFUZZIFIERS</code> ; une nouvelle stratégie s'ajoute par héritage et enregistrement. Formules : <ul><li>centroïde <code>Σ x·μ(x) / Σ μ(x)</code> ;</li><li>bissectrice : première abscisse de la grille où la somme cumulée de <code>μ</code> atteint la moitié de l'aire totale ;</li><li>moyenne des maxima (<code>mom</code>) : moyenne des abscisses où <code>μ</code> atteint son maximum (tolérance <code>1e-12</code>).</li></ul> Toutes renvoient <code>None</code> si l'appartenance échantillonnée est identiquement nulle (aucune règle déclenchée, ou ensemble de sortie plus étroit que le pas de la grille, comme un singleton tombant entre deux points) ; <code>FuzzySystem.evaluate</code> utilise alors le milieu de l'univers et ajoute un avertissement. <code>defuzzifier_from_name</code> lève <code>DefinitionError</code> pour un nom inconnu ou une résolution inférieure à 2.",
+      "en": "Every strategy samples the universe of discourse on a regular grid of <code>resolution</code> points (<code>Universe.grid</code>, 501 by default, bounds included) and evaluates the supplied membership function, in practice <code>OutputDistribution.membership</code>; the resolution trades accuracy for speed. Strategy pattern + registry: the abstract class <code>Defuzzifier</code>, and the frozen dataclasses <code>Centroid</code>, <code>Bisector</code>, <code>MeanOfMaximum</code>, whose class attribute <code>name</code> is the key in <code>DEFUZZIFIERS</code>; a new strategy is added by subclassing and registering. Formulas: <ul><li>centroid <code>Σ x·μ(x) / Σ μ(x)</code>;</li><li>bisector: first grid abscissa where the running sum of <code>μ</code> reaches half the total area;</li><li>mean of maximum (<code>mom</code>): mean of the abscissas where <code>μ</code> reaches its maximum (tolerance <code>1e-12</code>).</li></ul> All return <code>None</code> when the sampled membership is identically zero (no rule fired, or an output set narrower than the grid step, such as a singleton falling between two points); <code>FuzzySystem.evaluate</code> then uses the universe midpoint and adds a warning. <code>defuzzifier_from_name</code> raises <code>DefinitionError</code> for an unknown name or a resolution below 2.",
+      "ar": "تأخذ كل الاستراتيجيات عينات من مجال الخطاب على شبكة منتظمة من <code>resolution</code> نقطة (<code>Universe.grid</code>، 501 افتراضيًا مع الحدّين)، وتقيّم دالة الانتماء المُمرَّرة، وهي عمليًا <code>OutputDistribution.membership</code>؛ وتوازن الدقة (resolution) بين الضبط والسرعة. نمط الاستراتيجية مع سجلّ: الصنف المجرّد <code>Defuzzifier</code>، وأصناف البيانات المجمَّدة <code>Centroid</code> و<code>Bisector</code> و<code>MeanOfMaximum</code>، التي تُستعمل خاصية الصنف <code>name</code> فيها مفتاحًا في <code>DEFUZZIFIERS</code>؛ وتُضاف استراتيجية جديدة بالوراثة والتسجيل. الصيغ: <ul><li>مركز الثقل <code>Σ x·μ(x) / Σ μ(x)</code>؛</li><li>المنصِّف: أول إحداثي على الشبكة يبلغ عنده المجموع التراكمي لـ<code>μ</code> نصف المساحة الكلية؛</li><li>متوسط القيم العظمى (<code>mom</code>): متوسط الإحداثيات التي تبلغ عندها <code>μ</code> قيمتها العظمى (بتسامح <code>1e-12</code>).</li></ul> تعيد جميعها <code>None</code> إذا كانت دالة الانتماء المأخوذة عيناتها صفرية تمامًا (لم تُفعَّل أي قاعدة، أو كانت مجموعة الإخراج أضيق من خطوة الشبكة، كمجموعة أحادية تقع بين نقطتين)؛ فيستعمل <code>FuzzySystem.evaluate</code> حينها منتصف المجال ويضيف تحذيرًا. وترفع <code>defuzzifier_from_name</code> الخطأ <code>DefinitionError</code> لاسم مجهول أو لدقة أقل من 2."
+    },
+    "symbols": {
+      "Membership": {
+        "fr": "Alias de type <code>Callable[[float], float]</code> : toute fonction <code>x -&gt; μ(x)</code> ; en pratique la méthode liée <code>OutputDistribution.membership</code>.",
+        "en": "Type alias <code>Callable[[float], float]</code>: any function <code>x -&gt; μ(x)</code>; in practice the bound method <code>OutputDistribution.membership</code>.",
+        "ar": "اسم بديل للنوع <code>Callable[[float], float]</code>: أي دالة <code>x -&gt; μ(x)</code>، وهي عمليًا الدالة المرتبطة <code>OutputDistribution.membership</code>."
+      },
+      "Defuzzifier": {
+        "fr": "Stratégie abstraite (ABC) de défuzzification, avec un attribut de classe <code>name</code> (« abstract » au niveau de la base) et la méthode <code>defuzzify</code> ; les implémentations sont enregistrées dans <code>DEFUZZIFIERS</code>.",
+        "en": "Abstract defuzzification strategy (ABC), with a class attribute <code>name</code> ('abstract' at base level) and the <code>defuzzify</code> method; implementations are registered in <code>DEFUZZIFIERS</code>.",
+        "ar": "استراتيجية مجرّدة (ABC) لإزالة التضبيب، لها خاصية صنف <code>name</code> («abstract» في الصنف الأساسي) والدالة <code>defuzzify</code>؛ وتُسجَّل تطبيقاتها في <code>DEFUZZIFIERS</code>."
+      },
+      "Defuzzifier.defuzzify": {
+        "fr": "Méthode abstraite : renvoie le représentant net de <code>membership</code> sur <code>universe</code>, ou <code>None</code> si l'appartenance échantillonnée est identiquement nulle, laissant l'appelant décider comment le signaler.",
+        "en": "Abstract method: returns the crisp representative of <code>membership</code> over <code>universe</code>, or <code>None</code> when the sampled membership is identically zero, leaving the caller to decide how to report it.",
+        "ar": "دالة مجرّدة: تعيد الممثّل الحادّ لـ<code>membership</code> على <code>universe</code>، أو <code>None</code> إذا كانت دالة الانتماء المأخوذة عيناتها صفرية تمامًا، تاركةً للمُستدعي تقرير طريقة الإبلاغ."
+      },
+      "_sample": {
+        "fr": "Fonction utilitaire : obtient <code>resolution</code> points régulièrement espacés via <code>universe.grid</code> (qui lève <code>DefinitionError</code> si <code>resolution &lt; 2</code>) et renvoie le couple (abscisses, valeurs de <code>μ</code>).",
+        "en": "Helper: gets <code>resolution</code> evenly spaced points from <code>universe.grid</code> (which raises <code>DefinitionError</code> when <code>resolution &lt; 2</code>) and returns the pair (abscissas, <code>μ</code> values).",
+        "ar": "دالة مساعدة: تحصل على <code>resolution</code> نقطة متساوية التباعد عبر <code>universe.grid</code> (التي ترفع <code>DefinitionError</code> إذا كان <code>resolution &lt; 2</code>) وتعيد الزوج (الإحداثيات، قيم <code>μ</code>)."
+      },
+      "Centroid": {
+        "fr": "Centre de gravité, le choix le plus courant (dataclass gelée, <code>resolution</code> = 501 par défaut, <code>name</code> = <code>centroid</code>) ; défuzzificateur par défaut de <code>FuzzySystem</code>.",
+        "en": "Centre of gravity, the most common choice (frozen dataclass, <code>resolution</code> = 501 by default, <code>name</code> = <code>centroid</code>); default defuzzifier of <code>FuzzySystem</code>.",
+        "ar": "مركز الثقل، وهو الخيار الأكثر شيوعًا (صنف بيانات مجمَّد، <code>resolution</code> = 501 افتراضيًا، <code>name</code> = <code>centroid</code>)؛ وهو مُزيل التضبيب الافتراضي في <code>FuzzySystem</code>."
+      },
+      "Centroid.defuzzify": {
+        "fr": "Calcule <code>Σ x·μ(x) / Σ μ(x)</code> sur la grille (le pas, constant, se simplifie) ; renvoie <code>None</code> si <code>Σ μ &lt;= 0</code>.",
+        "en": "Computes <code>Σ x·μ(x) / Σ μ(x)</code> over the grid (the constant step cancels out); returns <code>None</code> when <code>Σ μ &lt;= 0</code>.",
+        "ar": "يحسب <code>Σ x·μ(x) / Σ μ(x)</code> على الشبكة (تُختصر الخطوة لأنها ثابتة)، ويعيد <code>None</code> إذا كان <code>Σ μ &lt;= 0</code>."
+      },
+      "Bisector": {
+        "fr": "Bissectrice : abscisse qui partage l'aire sous <code>μ</code> en deux moitiés égales (dataclass gelée, <code>name</code> = <code>bisector</code>, <code>resolution</code> = 501).",
+        "en": "Bisector: abscissa splitting the area under <code>μ</code> into two equal halves (frozen dataclass, <code>name</code> = <code>bisector</code>, <code>resolution</code> = 501).",
+        "ar": "المنصِّف: الإحداثي الذي يقسم المساحة تحت <code>μ</code> إلى نصفين متساويين (صنف بيانات مجمَّد، <code>name</code> = <code>bisector</code>، <code>resolution</code> = 501)."
+      },
+      "Bisector.defuzzify": {
+        "fr": "Cumule <code>μ</code> le long de la grille et renvoie la première abscisse où la somme courante atteint la moitié du total ; <code>None</code> si le total est nul ; <code>xs[-1]</code> en dernier recours (sécurité numérique, normalement inatteignable).",
+        "en": "Accumulates <code>μ</code> along the grid and returns the first abscissa where the running sum reaches half the total; <code>None</code> when the total is zero; <code>xs[-1]</code> as a last resort (numerical safety, normally unreachable).",
+        "ar": "يراكم <code>μ</code> على امتداد الشبكة ويعيد أول إحداثي يبلغ عنده المجموع الجاري نصف المجموع الكلي؛ و<code>None</code> إذا كان المجموع صفرًا؛ و<code>xs[-1]</code> كملاذ أخير (احتياط عددي لا يُبلغ عادةً)."
+      },
+      "MeanOfMaximum": {
+        "fr": "Moyenne des maxima (dataclass gelée, <code>name</code> = <code>mom</code>, <code>resolution</code> = 501).",
+        "en": "Mean of maximum (frozen dataclass, <code>name</code> = <code>mom</code>, <code>resolution</code> = 501).",
+        "ar": "متوسط القيم العظمى (صنف بيانات مجمَّد، <code>name</code> = <code>mom</code>، <code>resolution</code> = 501)."
+      },
+      "MeanOfMaximum.defuzzify": {
+        "fr": "Cherche le pic de <code>μ</code> (<code>None</code> s'il est nul) puis renvoie la moyenne des abscisses dont le degré est à moins de <code>1e-12</code> du pic, soit le centre du plateau ; avec deux plateaux disjoints, le résultat peut tomber entre eux.",
+        "en": "Finds the peak of <code>μ</code> (<code>None</code> if it is zero) then returns the mean of the abscissas whose degree is within <code>1e-12</code> of the peak, i.e. the centre of the plateau; with two disjoint plateaus, the result may fall between them.",
+        "ar": "يبحث عن قمة <code>μ</code> (ويعيد <code>None</code> إن كانت صفرًا)، ثم يعيد متوسط الإحداثيات التي تبعد درجتها عن القمة أقل من <code>1e-12</code>، أي مركز الهضبة؛ وفي حال وجود هضبتين منفصلتين قد تقع النتيجة بينهما."
+      },
+      "DEFUZZIFIERS": {
+        "fr": "Registre <code>nom -&gt; classe</code> : <code>centroid</code>, <code>bisector</code>, <code>mom</code> ; consulté par <code>defuzzifier_from_name</code>, donc par la clé <code>defuzzifier</code> de la section <code>[system]</code> des fichiers TOML.",
+        "en": "Registry <code>name -&gt; class</code>: <code>centroid</code>, <code>bisector</code>, <code>mom</code>; looked up by <code>defuzzifier_from_name</code>, hence by the <code>defuzzifier</code> key of the <code>[system]</code> section in TOML files.",
+        "ar": "سجلّ <code>name -&gt; class</code>: <code>centroid</code> و<code>bisector</code> و<code>mom</code>؛ تستعمله <code>defuzzifier_from_name</code>، وبالتالي المفتاح <code>defuzzifier</code> في القسم <code>[system]</code> من ملفات TOML."
+      },
+      "defuzzifier_from_name": {
+        "fr": "Instancie un défuzzificateur d'après son nom (insensible à la casse) et une <code>resolution</code> optionnelle (<code>None</code> : 501 par défaut). Lève <code>DefinitionError</code> pour un nom inconnu (en listant les noms connus) ou une résolution inférieure à 2. Appelée par le chargeur TOML.",
+        "en": "Instantiates a defuzzifier from its name (case-insensitive) and an optional <code>resolution</code> (<code>None</code>: default 501). Raises <code>DefinitionError</code> for an unknown name (listing the known ones) or a resolution below 2. Called by the TOML loader.",
+        "ar": "ينشئ مُزيل تضبيب انطلاقًا من اسمه (دون تمييز حالة الأحرف) ومن <code>resolution</code> اختيارية (<code>None</code>: القيمة الافتراضية 501). يرفع <code>DefinitionError</code> لاسم مجهول (مع سرد الأسماء المعروفة) أو لدقة أقل من 2. يستدعيه المُحمِّل TOML."
+      }
+    }
+  },
+  "src/fuzzyengine/system.py": {
+    "summary": {
+      "fr": "Assemble un système d'inférence floue complet (<code>FuzzySystem</code>) : fuzzification, inférence puis défuzzification, avec un <code>EvaluationResult</code> contenant les sorties nettes et toute la trace d'explication ; propose aussi un constructeur fluide (<code>FuzzySystemBuilder</code>).",
+      "en": "Assembles a complete fuzzy inference system (<code>FuzzySystem</code>): fuzzification, inference then defuzzification, returning an <code>EvaluationResult</code> with the crisp outputs and the full explanation trace; also offers a fluent builder (<code>FuzzySystemBuilder</code>).",
+      "ar": "يجمّع نظام استدلال ضبابي كاملًا (<code>FuzzySystem</code>): التضبيب ثم الاستدلال ثم إزالة التضبيب، ويعيد <code>EvaluationResult</code> يتضمّن الإخراجات الحادّة والأثر التفسيري الكامل؛ كما يوفّر بانيًا سلسًا (<code>FuzzySystemBuilder</code>)."
+    },
+    "details": {
+      "fr": "Dans le vocabulaire du cours, un <code>FuzzySystem</code> est un <em>système formel</em> : alphabet = les variables linguistiques et leurs termes ; langage = les fbf construites avec <code>IS</code>, <code>NOT</code>, <code>AND</code>, <code>OR</code> ; axiomes = la base de règles (plus, à l'exécution, les faits fuzzifiés) ; règle d'inférence = le modus ponens généralisé. Un appel à <code>evaluate</code> est une <em>dérivation</em>. Collaborateurs : <code>Fuzzifier</code> (créé dans <code>__post_init__</code>), <code>InferenceMethod</code> (par défaut <code>MamdaniInference</code>) et <code>Defuzzifier</code> (par défaut <code>Centroid</code>). Déroulement de <code>evaluate</code> : <ul><li>fuzzification des observations (nombre, intervalle, catégorie ou degrés) en une <code>Interpretation</code> δ ;</li><li>inférence : activations des règles et une distribution agrégée par sortie ;</li><li>pour chaque sortie : conclusion linguistique (<code>term_strengths</code>), défuzzification sur l'univers, puis lecture linguistique de la valeur nette (<code>variable.fuzzify</code>).</li></ul> Validation à la construction : <code>DefinitionError</code> (nom vide, aucune entrée ou sortie, variable à la fois entrée et sortie, clé différente du nom) et <code>KnowledgeBaseError</code> (via <code>RuleBase.validate</code>). Cas limites : ensemble de sortie vide, remplacé par le milieu de l'univers avec un avertissement ; entrée hors univers, ramenée à la borne par le fuzzificateur avec un avertissement ; entrée manquante, <code>EvaluationError</code>. Les systèmes sont construits par <code>load_system</code> (chargeur TOML), chaînés par <code>FuzzyPipeline</code>, utilisés directement par <code>fuzzyirrigation</code> et via des pipelines par <code>fuzzyscout</code>. Le résultat conserve, pour chaque sortie, la distribution agrégée et le nom de la méthode de défuzzification (<code>distributions</code>, <code>defuzzifier</code>) : de quoi redessiner la forme coupée puis agrégée et montrer comment la valeur nette en a été extraite.",
+      "en": "In the course's vocabulary a <code>FuzzySystem</code> is a <em>formal system</em>: alphabet = the linguistic variables and their terms; language = the wffs built with <code>IS</code>, <code>NOT</code>, <code>AND</code>, <code>OR</code>; axioms = the rule base (plus, at run time, the fuzzified facts); inference rule = generalised modus ponens. One call to <code>evaluate</code> is one <em>derivation</em>. Collaborators: <code>Fuzzifier</code> (created in <code>__post_init__</code>), <code>InferenceMethod</code> (default <code>MamdaniInference</code>) and <code>Defuzzifier</code> (default <code>Centroid</code>). Flow of <code>evaluate</code>: <ul><li>fuzzification of the observations (number, interval, category or degrees) into an <code>Interpretation</code> δ;</li><li>inference: rule activations and one aggregated distribution per output;</li><li>for each output: linguistic conclusion (<code>term_strengths</code>), defuzzification over the universe, then linguistic reading of the crisp value (<code>variable.fuzzify</code>).</li></ul> Validation at construction: <code>DefinitionError</code> (blank name, no input or output, variable both input and output, key different from the name) and <code>KnowledgeBaseError</code> (through <code>RuleBase.validate</code>). Edge cases: empty output set, replaced by the universe midpoint with a warning; out-of-universe input, clamped to the bound by the fuzzifier with a warning; missing input, <code>EvaluationError</code>. Systems are built by <code>load_system</code> (TOML loader), chained by <code>FuzzyPipeline</code>, used directly by <code>fuzzyirrigation</code> and through pipelines by <code>fuzzyscout</code>. For every output the result keeps the aggregated distribution and the name of the defuzzification method (<code>distributions</code>, <code>defuzzifier</code>): enough to redraw the clipped then aggregated shape and show how the crisp value was extracted from it.",
+      "ar": "بمصطلحات المقرر، <code>FuzzySystem</code> هو <em>نظام صوري</em>: الأبجدية = المتغيرات اللغوية وحدودها؛ اللغة = الصيغ جيدة التكوين المبنية بـ<code>IS</code> و<code>NOT</code> و<code>AND</code> و<code>OR</code>؛ البديهيات = قاعدة القواعد (مضافًا إليها، عند التنفيذ، الوقائع المضبَّبة)؛ قاعدة الاستدلال = الإثبات بالوضع المعمَّم. وكل استدعاء لـ<code>evaluate</code> هو <em>اشتقاق</em>. المتعاونون: <code>Fuzzifier</code> (يُنشأ في <code>__post_init__</code>)، و<code>InferenceMethod</code> (افتراضيًا <code>MamdaniInference</code>)، و<code>Defuzzifier</code> (افتراضيًا <code>Centroid</code>). سير <code>evaluate</code>: <ul><li>تضبيب الملاحظات (عدد أو مجال أو فئة أو درجات) إلى <code>Interpretation</code> δ؛</li><li>الاستدلال: تفعيلات القواعد وتوزيع مجمَّع لكل إخراج؛</li><li>لكل إخراج: الاستنتاج اللغوي (<code>term_strengths</code>)، ثم إزالة التضبيب على المجال، ثم القراءة اللغوية للقيمة الحادّة (<code>variable.fuzzify</code>).</li></ul> التحقق عند الإنشاء: <code>DefinitionError</code> (اسم فارغ، غياب الإدخال أو الإخراج، متغير إدخال وإخراج معًا، مفتاح مخالف للاسم) و<code>KnowledgeBaseError</code> (عبر <code>RuleBase.validate</code>). الحالات الحدّية: مجموعة إخراج فارغة تُستبدل بمنتصف المجال مع تحذير؛ إدخال خارج المجال يُعاد إلى الحدّ عبر المُضبِّب مع تحذير؛ إدخال ناقص يرفع <code>EvaluationError</code>. تُبنى الأنظمة بـ<code>load_system</code> (المُحمِّل TOML)، وتُسلسل بـ<code>FuzzyPipeline</code>، ويستعملها <code>fuzzyirrigation</code> مباشرةً و<code>fuzzyscout</code> عبر خطوط المعالجة. ويحتفظ الناتج، لكل إخراج، بالتوزيع المجمَّع وباسم طريقة إزالة التضبيب (<code>distributions</code> و<code>defuzzifier</code>)، بما يكفي لإعادة رسم الشكل المقصوص ثم المجمَّع وإظهار كيفية استخراج القيمة الحادّة منه."
+    },
+    "symbols": {
+      "EvaluationResult": {
+        "fr": "Enregistrement immuable d'une évaluation : <code>system_name</code>, <code>inputs</code> (valeurs précises utilisées après bornage ; les entrées imprécises en sont absentes), <code>fuzzified_inputs</code> (δ : degré de chaque entrée dans chaque terme), <code>activations</code> (trace de toutes les règles), <code>outputs</code> (valeurs nettes), <code>fuzzified_outputs</code> (degré de chaque valeur nette dans chaque terme de sortie), <code>warnings</code>, <code>observations</code> (chaque entrée telle qu'utilisée) <code>conclusions</code> (forces par terme avant défuzzification), <code>distributions</code> (l'<code>OutputDistribution</code> agrégée de chaque sortie, celle que le défuzzifieur a résumée) et <code>defuzzifier</code> (nom de la méthode : <code>centroid</code>, <code>bisector</code>, <code>mom</code>...).",
+        "en": "Immutable record of one evaluation: <code>system_name</code>, <code>inputs</code> (precise values used after clamping; imprecise inputs are absent), <code>fuzzified_inputs</code> (δ: degree of each input in each term), <code>activations</code> (trace of every rule), <code>outputs</code> (crisp values), <code>fuzzified_outputs</code> (degree of each crisp value in each output term), <code>warnings</code>, <code>observations</code> (each input as used) <code>conclusions</code> (per-term strengths before defuzzification), <code>distributions</code> (the aggregated <code>OutputDistribution</code> of every output, the one the defuzzifier summarised) and <code>defuzzifier</code> (name of the method: <code>centroid</code>, <code>bisector</code>, <code>mom</code>...).",
+        "ar": "سجلّ ثابت لتقييم واحد: <code>system_name</code>، و<code>inputs</code> (القيم الدقيقة المستعملة بعد الحصر داخل المجال؛ ولا تظهر فيها الإدخالات غير الدقيقة)، و<code>fuzzified_inputs</code> (δ: درجة كل إدخال في كل حدّ)، و<code>activations</code> (أثر جميع القواعد)، و<code>outputs</code> (القيم الحادّة)، و<code>fuzzified_outputs</code> (درجة كل قيمة حادّة في كل حدّ إخراج)، و<code>warnings</code>، و<code>observations</code> (كل إدخال كما استُعمل)، و<code>conclusions</code> (القوى لكل حدّ قبل إزالة التضبيب)، و<code>distributions</code> (التوزيع المجمَّع <code>OutputDistribution</code> لكل إخراج، أي ما لخّصه مُزيل التضبيب)، و<code>defuzzifier</code> (اسم الطريقة: <code>centroid</code> أو <code>bisector</code> أو <code>mom</code>...)."
+      },
+      "EvaluationResult.fired_rules": {
+        "fr": "Renvoie les activations dont la force est strictement supérieure à <code>minimum_strength</code> (0.0 par défaut), triées par force décroissante (tri stable : l'ordre des règles départage les égalités). Utilisée par les explications et les présentateurs.",
+        "en": "Returns the activations whose strength is strictly above <code>minimum_strength</code> (0.0 by default), sorted by decreasing strength (stable sort: rule order breaks ties). Used by explanations and presenters.",
+        "ar": "يعيد التفعيلات التي تتجاوز قوتها تمامًا <code>minimum_strength</code> (0.0 افتراضيًا)، مرتّبة تنازليًا حسب القوة (ترتيب مستقر: ترتيب القواعد يفصل بين المتساويات). تستعمله التفسيرات والمُقدِّمات."
+      },
+      "EvaluationResult.label": {
+        "fr": "Terme linguistique qui décrit le mieux la valeur nette de <code>output</code> : l'argmax de <code>fuzzified_outputs[output]</code> (le premier terme déclaré l'emporte en cas d'égalité) ; <code>KeyError</code> si la sortie est inconnue.",
+        "en": "Linguistic term that best describes the crisp value of <code>output</code>: the argmax of <code>fuzzified_outputs[output]</code> (the first declared term wins ties); <code>KeyError</code> if the output is unknown.",
+        "ar": "الحدّ اللغوي الذي يصف على أفضل وجه القيمة الحادّة لـ<code>output</code>: أي الحدّ ذو الدرجة العظمى في <code>fuzzified_outputs[output]</code> (عند التساوي يفوز أول حدّ مُصرَّح به)؛ ويُرفع <code>KeyError</code> إذا كان الإخراج مجهولًا."
+      },
+      "FuzzySystem": {
+        "fr": "Dataclass gelée : <code>name</code>, <code>inputs</code> et <code>outputs</code> (dictionnaires <code>nom -&gt; LinguisticVariable</code>), <code>rule_base</code>, <code>inference</code> (par défaut <code>MamdaniInference()</code>), <code>defuzzifier</code> (par défaut <code>Centroid()</code>), <code>description</code>, plus un <code>_fuzzifier</code> privé créé à la construction.",
+        "en": "Frozen dataclass: <code>name</code>, <code>inputs</code> and <code>outputs</code> (dicts <code>name -&gt; LinguisticVariable</code>), <code>rule_base</code>, <code>inference</code> (default <code>MamdaniInference()</code>), <code>defuzzifier</code> (default <code>Centroid()</code>), <code>description</code>, plus a private <code>_fuzzifier</code> created at construction.",
+        "ar": "صنف بيانات مجمَّد: <code>name</code>، و<code>inputs</code> و<code>outputs</code> (قواميس <code>name -&gt; LinguisticVariable</code>)، و<code>rule_base</code>، و<code>inference</code> (افتراضيًا <code>MamdaniInference()</code>)، و<code>defuzzifier</code> (افتراضيًا <code>Centroid()</code>)، و<code>description</code>، إضافة إلى <code>_fuzzifier</code> خاص يُنشأ عند البناء."
+      },
+      "FuzzySystem.__post_init__": {
+        "fr": "Vérifie que le nom n'est pas vide, qu'il existe au moins une entrée et une sortie, qu'aucune variable n'est à la fois entrée et sortie et que chaque clé égale le nom de sa variable (<code>DefinitionError</code>), puis appelle <code>rule_base.validate</code> (<code>KnowledgeBaseError</code>) ; crée enfin le <code>Fuzzifier</code> des entrées via <code>object.__setattr__</code>.",
+        "en": "Checks that the name is not blank, that there is at least one input and one output, that no variable is both input and output and that every key equals its variable's name (<code>DefinitionError</code>), then calls <code>rule_base.validate</code> (<code>KnowledgeBaseError</code>); finally creates the inputs' <code>Fuzzifier</code> through <code>object.__setattr__</code>.",
+        "ar": "يتحقق من أن الاسم غير فارغ، ومن وجود إدخال وإخراج واحد على الأقل، ومن أن أي متغير ليس إدخالًا وإخراجًا معًا، ومن أن كل مفتاح يساوي اسم متغيره (<code>DefinitionError</code>)، ثم يستدعي <code>rule_base.validate</code> (<code>KnowledgeBaseError</code>)، وأخيرًا ينشئ <code>Fuzzifier</code> الخاص بالإدخالات عبر <code>object.__setattr__</code>."
+      },
+      "FuzzySystem.input_names": {
+        "fr": "Propriété : tuple des noms d'entrées dans l'ordre de déclaration.",
+        "en": "Property: tuple of input names in declaration order.",
+        "ar": "خاصية: مجموعة أسماء الإدخالات بترتيب التصريح."
+      },
+      "FuzzySystem.output_names": {
+        "fr": "Propriété : tuple des noms de sorties dans l'ordre de déclaration.",
+        "en": "Property: tuple of output names in declaration order.",
+        "ar": "خاصية: مجموعة أسماء الإخراجات بترتيب التصريح."
+      },
+      "FuzzySystem.evaluate": {
+        "fr": "Exécute une dérivation complète pour les observations données (nombre, <code>Interval</code>, <code>Category</code> ou <code>Degrees</code> ; les clés en trop sont ignorées) : fuzzification, <code>inference.infer</code>, puis pour chaque sortie <code>term_strengths</code>, défuzzification de <code>distribution.membership</code> sur l'univers (si <code>None</code> : avertissement et milieu de l'univers) et degrés de la valeur nette. Renvoie un <code>EvaluationResult</code> qui garde aussi les distributions agrégées et le nom du défuzzifieur (pour expliquer la note) ; <code>EvaluationError</code> si une entrée manque ou est invalide.",
+        "en": "Runs a full derivation for the given observations (number, <code>Interval</code>, <code>Category</code> or <code>Degrees</code>; extra keys are ignored): fuzzification, <code>inference.infer</code>, then for each output <code>term_strengths</code>, defuzzification of <code>distribution.membership</code> over the universe (if <code>None</code>: warning and universe midpoint) and degrees of the crisp value. Returns an <code>EvaluationResult</code> that also keeps the aggregated distributions and the defuzzifier name (to explain the score); <code>EvaluationError</code> if an input is missing or invalid.",
+        "ar": "ينفّذ اشتقاقًا كاملًا للملاحظات المعطاة (عدد أو <code>Interval</code> أو <code>Category</code> أو <code>Degrees</code>؛ وتُهمل المفاتيح الزائدة): التضبيب، ثم <code>inference.infer</code>، ثم لكل إخراج <code>term_strengths</code>، وإزالة تضبيب <code>distribution.membership</code> على المجال (عند <code>None</code>: تحذير واستعمال منتصف المجال)، ودرجات القيمة الحادّة. يعيد <code>EvaluationResult</code> يحتفظ أيضًا بالتوزيعات المجمَّعة وباسم مُزيل التضبيب (لشرح الدرجة)، ويرفع <code>EvaluationError</code> إذا كان إدخال ناقصًا أو غير صالح."
+      },
+      "FuzzySystemBuilder": {
+        "fr": "Constructeur fluide (patron Builder) pour assembler un <code>FuzzySystem</code> par code : chaque méthode <code>add_*</code> / <code>with_*</code> renvoie le constructeur pour le chaînage ; la validation est reportée à <code>build()</code>.",
+        "en": "Fluent builder (Builder pattern) to assemble a <code>FuzzySystem</code> from code: every <code>add_*</code> / <code>with_*</code> method returns the builder for chaining; validation is deferred to <code>build()</code>.",
+        "ar": "بانٍ سلس (نمط الباني) لتجميع <code>FuzzySystem</code> برمجيًا: كل دالة <code>add_*</code> / <code>with_*</code> تعيد الباني لتسهيل التسلسل، ويؤجَّل التحقق إلى <code>build()</code>."
+      },
+      "FuzzySystemBuilder.__init__": {
+        "fr": "Mémorise le nom et la description, initialise des dictionnaires d'entrées et de sorties vides, une liste de règles vide, et laisse <code>inference</code> / <code>defuzzifier</code> à <code>None</code> (valeurs par défaut décidées dans <code>build</code>).",
+        "en": "Stores the name and description, initialises empty input and output dicts and an empty rule list, and leaves <code>inference</code> / <code>defuzzifier</code> at <code>None</code> (defaults decided in <code>build</code>).",
+        "ar": "يحفظ الاسم والوصف، ويهيّئ قاموسَي إدخال وإخراج فارغين وقائمة قواعد فارغة، ويترك <code>inference</code> / <code>defuzzifier</code> بقيمة <code>None</code> (تُحدَّد القيم الافتراضية في <code>build</code>)."
+      },
+      "FuzzySystemBuilder.add_input": {
+        "fr": "Enregistre une variable d'entrée sous son nom (une variable de même nom remplace la précédente) et renvoie le constructeur.",
+        "en": "Registers an input variable under its name (a variable with the same name replaces the previous one) and returns the builder.",
+        "ar": "يسجّل متغير إدخال باسمه (ويحلّ متغير بالاسم نفسه محلّ السابق) ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.add_output": {
+        "fr": "Enregistre une variable de sortie sous son nom (même remplacement silencieux) et renvoie le constructeur.",
+        "en": "Registers an output variable under its name (same silent replacement) and returns the builder.",
+        "ar": "يسجّل متغير إخراج باسمه (مع الاستبدال الصامت نفسه) ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.add_rule": {
+        "fr": "Ajoute une règle à la liste et renvoie le constructeur.",
+        "en": "Appends one rule to the list and returns the builder.",
+        "ar": "يضيف قاعدة واحدة إلى القائمة ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.add_rules": {
+        "fr": "Ajoute un itérable de règles (par exemple des résultats de <code>parse_rule</code>) et renvoie le constructeur.",
+        "en": "Appends an iterable of rules (e.g. results of <code>parse_rule</code>) and returns the builder.",
+        "ar": "يضيف مجموعة قابلة للتكرار من القواعد (مثل نتائج <code>parse_rule</code>) ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.with_inference": {
+        "fr": "Fixe la stratégie d'inférence (par exemple un <code>MamdaniInference</code> avec la famille probabiliste) et renvoie le constructeur.",
+        "en": "Sets the inference strategy (e.g. a <code>MamdaniInference</code> with the probabilistic family) and returns the builder.",
+        "ar": "يحدّد استراتيجية الاستدلال (مثل <code>MamdaniInference</code> بالعائلة الاحتمالية) ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.with_defuzzifier": {
+        "fr": "Fixe le défuzzificateur (par exemple <code>Bisector()</code> ou <code>MeanOfMaximum()</code>) et renvoie le constructeur.",
+        "en": "Sets the defuzzifier (e.g. <code>Bisector()</code> or <code>MeanOfMaximum()</code>) and returns the builder.",
+        "ar": "يحدّد مُزيل التضبيب (مثل <code>Bisector()</code> أو <code>MeanOfMaximum()</code>) ثم يعيد الباني."
+      },
+      "FuzzySystemBuilder.build": {
+        "fr": "Crée le <code>FuzzySystem</code> avec des copies des dictionnaires, une <code>RuleBase(tuple(règles))</code> (<code>KnowledgeBaseError</code> si identifiants dupliqués), et <code>MamdaniInference()</code> / <code>Centroid()</code> à défaut ; toutes les validations de <code>FuzzySystem</code> s'appliquent.",
+        "en": "Creates the <code>FuzzySystem</code> with copies of the dicts, a <code>RuleBase(tuple(rules))</code> (<code>KnowledgeBaseError</code> on duplicate identifiers), and <code>MamdaniInference()</code> / <code>Centroid()</code> when unset; every <code>FuzzySystem</code> validation applies.",
+        "ar": "ينشئ <code>FuzzySystem</code> بنسخ من القواميس، و<code>RuleBase(tuple(rules))</code> (مع <code>KnowledgeBaseError</code> عند تكرار المعرّفات)، و<code>MamdaniInference()</code> / <code>Centroid()</code> إن لم تُحدَّد؛ وتنطبق جميع عمليات التحقق الخاصة بـ<code>FuzzySystem</code>."
+      }
+    }
+  },
+  "src/fuzzyengine/pipeline.py": {
+    "summary": {
+      "fr": "Enchaîne plusieurs <code>FuzzySystem</code> en un pipeline hiérarchique : les sorties d'une étape deviennent des entrées des étapes suivantes, transmises sous forme nette ou floue.",
+      "en": "Chains several <code>FuzzySystem</code>s into a hierarchical pipeline: the outputs of one stage become inputs of the following stages, handed over in crisp or fuzzy form.",
+      "ar": "يسلسل عدة أنظمة <code>FuzzySystem</code> في خط معالجة (pipeline) هرمي: تصبح إخراجات كل مرحلة إدخالات للمراحل اللاحقة، وتُمرَّر بصيغة حادّة أو ضبابية."
+    },
+    "details": {
+      "fr": "Motivation : avec <em>n</em> entrées de <em>k</em> termes, un système plat peut nécessiter jusqu'à <em>kⁿ</em> règles, alors qu'une hiérarchie de petits systèmes croît linéairement. Analogie avec le cours (systèmes formels) : comme dans une preuve <code>E1, E2, …, En</code>, chaque étape peut utiliser les théorèmes établis avant elle. Deux modes de passage (<code>CHAININGS</code>) : <ul><li><code>crisp</code> : la conclusion est défuzzifiée puis le nombre est fuzzifié à nouveau par l'étape suivante (simple, mais la forme de la conclusion est perdue) ;</li><li><code>fuzzy</code> : l'étape suivante reçoit la conclusion elle-même, c'est-à-dire le degré de chaque terme (<code>Degrees</code>) ; rien n'est perdu et le nombre défuzzifié reste calculé pour l'affichage.</li></ul> La validation de <code>__post_init__</code> lève <code>DefinitionError</code> : chaînage inconnu, aucune étape, nom d'étape en double, sortie produite par plusieurs étapes, ou étape consommant une sortie produite par une étape ultérieure (il faut réordonner). <code>evaluate</code> maintient un contexte qui s'enrichit des sorties de chaque étape ; chaque système reçoit tout le contexte et ignore les clés qui ne le concernent pas. Les pipelines sont construits par <code>load_pipeline</code> (chargeur TOML) ; <code>fuzzyscout</code> utilise le chaînage net pour l'aptitude par poste et le chaînage flou pour la « commande Scout » (observations imprécises).",
+      "en": "Motivation: with <em>n</em> inputs of <em>k</em> terms a flat system may need up to <em>kⁿ</em> rules, whereas a hierarchy of small systems grows linearly. Analogy with the course (formal systems): as in a proof <code>E1, E2, …, En</code>, each stage may use the theorems established before it. Two hand-over modes (<code>CHAININGS</code>): <ul><li><code>crisp</code>: the conclusion is defuzzified and the number is fuzzified again by the next stage (simple, but the shape of the conclusion is lost);</li><li><code>fuzzy</code>: the next stage receives the conclusion itself, i.e. the degree of each term (<code>Degrees</code>); nothing is lost and the defuzzified number is still computed for display.</li></ul> Validation in <code>__post_init__</code> raises <code>DefinitionError</code>: unknown chaining, no stage, duplicate stage name, output produced by several stages, or a stage consuming an output produced by a later stage (stages must be reordered). <code>evaluate</code> keeps a context that grows with each stage's outputs; each system receives the whole context and ignores keys that do not concern it. Pipelines are built by <code>load_pipeline</code> (TOML loader); <code>fuzzyscout</code> uses crisp chaining for the per-position aptitude and fuzzy chaining for the 'commande Scout' (imprecise observations).",
+      "ar": "الدافع: مع <em>n</em> إدخالات لكل منها <em>k</em> حدود قد يحتاج النظام المسطّح إلى <em>kⁿ</em> قاعدة، في حين ينمو تسلسل هرمي من أنظمة صغيرة نموًّا خطيًا. التشبيه بالمقرر (الأنظمة الصورية): كما في برهان <code>E1, E2, …, En</code>، يمكن لكل مرحلة أن تستعمل المبرهنات المُثبَتة قبلها. نمطا التمرير (<code>CHAININGS</code>): <ul><li><code>crisp</code>: يُزال تضبيب الاستنتاج ثم تعيد المرحلة التالية تضبيب العدد (بسيط، لكن شكل الاستنتاج يضيع)؛</li><li><code>fuzzy</code>: تتلقى المرحلة التالية الاستنتاج نفسه، أي درجة كل حدّ (<code>Degrees</code>)؛ لا يضيع شيء، ويبقى العدد الناتج عن إزالة التضبيب محسوبًا لأغراض العرض.</li></ul> يرفع التحقق في <code>__post_init__</code> الخطأ <code>DefinitionError</code> في الحالات: تسلسل مجهول، أو غياب المراحل، أو اسم مرحلة مكرّر، أو إخراج تنتجه عدة مراحل، أو مرحلة تستهلك إخراجًا تنتجه مرحلة لاحقة (يجب إعادة الترتيب). تحتفظ <code>evaluate</code> بسياق يتّسع بإخراجات كل مرحلة، ويتلقى كل نظام السياق كله ويُهمل المفاتيح التي لا تعنيه. تُبنى خطوط المعالجة بـ<code>load_pipeline</code> (المُحمِّل TOML)، ويستعمل <code>fuzzyscout</code> التسلسل الحادّ لدرجة الملاءمة (aptitude) لكل مركز، والتسلسل الضبابي لـ«commande Scout» (الملاحظات غير الدقيقة)."
+    },
+    "symbols": {
+      "CHAININGS": {
+        "fr": "Tuple <code>('crisp', 'fuzzy')</code> des modes de passage acceptés entre étapes ; vérifié par <code>FuzzyPipeline.__post_init__</code> et cité dans son message d'erreur.",
+        "en": "Tuple <code>('crisp', 'fuzzy')</code> of the accepted hand-over modes between stages; checked by <code>FuzzyPipeline.__post_init__</code> and quoted in its error message.",
+        "ar": "المجموعة <code>('crisp', 'fuzzy')</code> لأنماط التمرير المقبولة بين المراحل؛ يتحقق منها <code>FuzzyPipeline.__post_init__</code> ويذكرها في رسالة الخطأ."
+      },
+      "PipelineResult": {
+        "fr": "Dataclass gelée : <code>pipeline_name</code>, <code>stages</code> (un <code>EvaluationResult</code> par étape, dans l'ordre), <code>outputs</code> (toutes les valeurs nettes produites par n'importe quelle étape) et <code>labels</code> (étiquette linguistique de chaque sortie produite).",
+        "en": "Frozen dataclass: <code>pipeline_name</code>, <code>stages</code> (one <code>EvaluationResult</code> per stage, in order), <code>outputs</code> (every crisp value produced by any stage) and <code>labels</code> (linguistic label of every produced output).",
+        "ar": "صنف بيانات مجمَّد: <code>pipeline_name</code>، و<code>stages</code> (<code>EvaluationResult</code> لكل مرحلة بالترتيب)، و<code>outputs</code> (كل القيم الحادّة التي تنتجها أي مرحلة)، و<code>labels</code> (الوسم اللغوي لكل إخراج منتَج)."
+      },
+      "PipelineResult.warnings": {
+        "fr": "Propriété : concaténation, dans l'ordre, des avertissements de toutes les étapes.",
+        "en": "Property: concatenation, in order, of the warnings of every stage.",
+        "ar": "خاصية: ضمّ تحذيرات جميع المراحل بالترتيب."
+      },
+      "PipelineResult.stage": {
+        "fr": "Renvoie l'<code>EvaluationResult</code> de l'étape dont le système porte le nom donné ; lève un simple <code>KeyError</code> s'il n'existe pas.",
+        "en": "Returns the <code>EvaluationResult</code> of the stage whose system has the given name; raises a plain <code>KeyError</code> if there is none.",
+        "ar": "يعيد <code>EvaluationResult</code> الخاص بالمرحلة التي يحمل نظامها الاسم المعطى، ويرفع <code>KeyError</code> عاديًا إن لم توجد."
+      },
+      "FuzzyPipeline": {
+        "fr": "Dataclass gelée : <code>name</code>, <code>stages</code> (tuple de <code>FuzzySystem</code> dans l'ordre d'exécution), <code>description</code> et <code>chaining</code> (<code>crisp</code> par défaut).",
+        "en": "Frozen dataclass: <code>name</code>, <code>stages</code> (tuple of <code>FuzzySystem</code> in execution order), <code>description</code> and <code>chaining</code> (<code>crisp</code> by default).",
+        "ar": "صنف بيانات مجمَّد: <code>name</code>، و<code>stages</code> (مجموعة من <code>FuzzySystem</code> بترتيب التنفيذ)، و<code>description</code>، و<code>chaining</code> (<code>crisp</code> افتراضيًا)."
+      },
+      "FuzzyPipeline.__post_init__": {
+        "fr": "Valide le pipeline et lève <code>DefinitionError</code> (messages en français) si le chaînage n'est pas dans <code>CHAININGS</code>, s'il n'y a aucune étape, si un nom d'étape est répété, si une sortie est produite par plusieurs étapes ou si une étape consomme une sortie produite par une étape ultérieure.",
+        "en": "Validates the pipeline and raises <code>DefinitionError</code> (French messages) when the chaining is not in <code>CHAININGS</code>, when there is no stage, when a stage name is repeated, when an output is produced by several stages or when a stage consumes an output produced by a later stage.",
+        "ar": "يتحقق من خط المعالجة ويرفع <code>DefinitionError</code> (برسائل فرنسية) إذا لم يكن التسلسل ضمن <code>CHAININGS</code>، أو لم توجد أي مرحلة، أو تكرّر اسم مرحلة، أو أنتجت عدة مراحل الإخراج نفسه، أو استهلكت مرحلةٌ إخراجًا تنتجه مرحلة لاحقة."
+      },
+      "FuzzyPipeline.required_inputs": {
+        "fr": "Propriété : les entrées externes, c'est-à-dire consommées par une étape et produites par aucune étape antérieure, sans doublon et dans l'ordre de première apparition ; indique aux applications quelles observations demander.",
+        "en": "Property: the external inputs, i.e. consumed by a stage and produced by no earlier stage, without duplicates and in order of first appearance; tells applications which observations to ask for.",
+        "ar": "خاصية: الإدخالات الخارجية، أي التي تستهلكها مرحلة ولا تنتجها أي مرحلة سابقة، بلا تكرار وبترتيب أول ظهور؛ تُعلِم التطبيقات بالملاحظات التي يجب طلبها."
+      },
+      "FuzzyPipeline.produced_outputs": {
+        "fr": "Propriété : toutes les sorties de toutes les étapes, dans l'ordre des étapes.",
+        "en": "Property: every output of every stage, in stage order.",
+        "ar": "خاصية: جميع إخراجات جميع المراحل بترتيب المراحل."
+      },
+      "FuzzyPipeline.final_outputs": {
+        "fr": "Propriété : les sorties de la dernière étape (<code>fuzzyscout</code> exige qu'il y en ait exactement une, l'aptitude ou le niveau).",
+        "en": "Property: the outputs of the last stage (<code>fuzzyscout</code> requires exactly one, the aptitude or the level).",
+        "ar": "خاصية: إخراجات المرحلة الأخيرة (يشترط <code>fuzzyscout</code> أن يكون هناك إخراج واحد بالضبط، هو درجة الملاءمة أو المستوى)."
+      },
+      "FuzzyPipeline.evaluate": {
+        "fr": "Copie les observations dans un contexte, puis évalue chaque étape dans l'ordre ; pour chacune de ses sorties, place dans le contexte la valeur transmise (<code>_handed_over</code>), mémorise la valeur nette et l'étiquette. Renvoie un <code>PipelineResult</code> ; les erreurs des étapes (par exemple <code>EvaluationError</code> pour une entrée manquante) sont propagées.",
+        "en": "Copies the observations into a context, then evaluates each stage in order; for each of its outputs, puts the handed-over value (<code>_handed_over</code>) into the context and records the crisp value and the label. Returns a <code>PipelineResult</code>; stage errors (e.g. <code>EvaluationError</code> for a missing input) propagate.",
+        "ar": "ينسخ الملاحظات إلى سياق، ثم يقيّم كل مرحلة بالترتيب؛ ولكل إخراج من إخراجاتها يضع في السياق القيمة المُمرَّرة (<code>_handed_over</code>) ويحفظ القيمة الحادّة والوسم. يعيد <code>PipelineResult</code>، وتُمرَّر أخطاء المراحل (مثل <code>EvaluationError</code> لإدخال ناقص)."
+      },
+      "FuzzyPipeline._handed_over": {
+        "fr": "Ce que reçoivent les étapes suivantes pour la sortie <code>name</code> : en chaînage <code>fuzzy</code> et si au moins un degré est positif, <code>Degrees(result.conclusions[name])</code> ; sinon (chaînage net, ou aucune règle déclenchée et valeur par défaut au milieu de l'univers) le nombre <code>result.outputs[name]</code>.",
+        "en": "What later stages receive for output <code>name</code>: with <code>fuzzy</code> chaining and at least one positive degree, <code>Degrees(result.conclusions[name])</code>; otherwise (crisp chaining, or no rule fired and the stage fell back to the universe midpoint) the number <code>result.outputs[name]</code>.",
+        "ar": "ما تتلقاه المراحل اللاحقة للإخراج <code>name</code>: في التسلسل <code>fuzzy</code> ومع وجود درجة موجبة واحدة على الأقل، <code>Degrees(result.conclusions[name])</code>؛ وإلا (تسلسل حادّ، أو لم تُفعَّل أي قاعدة فاستُعمل منتصف المجال) العدد <code>result.outputs[name]</code>."
+      }
+    }
+  },
+  "src/fuzzyengine/explanation.py": {
+    "summary": {
+      "fr": "Produit des explications textuelles lisibles (en français) d'une évaluation de système ou de pipeline : entrées et degrés, règles déclenchées par force, conclusions et avertissements.",
+      "en": "Produces human-readable text explanations (in French) of a system or pipeline evaluation: inputs and degrees, fired rules by strength, conclusions and warnings.",
+      "ar": "يُنتج تفسيرات نصية مقروءة (بالفرنسية) لتقييم نظام أو خط معالجة: الإدخالات ودرجاتها، والقواعد المُفعَّلة مرتّبة حسب القوة، والاستنتاجات، والتحذيرات."
+    },
+    "details": {
+      "fr": "L'explicabilité est le principal avantage d'un système symbolique sur un modèle boîte noire : chaque conclusion se rattache à des règles nommées et à des degrés mesurés. Le module lit uniquement la trace d'un <code>EvaluationResult</code> ou d'un <code>PipelineResult</code>. <ul><li>Briques de base, qui renvoient des listes de lignes pour que chaque application compose sa propre mise en page : <code>explain_inputs</code>, <code>explain_activations</code>, <code>explain_conclusions</code> (les présentateurs de <code>fuzzyscout</code> les combinent ainsi) ;</li><li>composition par défaut : <code>explain_result</code> (utilisée par la CLI de <code>fuzzyirrigation</code>) et <code>explain_pipeline</code> (une section par étape) ;</li><li>utilitaires : <code>format_degrees</code> et <code>indent</code>.</li></ul> Les règles sont rendues dans la <code>Syntax</code> demandée (<code>FRENCH</code> par défaut, donc <code>SI … ALORS …</code>), mais les en-têtes fixes sont toujours en français. Les degrés sont affichés avec 2 décimales, les entrées précises avec 4 chiffres significatifs, et la flèche est écrite en ASCII (<code>-&gt;</code>) pour rester lisible sur une console Windows.",
+      "en": "Explainability is the main advantage of a symbolic system over a black-box model: every conclusion traces back to named rules and measured degrees. The module only reads the trace of an <code>EvaluationResult</code> or a <code>PipelineResult</code>. <ul><li>Building blocks, returning lists of lines so that each application composes its own layout: <code>explain_inputs</code>, <code>explain_activations</code>, <code>explain_conclusions</code> (the <code>fuzzyscout</code> presenters combine them this way);</li><li>default composition: <code>explain_result</code> (used by the <code>fuzzyirrigation</code> CLI) and <code>explain_pipeline</code> (one section per stage);</li><li>utilities: <code>format_degrees</code> and <code>indent</code>.</li></ul> Rules are rendered in the requested <code>Syntax</code> (<code>FRENCH</code> by default, hence <code>SI … ALORS …</code>), but the fixed headers are always in French. Degrees are printed with 2 decimals, precise inputs with 4 significant digits, and the arrow is written in ASCII (<code>-&gt;</code>) to stay readable on a Windows console.",
+      "ar": "قابلية التفسير هي الميزة الأساسية للنظام الرمزي مقارنةً بنموذج «الصندوق الأسود»: يمكن ردّ كل استنتاج إلى قواعد مسمّاة ودرجات مقيسة. تكتفي هذه الوحدة بقراءة أثر <code>EvaluationResult</code> أو <code>PipelineResult</code>. <ul><li>لبنات أساسية تعيد قوائم أسطر لتنظّم كل تطبيق عرضه الخاص: <code>explain_inputs</code> و<code>explain_activations</code> و<code>explain_conclusions</code> (هكذا تجمعها مُقدِّمات <code>fuzzyscout</code>)؛</li><li>التركيب الافتراضي: <code>explain_result</code> (تستعملها واجهة سطر الأوامر في <code>fuzzyirrigation</code>) و<code>explain_pipeline</code> (قسم لكل مرحلة)؛</li><li>أدوات مساعدة: <code>format_degrees</code> و<code>indent</code>.</li></ul> تُعرض القواعد بالصياغة <code>Syntax</code> المطلوبة (<code>FRENCH</code> افتراضيًا، أي <code>SI … ALORS …</code>)، لكن العناوين الثابتة تبقى دائمًا بالفرنسية. تُعرض الدرجات بمنزلتين عشريتين والإدخالات الدقيقة بأربعة أرقام معنوية، ويُكتب السهم بأحرف ASCII (<code>-&gt;</code>) ليبقى مقروءًا في وحدة تحكم ويندوز."
+    },
+    "symbols": {
+      "format_degrees": {
+        "fr": "Formate un dictionnaire <code>terme -&gt; degré</code> en <code>terme=0.70, autre=0.30</code> (2 décimales, ordre du dictionnaire).",
+        "en": "Formats a <code>term -&gt; degree</code> dict as <code>term=0.70, other=0.30</code> (2 decimals, dict order).",
+        "ar": "ينسّق قاموس <code>term -&gt; degree</code> على شكل <code>term=0.70, other=0.30</code> (بمنزلتين عشريتين وبترتيب القاموس)."
+      },
+      "indent": {
+        "fr": "Préfixe chaque ligne par <code>prefix</code> (deux espaces par défaut) et renvoie une nouvelle liste ; sert à imbriquer les blocs du compte rendu.",
+        "en": "Prefixes every line with <code>prefix</code> (two spaces by default) and returns a new list; used to nest the report's blocks.",
+        "ar": "يضيف البادئة <code>prefix</code> (مسافتان افتراضيًا) إلى كل سطر ويعيد قائمة جديدة؛ يُستعمل لتداخل كتل التقرير."
+      },
+      "explain_inputs": {
+        "fr": "Une ligne par entrée fuzzifiée : <code>nom = valeur -&gt; degrés</code> (flottant avec 4 chiffres significatifs, <code>Interval</code> ou <code>Category</code> via <code>str</code>) ; pour une entrée reçue sous forme de <code>Degrees</code> (conclusion d'une étape précédente), <code>nom : degrés (conclusion de l'étape précédente)</code>. La valeur observée est lue dans <code>observations</code>, à défaut dans <code>inputs</code>.",
+        "en": "One line per fuzzified input: <code>name = value -&gt; degrees</code> (float with 4 significant digits, <code>Interval</code> or <code>Category</code> through <code>str</code>); for an input received as <code>Degrees</code> (conclusion of a previous stage), <code>name : degrees (conclusion de l'étape précédente)</code>. The observed value is read from <code>observations</code>, falling back to <code>inputs</code>.",
+        "ar": "سطر لكل إدخال مضبَّب: <code>name = value -&gt; degrees</code> (عدد عشري بأربعة أرقام معنوية، أو <code>Interval</code> أو <code>Category</code> عبر <code>str</code>)؛ وللإدخال المُستلَم على شكل <code>Degrees</code> (استنتاج مرحلة سابقة) يُكتب <code>name : degrees (conclusion de l'étape précédente)</code>. تُقرأ القيمة الملاحَظة من <code>observations</code>، وإلا من <code>inputs</code>."
+      },
+      "explain_activations": {
+        "fr": "Une ligne par activation, dans l'ordre reçu : <code>- [id] force=0.70 : règle</code> rendue dans la syntaxe donnée, suivie de la description entre parenthèses si elle existe ; s'arrête après <code>limit</code> activations (5 par défaut, <code>None</code> = sans limite).",
+        "en": "One line per activation, in the given order: <code>- [id] force=0.70 : rule</code> rendered in the given syntax, followed by the description in parentheses when there is one; stops after <code>limit</code> activations (5 by default, <code>None</code> = no limit).",
+        "ar": "سطر لكل تفعيل بالترتيب المُستلَم: <code>- [id] force=0.70 : rule</code> مع عرض القاعدة بالصياغة المعطاة، يليه الوصف بين قوسين إن وُجد؛ ويتوقف بعد <code>limit</code> تفعيلات (5 افتراضيًا، و<code>None</code> = بلا حدّ)."
+      },
+      "explain_conclusions": {
+        "fr": "Une ligne par sortie : <code>nom = 63.20 (étiquette ; degrés dans chaque terme de sortie)</code>, l'étiquette venant de <code>EvaluationResult.label</code>.",
+        "en": "One line per output: <code>name = 63.20 (label ; degrees in every output term)</code>, the label coming from <code>EvaluationResult.label</code>.",
+        "ar": "سطر لكل إخراج: <code>name = 63.20 (label ; degrees in every output term)</code>، ويأتي الوسم من <code>EvaluationResult.label</code>."
+      },
+      "explain_result": {
+        "fr": "Compose le compte rendu complet d'un <code>EvaluationResult</code> : en-tête <code>Système « nom »</code>, section des entrées, règles déclenchées (compte <code>n/total</code>, triées par force et limitées à <code>limit</code>) ou « Aucune règle déclenchée. », conclusions, puis chaque avertissement préfixé par <code>[!]</code>. Renvoie une seule chaîne.",
+        "en": "Composes the full report of an <code>EvaluationResult</code>: header <code>Système « name »</code>, inputs section, fired rules (count <code>n/total</code>, sorted by strength and limited to <code>limit</code>) or 'Aucune règle déclenchée.', conclusions, then every warning prefixed with <code>[!]</code>. Returns a single string.",
+        "ar": "يركّب التقرير الكامل لـ<code>EvaluationResult</code>: العنوان <code>Système « name »</code>، ثم قسم الإدخالات، ثم القواعد المُفعَّلة (بالعدد <code>n/total</code>، مرتّبة حسب القوة ومحدودة بـ<code>limit</code>) أو «Aucune règle déclenchée.»، ثم الاستنتاجات، ثم كل تحذير مسبوقًا بـ<code>[!]</code>. يعيد سلسلة نصية واحدة."
+      },
+      "explain_pipeline": {
+        "fr": "Concatène les <code>explain_result</code> de toutes les étapes d'un <code>PipelineResult</code> (<code>limit</code> = 3 par défaut), séparés par une ligne vide.",
+        "en": "Joins the <code>explain_result</code> of every stage of a <code>PipelineResult</code> (<code>limit</code> = 3 by default), separated by a blank line.",
+        "ar": "يضمّ نواتج <code>explain_result</code> لجميع مراحل <code>PipelineResult</code> (<code>limit</code> = 3 افتراضيًا)، يفصل بينها سطر فارغ."
+      }
+    }
+  }
+}

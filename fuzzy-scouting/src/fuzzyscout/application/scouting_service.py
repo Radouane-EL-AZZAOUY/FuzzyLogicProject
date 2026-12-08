@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from fuzzyengine import FuzzyPipeline, LinguisticVariable
+from fuzzyscout.application.edit_knowledge import EditKnowledge
 from fuzzyscout.application.evaluate_player import EvaluatePlayer
 from fuzzyscout.application.rank_players import RankingRequest, RankPlayers
 from fuzzyscout.application.scout_command import ScoutCommand
@@ -43,9 +44,12 @@ class ScoutingService:
         positions: PositionCatalog,
         pipelines: PipelineProvider,
         command: ScoutCommand | None = None,
+        editor: EditKnowledge | None = None,
     ) -> None:
         self.command = command
         """The « commande Scout » system, when its knowledge bases are available."""
+        self.editor = editor
+        """Knowledge-base editor (``None`` when the service is built without one, e.g. in tests)."""
         self._players = players
         self._positions = positions
         self._pipelines = pipelines

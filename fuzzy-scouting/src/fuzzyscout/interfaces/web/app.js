@@ -23,10 +23,18 @@ const debounce = (fn, ms) => {
   };
 };
 
-async function api(path, body) {
+/** GET by default; POST when a body is given; any other verb through `method`. */
+async function api(path, body, method) {
+  const verb = method || (body !== undefined ? "POST" : "GET");
   const res = await fetch(
     path,
-    body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+    verb === "GET"
+      ? undefined
+      : {
+          method: verb,
+          headers: { "Content-Type": "application/json" },
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        },
   );
   const data = await res.json().catch(() => null);
   if (!res.ok) {
@@ -143,10 +151,24 @@ function updateCounts() {
 
 // ----------------------------------------------------------------- graphiques
 
-/** Courbes d'appartenance d'une variable, avec repère vertical sur la valeur mesurée. */
-function mfChart(variable, value, { w = 240, h = 54, axis = false, band = null, term = null } = {}) {
+/** Graduations « rondes » d'un axe (≈ n intervalles). */
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || 1;
+  const raw = span / n;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((st) => span / st <= n + 0.5) || mag * 10;
+  const out = [];
+  for (let x = Math.ceil(lo / step - 1e-9) * step; x <= hi + 1e-9; x += step) out.push(+x.toFixed(10));
+  return out;
+}
+
+/** Courbes d'appartenance d'une variable, avec repère vertical sur la valeur mesurée.
+ *  `values: true` ajoute les valeurs : graduations, valeur mesurée et degré de chaque terme
+ *  à l'endroit où le repère coupe sa courbe. */
+function mfChart(variable, value, { w = 240, h = 54, axis = false, band = null, term = null, values = false } = {}) {
   const [lo, hi] = variable.univers;
-  const pad = { l: 3, r: 3, t: 5, b: axis ? 18 : 3 };
+  const showAxis = axis || values;
+  const pad = { l: 3, r: 3, t: values ? 17 : 5, b: showAxis ? 18 : 3 };
   const X = (x) => pad.l + ((Math.min(hi, Math.max(lo, x)) - lo) / (hi - lo)) * (w - pad.l - pad.r);
   const Y = (m) => pad.t + (1 - m) * (h - pad.t - pad.b);
   const paths = variable.termes
@@ -161,12 +183,39 @@ function mfChart(variable, value, { w = 240, h = 54, axis = false, band = null, 
     const x0 = X(Math.min(band[0], band[1]));
     const x1 = X(Math.max(band[0], band[1]));
     marker = `<rect class="band" x="${x0.toFixed(1)}" width="${Math.max(1.5, x1 - x0).toFixed(1)}" y="${pad.t - 3}" height="${Y(0) - pad.t + 3}"/>`;
+    if (values) {
+      marker += `<text class="val" x="${((x0 + x1) / 2).toFixed(1)}" y="${pad.t - 6}" text-anchor="middle">[${fmtVal(variable.nom, Math.min(band[0], band[1]))} ; ${fmtVal(variable.nom, Math.max(band[0], band[1]))}]</text>`;
+    }
   } else if (value != null) {
-    const x = X(Math.min(hi, Math.max(lo, value))).toFixed(1);
-    marker = `<line class="mark" x1="${x}" x2="${x}" y1="${pad.t - 3}" y2="${Y(0)}"/>`;
+    const xv = Math.min(hi, Math.max(lo, value));
+    const x = X(xv);
+    marker = `<line class="mark" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pad.t - 3}" y2="${Y(0)}"/>`;
+    if (values) {
+      const anchor = x < w * 0.12 ? "start" : x > w * 0.88 ? "end" : "middle";
+      marker += `<text class="val" x="${x.toFixed(1)}" y="${pad.t - 6}" text-anchor="${anchor}">${fmtVal(variable.nom, value)} ${esc(variable.unite || "")}</text>`;
+      // Degré de chaque terme au point mesuré : pastille sur la courbe + valeur.
+      const hits = variable.termes
+        .map((t, i) => ({ i, m: interp(t.points, xv) }))
+        .filter((d) => d.m > 0.004)
+        .sort((a, b) => b.m - a.m);
+      let lastY = -99;
+      const right = x < w * 0.62;
+      for (const d of hits) {
+        const cy = Y(d.m);
+        let ty = cy + 3.5;
+        if (Math.abs(ty - lastY) < 10) ty = lastY + 10;
+        lastY = ty;
+        marker += `<circle class="dot s${(d.i % 4) + 1}" cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4"/>`;
+        marker += `<text class="deg s${(d.i % 4) + 1}" x="${(x + (right ? 6 : -6)).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${right ? "start" : "end"}">${nf(d.m, 2)}</text>`;
+      }
+    }
   }
   let ticks = "";
-  if (axis) {
+  if (values) {
+    ticks = niceTicks(lo, hi, 4)
+      .map((x) => `<line class="tick" x1="${X(x).toFixed(1)}" x2="${X(x).toFixed(1)}" y1="${Y(0)}" y2="${Y(0) + 3}"/><text x="${X(x).toFixed(1)}" y="${h - 4}" text-anchor="${x <= lo ? "start" : x >= hi ? "end" : "middle"}">${x.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}</text>`)
+      .join("");
+  } else if (axis) {
     ticks = [lo, (lo + hi) / 2, hi]
       .map(
         (x, i) =>
@@ -174,7 +223,7 @@ function mfChart(variable, value, { w = 240, h = 54, axis = false, band = null, 
       )
       .join("");
   }
-  return `<svg class="mf" viewBox="0 0 ${w} ${h}" ${axis ? "" : 'preserveAspectRatio="none"'} data-var="${esc(variable.nom)}" role="img" aria-label="Fonctions d'appartenance de ${esc(variable.description || variable.nom)}">
+  return `<svg class="mf${values ? " vals" : ""}" viewBox="0 0 ${w} ${h}" ${showAxis ? "" : 'preserveAspectRatio="none"'} data-var="${esc(variable.nom)}" role="img" aria-label="Fonctions d'appartenance de ${esc(variable.description || variable.nom)}">
     <line class="base" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}"/>${paths}${marker}
     <line class="cross" x1="0" x2="0" y1="${pad.t - 3}" y2="${Y(0)}" visibility="hidden"/>${ticks}</svg>`;
 }
@@ -279,6 +328,113 @@ function hero(ev) {
   </div>`;
 }
 
+/** Terme qui décrit le mieux la sortie nette d'une étape. */
+function stageLabel(st, out) {
+  const v = S.vars[out];
+  const deg = (st.sorties_floues || {})[out];
+  if (!v || !deg) return "";
+  return v.termes.reduce((a, t) => (deg[t.label] > deg[a] ? t.label : a), v.termes[0].label);
+}
+
+/** Calcul de la force d'une règle : degré de chaque condition, combinaison, poids. */
+function ruleCalcHtml(r) {
+  const atoms = r.atomes || [];
+  if (!atoms.length) return "";
+  const onlyAnd = !/\b(OU|NON)\b|N'EST PAS/.test(r.regle);
+  const parts = atoms.map((a) => `<span class="atom">${fmtRule(a.atome)} <b>${nf(a.degre, 2)}</b></span>`).join("");
+  let truth;
+  if (atoms.length === 1 && onlyAnd) truth = `condition vraie à ${nf(r.verite_antecedent, 2)}`;
+  else if (onlyAnd) truth = `ET = min(${atoms.map((a) => nf(a.degre, 2)).join(" ; ")}) = ${nf(r.verite_antecedent, 2)}`;
+  else truth = `condition (ET = min, OU = max, NON = 1 − x) = ${nf(r.verite_antecedent, 2)}`;
+  const w = r.poids != null && Math.abs(r.poids - 1) > 1e-9 ? ` × poids ${nf(r.poids, 2)}` : "";
+  return `<div class="calc"><div class="atoms">${parts}</div><div class="calc-eq">${truth}${w} → <b>force ${nf(r.force, 2)}</b></div></div>`;
+}
+
+const METHODS = {
+  centroid: ["centre de gravité", "note = Σ y·μ(y) / Σ μ(y)"],
+  bisector: ["bissectrice", "note = valeur qui partage l'aire de la forme en deux moitiés égales"],
+  mom: ["moyenne des maxima", "note = milieu de la zone où la forme est la plus haute"],
+};
+
+/** Comment la note d'une étape est obtenue : termes coupés à la force de leurs règles,
+ *  forme agrégée, puis défuzzification — avec toutes les valeurs. */
+function outputExplainHtml(st, out, rename = (t) => t) {
+  const ex = st.explications_sorties && st.explications_sorties[out];
+  const v = S.vars[out];
+  if (!ex || !v) return "";
+  const w = 560, h = 190, pad = { l: 30, r: 12, t: 26, b: 24 };
+  const [lo, hi] = ex.univers;
+  const X = (x) => pad.l + ((x - lo) / (hi - lo)) * (w - pad.l - pad.r);
+  const Y = (m) => pad.t + (1 - m) * (h - pad.t - pad.b);
+  const concl = (st.conclusions || {})[out] || {};
+  let g = "";
+  for (const m of [0, 0.5, 1]) {
+    g += `<line class="grid" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(m)}" y2="${Y(m)}"/><text class="ax" x="${pad.l - 5}" y="${Y(m) + 3}" text-anchor="end">${nf(m, m % 1 ? 1 : 0)}</text>`;
+  }
+  for (const x of niceTicks(lo, hi, 5)) {
+    g += `<text class="ax" x="${X(x)}" y="${h - 6}" text-anchor="middle">${x.toLocaleString("fr-FR", { maximumFractionDigits: 2 })}</text>`;
+  }
+  v.termes.forEach((t, i) => {
+    const cls = `s${(i % 4) + 1}`;
+    g += `<path class="term ${cls}" d="M${t.points.map(([x, m]) => `${X(x).toFixed(1)},${Y(m).toFixed(1)}`).join("L")}"/>`;
+    const peak = t.points.reduce((a, pt) => (pt[1] > a[1] + 1e-9 ? pt : a), t.points[0]);
+    const flat = t.points.filter((pt) => pt[1] >= peak[1] - 1e-9);
+    const cx = (flat[0][0] + flat[flat.length - 1][0]) / 2;
+    g += `<text class="tlab ${cls}" x="${Math.min(w - pad.r - 2, Math.max(pad.l + 2, X(cx)))}" y="${pad.t - 12}" text-anchor="middle">${esc(rename(t.label))}</text>`;
+    const strength = concl[t.label] || 0;
+    if (strength > 0) {
+      const xs = t.points.filter((pt) => pt[1] > 0).map((pt) => pt[0]);
+      const x0 = X(Math.min(...xs));
+      const x1 = X(Math.max(...xs));
+      g += `<line class="cut ${cls}" x1="${x0.toFixed(1)}" x2="${x1.toFixed(1)}" y1="${Y(strength)}" y2="${Y(strength)}"/>`;
+      g += `<text class="cutlab ${cls}" x="${((x0 + x1) / 2).toFixed(1)}" y="${(Y(strength) - 4).toFixed(1)}" text-anchor="middle">${nf(strength, 2)}</text>`;
+    }
+  });
+  const pts = ex.points.map(([x, m]) => `${X(x).toFixed(1)},${Y(m).toFixed(1)}`).join(" L");
+  g += `<path class="agg" d="M${X(ex.points[0][0])},${Y(0)} L${pts} L${X(ex.points[ex.points.length - 1][0])},${Y(0)} Z"/>`;
+  const xv = X(ex.valeur);
+  const leftSide = xv > w * 0.78;
+  g += `<line class="cg" x1="${xv.toFixed(1)}" x2="${xv.toFixed(1)}" y1="${pad.t - 4}" y2="${Y(0) + 4}"/><circle class="cgdot" cx="${xv.toFixed(1)}" cy="${Y(0)}" r="4.5"/>`;
+  g += `<text class="cglab" x="${(xv + (leftSide ? -6 : 6)).toFixed(1)}" y="${Y(0.5) + 4}" text-anchor="${leftSide ? "end" : "start"}">${nf(ex.valeur, 1)}</text>`;
+  const [mname, formula] = METHODS[ex.methode] || [ex.methode, ""];
+  const cut = v.termes.filter((t) => (concl[t.label] || 0) > 0);
+  const reading = Object.entries((st.sorties_floues || {})[out] || {}).filter(([, d]) => d > 0);
+  const label = stageLabel(st, out);
+  const cutChips = cut.length
+    ? cut.map((t) => `<span class="chip"><i class="swatch s${(v.termes.indexOf(t) % 4) + 1}"></i>${esc(rename(t.label))} <b>${nf(concl[t.label], 2)}</b></span>`).join(" ")
+    : `<span class="muted">aucun (note par défaut : milieu de l'échelle)</span>`;
+  return `<div class="out-explain">
+    <h4>Comment la note « ${esc(out)} » est calculée</h4>
+    <ol class="calc-steps">
+      <li>Chaque terme conclu est <b>coupé</b> à la force de ses règles : ${cutChips}</li>
+      <li>On garde, en chaque point, la plus haute des formes coupées : la <b>zone colorée</b>.</li>
+      <li>Le <b>${mname}</b> de cette zone donne la note : <b>${nf(ex.valeur, 1)}</b>${label ? ` → « ${esc(rename(label))} »` : ""}.</li>
+    </ol>
+    <svg class="out-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Forme agrégée de ${esc(out)} et sa défuzzification">${g}</svg>
+    <p class="small muted">${formula}${formula ? ` = ${nf(ex.valeur, 2)}` : ""} · lecture de la note : ${reading.map(([t, d]) => `${esc(rename(t))} ${nf(d, 2)}`).join(" · ") || "–"}</p>
+  </div>`;
+}
+
+/** Vue d'ensemble du pipeline : les notes intermédiaires alimentent la dernière étape. */
+function pipelineHtml(etapes, scores = {}) {
+  if (!etapes || etapes.length < 2) return "";
+  const box = (st, final) => {
+    const out = Object.keys(st.sorties)[0];
+    const value = scores[out] ?? st.sorties[out];
+    const label = stageLabel(st, out);
+    return `<div class="pl-box${final ? " final" : ""}"><span class="pl-name">${esc(cap(out))}</span>
+      <b>${nf(value)}</b>${label ? levelChip(label) : ""}${meter(value, label)}</div>`;
+  };
+  const last = etapes[etapes.length - 1];
+  const lastOut = Object.keys(last.sorties)[0];
+  const feed = Object.keys(last.entrees || {});
+  return `<div class="pipeline-ov" aria-label="Comment la note finale est obtenue">
+    <div class="pl-col">${etapes.slice(0, -1).map((st) => box(st, false)).join("")}</div>
+    <div class="pl-arrow"><span>${feed.map(esc).join(", ")}</span><i>→</i><small>notes transmises</small></div>
+    <div class="pl-col">${box(last, true)}<p class="small muted">${esc(cap(lastOut))} = combinaison des notes par ${last.nb_regles} règles (${last.nb_regles_declenchees} déclenchées)</p></div>
+  </div>`;
+}
+
 /** Explication étape par étape : fuzzification des entrées puis règles déclenchées. */
 function stagesHtml(etapes, { inputs = true, open = 1, scores = {} } = {}) {
   return etapes
@@ -294,7 +450,7 @@ function stagesHtml(etapes, { inputs = true, open = 1, scores = {} } = {}) {
           if (!v) return "";
           return `<div class="in-row">
             <div class="in-head"><span>${esc(varLabel(name))}</span><b>${fmtVal(name, value)} <small>${esc(v.unite)}</small></b></div>
-            ${mfChart(v, value)}
+            ${mfChart(v, value, { w: 280, h: 96, values: true })}
             <div class="chips">${degreeChips(v, st.entrees_floues[name])}</div></div>`;
         })
         .join("");
@@ -305,7 +461,7 @@ function stagesHtml(etapes, { inputs = true, open = 1, scores = {} } = {}) {
               <div class="rule-force" title="Force d'activation de la règle"><b>${nf(r.force, 2)}</b>
                 <span class="meter"><i class="acc" style="width:${r.force * 100}%"></i></span></div>
               <div><p class="rule-text"><span class="rule-id">${esc(r.id)}</span> ${fmtRule(r.regle)}</p>
-                ${r.description ? `<p class="rule-desc">${esc(r.description)}</p>` : ""}</div></li>`,
+                ${r.description ? `<p class="rule-desc">${esc(r.description)}</p>` : ""}${ruleCalcHtml(r)}</div></li>`,
             )
             .join("")
         : `<li class="muted">Aucune règle déclenchée.</li>`;
@@ -317,6 +473,7 @@ function stagesHtml(etapes, { inputs = true, open = 1, scores = {} } = {}) {
         <h4>Règles déclenchées <small>${st.nb_regles_declenchees} sur ${st.nb_regles}</small></h4>
         <ol class="rules">${rules}</ol>
         ${more > 0 ? `<p class="muted small">+ ${more} règle(s) de moindre force non affichée(s).</p>` : ""}
+        ${outputExplainHtml(st, out)}
         ${st.avertissements.map((w) => `<p class="warn">${esc(w)}</p>`).join("")}
       </details>`;
     })
@@ -501,6 +658,7 @@ async function openSheet(id, position) {
       ${ev.avertissements.map((w) => `<p class="warn">${esc(w)}</p>`).join("")}
       <h3>Pourquoi ce verdict ?</h3>
       <p class="muted small">Chaque étape transforme les statistiques en degrés d'appartenance (0 à 1), applique ses règles, puis résume le résultat en une note. La dernière étape combine les trois notes.</p>
+      ${pipelineHtml(ev.etapes, ev.scores)}
       ${stagesHtml(ev.etapes, { scores: ev.scores })}`;
   } catch (err) {
     if (S.sheet.id !== id || S.sheet.position !== position) return;
@@ -684,7 +842,7 @@ async function evalSim() {
   const openState = [...out.querySelectorAll("details.stage")].map((d) => d.open);
   out.innerHTML = `<p class="muted small">${esc(ev.joueur.nom)}</p>${hero(ev)}${scoreTiles(ev)}
     ${ev.avertissements.map((w) => `<p class="warn">${esc(w)}</p>`).join("")}
-    <h3>Règles à l'œuvre</h3>${stagesHtml(ev.etapes, { inputs: false, open: 0, scores: ev.scores })}`;
+    <h3>Règles à l'œuvre</h3>${pipelineHtml(ev.etapes, ev.scores)}${stagesHtml(ev.etapes, { inputs: false, open: 0, scores: ev.scores })}`;
   if (openState.length) out.querySelectorAll("details.stage").forEach((d, i) => (d.open = openState[i] ?? d.open));
 }
 const evalSimSoon = debounce(evalSim, 90);
@@ -748,7 +906,7 @@ function varCardsHtml(names) {
       const v = S.vars[n];
       return `<article class="var-card"><h4>${esc(v.description || v.nom)}</h4>
         <p class="muted small"><code>${esc(v.nom)}</code> · ${esc(v.unite)}</p>
-        ${mfChart(v, null, { w: 300, h: 96, axis: true })}
+        ${mfChart(v, null, { w: 300, h: 96, values: true })}
         <div class="chips">${v.termes
           .map((t, i) => `<span class="chip" title="${esc(t.forme)}"><i class="swatch s${(i % 4) + 1}"></i>${esc(t.label)}</span>`)
           .join("")}</div></article>`;
@@ -901,9 +1059,10 @@ function cmdObsText(name, o) {
 
 function cmdChart(name, o) {
   const v = S.vars[name];
-  if (o.type === "intervalle") return mfChart(v, null, { band: [o.min, o.max] });
-  if (o.type === "categorie") return mfChart(v, null, { term: o.terme });
-  return mfChart(v, o.valeur);
+  const big = { w: 280, h: 92, values: true };
+  if (o.type === "intervalle") return mfChart(v, null, { ...big, band: [o.min, o.max] });
+  if (o.type === "categorie") return mfChart(v, null, { ...big, term: o.terme });
+  return mfChart(v, o.valeur, big);
 }
 
 function cmdControl(name, o) {
@@ -989,7 +1148,7 @@ function cmdResultHtml(ev, { inputs = false } = {}) {
               (r) => `<li class="rule">
               <div class="rule-force" title="Force d'activation de la règle"><b>${nf(r.force, 2)}</b>
                 <span class="meter"><i class="acc" style="width:${r.force * 100}%"></i></span></div>
-              <div><p class="rule-text"><span class="rule-id">${esc(r.id)}</span> ${fmtRule(r.regle)}</p></div></li>`,
+              <div><p class="rule-text"><span class="rule-id">${esc(r.id)}</span> ${fmtRule(r.regle)}</p>${ruleCalcHtml(r)}</div></li>`,
             )
             .join("")
         : `<li class="muted">Aucune règle déclenchée.</li>`;
@@ -1005,6 +1164,7 @@ function cmdResultHtml(ev, { inputs = false } = {}) {
         ${more > 0 ? `<p class="muted small">+ ${more} règle(s) de moindre force non affichée(s).</p>` : ""}
         <h4>Conclusion</h4>
         <div class="chips">${degreeChipsText(st.conclusions[out], final ? levelName : undefined) || `<span class="muted small">aucune</span>`}</div>
+        ${outputExplainHtml(st, out, final ? levelName : undefined)}
         ${st.avertissements.map((w) => `<p class="warn">${esc(w)}</p>`).join("")}
       </details>`;
     })
@@ -1230,6 +1390,10 @@ const ROUTES = {
   simulateur: renderSim,
   regles: renderRules,
   selection: renderShortlist,
+  connaissances: () =>
+    window.FS_EDITOR
+      ? window.FS_EDITOR.render($("#view"))
+      : ($("#view").innerHTML = `<div class="empty panel"><strong>Éditeur indisponible.</strong><p>editor.js n'a pas été chargé.</p></div>`),
 };
 const currentRoute = () => {
   const name = location.hash.replace(/^#\/?/, "");
@@ -1421,28 +1585,41 @@ window.addEventListener("hashchange", route);
 
 // ----------------------------------------------------------------- démarrage
 
+/** (Re)load the reference data: positions, players, linguistic variables, knowledge summary.
+ *  Called at start-up and after every change made in the knowledge-base editor. */
+async function reloadReference() {
+  const [positions, players, variables, knowledge] = await Promise.all([
+    api("/positions"),
+    api("/players"),
+    api("/variables"),
+    api("/knowledge"),
+  ]);
+  S.positions = positions;
+  S.players = [...players].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  S.byId = Object.fromEntries(players.map((p) => [p.id, p]));
+  S.vars = Object.fromEntries(variables.map((v) => [v.nom, v]));
+  S.knowledge = Object.fromEntries(knowledge.map((k) => [k.poste, k]));
+  S.kbDetail = {};
+  S.cmd.sys = null;
+  S.levels = (S.vars.aptitude ? S.vars.aptitude.termes : []).map((t) => t.label);
+  const values = players.map((p) => p.attributs.valeur_marche_meur).filter((v) => v != null);
+  S.valueMax = values.length ? Math.ceil(Math.max(...values) / 5) * 5 : 50;
+  const codes = positions.map((p) => p.code);
+  const first = (positions.find((p) => p.code === "attaquant") || positions[0]).code;
+  for (const key of ["comparePos", "rulesPos"]) if (!codes.includes(S[key])) S[key] = first;
+  if (!codes.includes(S.search.position)) S.search.position = first;
+  if (!codes.includes(S.sim.position)) simInit(first, "");
+  S.shortlist = S.shortlist.filter((s) => S.byId[s.id] && S.knowledge[s.position]);
+  S.compare = S.compare.filter((id) => S.byId[id]).slice(0, MAX_COMPARE);
+  updateCounts();
+}
+
+// Hook for the knowledge-base editor (editor.js) and any other add-on screen.
+window.FS_APP = { api, esc, nf, toast, S, reloadReference, mfChart, fmtRule, posLabel: (c) => posLabel(c) };
+
 (async function boot() {
   try {
-    const [positions, players, variables, knowledge] = await Promise.all([
-      api("/positions"),
-      api("/players"),
-      api("/variables"),
-      api("/knowledge"),
-    ]);
-    S.positions = positions;
-    S.players = [...players].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
-    S.byId = Object.fromEntries(players.map((p) => [p.id, p]));
-    S.vars = Object.fromEntries(variables.map((v) => [v.nom, v]));
-    S.knowledge = Object.fromEntries(knowledge.map((k) => [k.poste, k]));
-    S.levels = (S.vars.aptitude ? S.vars.aptitude.termes : []).map((t) => t.label);
-    const values = players.map((p) => p.attributs.valeur_marche_meur).filter((v) => v != null);
-    S.valueMax = values.length ? Math.ceil(Math.max(...values) / 5) * 5 : 50;
-    const first = (positions.find((p) => p.code === "attaquant") || positions[0]).code;
-    S.search.position = S.comparePos = S.rulesPos = first;
-    S.shortlist = S.shortlist.filter((s) => S.byId[s.id] && S.knowledge[s.position]);
-    S.compare = S.compare.filter((id) => S.byId[id]).slice(0, MAX_COMPARE);
-    simInit(first, "");
-    updateCounts();
+    await reloadReference();
     route();
   } catch (err) {
     $("#view").innerHTML = `<div class="empty panel"><strong>Impossible de joindre l'API.</strong><p>${esc(err.message)}</p>

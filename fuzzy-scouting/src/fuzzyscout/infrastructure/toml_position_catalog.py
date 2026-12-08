@@ -81,6 +81,10 @@ class TomlPositionCatalog:
     def all(self) -> Sequence[Position]:
         return tuple(self._load().values())
 
+    def clear(self) -> None:
+        """Forget the cached catalogue (re-read on next use, e.g. after an edit)."""
+        self._positions = None
+
     def get(self, code: str) -> Position:
         positions = self._load()
         try:

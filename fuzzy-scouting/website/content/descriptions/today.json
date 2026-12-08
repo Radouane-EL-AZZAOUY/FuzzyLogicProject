@@ -1,0 +1,486 @@
+{
+  "src/fuzzyscout/application/edit_knowledge.py": {
+    "summary": {
+      "fr": "Cas d'utilisation <code>EditKnowledge</code> : lit, valide et modifie en toute sécurité les bases de connaissances (variables, catalogue des postes, étapes et règles) derrière l'éditeur de l'interface web et l'API <code>/editeur</code>.",
+      "en": "<code>EditKnowledge</code> use case: reads, validates and safely changes the knowledge bases (variables, position catalogue, stages and rules) behind the web editor and the <code>/editeur</code> API.",
+      "ar": "حالة الاستخدام <code>EditKnowledge</code>: تقرأ قواعد المعرفة (المتغيرات، وفهرس المراكز، والمراحل والقواعد) وتتحقق منها وتعدّلها بأمان، وهي التي تقف خلف محرر واجهة الويب وواجهة البرمجة <code>/editeur</code>."
+    },
+    "details": {
+      "fr": "Le module ne dépend que du domaine : il parle au port <code>KnowledgeRepository</code> (où vivent les fichiers et comment on les valide) et au port <code>PositionCatalog</code> (quels postes utilisent quel fichier). Toute écriture suit le même schéma, sous un verrou <code>threading.Lock</code> :<ul><li>la requête devient un <em>jeu de changements</em> (chemin → nouveau texte, <code>None</code> = suppression), le texte venant soit du TOML brut, soit d'un document structuré rendu par le dépôt ;</li><li>le dépôt valide <strong>toute</strong> la base telle qu'elle serait après le changement (<code>check</code>) — en cas d'erreur, rien n'est écrit ;</li><li>le jeu de changements est appliqué (<code>apply</code>) puis le rappel <code>on_change</code> vide les caches de pipelines et du catalogue : classements et évaluations utilisent aussitôt la nouvelle connaissance.</li></ul>Le mode lecture seule (<code>read_only</code>, réglé par <code>FUZZYSCOUT_READ_ONLY</code>) bloque toutes les commandes par <code>ReadOnlyKnowledgeError</code>, mais laisse la lecture et la prévisualisation (<code>preview</code>) disponibles. <code>add_position</code> sait créer un poste complet en une seule opération validée : une étape technique copiée d'un modèle, suivie des étapes partagées. Les messages d'erreur sont en français, comme le reste de l'application. Câblé par <code>bootstrap.build_service</code> et exposé par <code>ScoutingService.editor</code>.",
+      "en": "The module depends on the domain only: it talks to the <code>KnowledgeRepository</code> port (where the files live and how they are validated) and to the <code>PositionCatalog</code> port (which positions use which file). Every write follows the same scheme, under a <code>threading.Lock</code>:<ul><li>the request becomes a <em>change set</em> (path → new text, <code>None</code> = delete), the text coming either from raw TOML or from a structured document rendered by the repository;</li><li>the repository validates the <strong>whole</strong> knowledge base as it would be after the change (<code>check</code>) — on error nothing is written;</li><li>the change set is applied (<code>apply</code>), then the <code>on_change</code> callback clears the pipeline and catalogue caches: rankings and evaluations use the new knowledge immediately.</li></ul>Read-only mode (<code>read_only</code>, set by <code>FUZZYSCOUT_READ_ONLY</code>) blocks every command with <code>ReadOnlyKnowledgeError</code> but keeps reading and previewing (<code>preview</code>) available. <code>add_position</code> can create a complete position in a single validated operation: a technique stage copied from a template, followed by the shared stages. Error messages are in French, like the rest of the application. Wired by <code>bootstrap.build_service</code> and exposed as <code>ScoutingService.editor</code>.",
+      "ar": "لا تعتمد هذه الوحدة إلا على طبقة النطاق: فهي تتعامل مع المنفذ <code>KnowledgeRepository</code> (مكان الملفات وطريقة التحقق منها) ومع المنفذ <code>PositionCatalog</code> (أيّ المراكز يستعمل أيّ ملف). وتتبع كل عملية كتابة المخطط نفسه، تحت قفل <code>threading.Lock</code>:<ul><li>يتحول الطلب إلى <em>مجموعة تغييرات</em> (مسار → نص جديد، و<code>None</code> = حذف)، ويأتي النص إما من TOML خام وإما من مستند مُهيكل يولّده المستودع؛</li><li>يتحقق المستودع من قاعدة المعرفة <strong>كلها</strong> كما ستكون بعد التغيير (<code>check</code>)، وعند وجود خطأ لا يُكتب أي شيء؛</li><li>تُطبَّق مجموعة التغييرات (<code>apply</code>) ثم يُفرغ الاستدعاء الراجع <code>on_change</code> ذاكرات خطوط المعالجة والفهرس المؤقتة، فتستعمل الترتيبات والتقييمات المعرفة الجديدة فورًا.</li></ul>يمنع وضع القراءة فقط (<code>read_only</code>، الذي يضبطه <code>FUZZYSCOUT_READ_ONLY</code>) كل الأوامر بالخطأ <code>ReadOnlyKnowledgeError</code>، مع إبقاء القراءة والمعاينة (<code>preview</code>) متاحتين. ويستطيع <code>add_position</code> إنشاء مركز كامل في عملية واحدة متحقَّق منها: مرحلة تقنية منسوخة من نموذج، تليها المراحل المشتركة. رسائل الأخطاء بالفرنسية مثل بقية التطبيق. يربطها <code>bootstrap.build_service</code> وتُتاح عبر <code>ScoutingService.editor</code>."
+    },
+    "symbols": {
+      "LIBRARY": {
+        "fr": "Chemin relatif de la bibliothèque de variables linguistiques : <code>\"variables.toml\"</code> (fichier indispensable, jamais supprimable).",
+        "en": "Relative path of the linguistic-variable library: <code>\"variables.toml\"</code> (an essential file that can never be deleted).",
+        "ar": "المسار النسبي لمكتبة المتغيرات اللغوية: <code>\"variables.toml\"</code> (ملف لا غنى عنه ولا يمكن حذفه)."
+      },
+      "CATALOG": {
+        "fr": "Chemin relatif du catalogue des postes : <code>\"positions.toml\"</code>, relu et réécrit par <code>add_position</code> et <code>remove_position</code>.",
+        "en": "Relative path of the position catalogue: <code>\"positions.toml\"</code>, read and rewritten by <code>add_position</code> and <code>remove_position</code>.",
+        "ar": "المسار النسبي لفهرس المراكز: <code>\"positions.toml\"</code>، يقرؤه ويعيد كتابته <code>add_position</code> و<code>remove_position</code>."
+      },
+      "DEFAULT_TEMPLATE": {
+        "fr": "Étape technique copiée par défaut pour un nouveau poste : <code>\"technique/milieu_central.toml\"</code>.",
+        "en": "Technique stage copied by default for a new position: <code>\"technique/milieu_central.toml\"</code>.",
+        "ar": "المرحلة التقنية التي تُنسخ افتراضيًا لمركز جديد: <code>\"technique/milieu_central.toml\"</code>."
+      },
+      "SHARED_STAGES": {
+        "fr": "Étapes ajoutées après l'étape technique d'un nouveau poste quand aucune liste n'est fournie : <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code>, <code>aptitude/commun.toml</code>.",
+        "en": "Stages appended after a new position's technique stage when no list is given: <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code>, <code>aptitude/commun.toml</code>.",
+        "ar": "المراحل التي تُضاف بعد المرحلة التقنية لمركز جديد عند عدم تقديم قائمة: <code>physique/joueur_de_champ.toml</code> و<code>profil/commun.toml</code> و<code>aptitude/commun.toml</code>."
+      },
+      "_CODE": {
+        "fr": "Expression régulière d'un code de poste valide : une minuscule puis des minuscules, chiffres ou <code>_</code> (ex. <code>lateral</code>).",
+        "en": "Regular expression of a valid position code: a lowercase letter followed by lowercase letters, digits or <code>_</code> (e.g. <code>lateral</code>).",
+        "ar": "التعبير النمطي لرمز مركز صالح: حرف صغير تليه حروف صغيرة أو أرقام أو <code>_</code> (مثل <code>lateral</code>)."
+      },
+      "KnowledgeDocument": {
+        "fr": "Un fichier de connaissances tel que l'éditeur le manipule (dataclass figée) : <code>path</code>, <code>kind</code>, le texte TOML brut <code>text</code> et le <code>document</code> structuré (dictionnaire) obtenu en l'analysant.",
+        "en": "A knowledge file as the editor handles it (frozen dataclass): <code>path</code>, <code>kind</code>, the raw TOML <code>text</code> and the structured <code>document</code> (dictionary) obtained by parsing it.",
+        "ar": "ملف معرفة كما يتعامل معه المحرر (صنف بيانات مُجمَّد): <code>path</code> و<code>kind</code> ونص TOML الخام <code>text</code> و<code>document</code> المُهيكل (قاموس) الناتج عن تحليله."
+      },
+      "EditableFile": {
+        "fr": "Un <code>KnowledgeFile</code> accompagné des codes des postes dont le pipeline utilise ce fichier (<code>positions</code>) ; sert à afficher les usages et à protéger les fichiers utilisés.",
+        "en": "A <code>KnowledgeFile</code> together with the codes of the positions whose pipeline uses that file (<code>positions</code>); used to show usages and to protect files in use.",
+        "ar": "ملف <code>KnowledgeFile</code> مرفق برموز المراكز التي يستعمل خط معالجتها هذا الملف (<code>positions</code>)؛ يُستخدم لعرض الاستعمالات وحماية الملفات المستعملة."
+      },
+      "EditKnowledge": {
+        "fr": "Le cas d'utilisation d'édition : requêtes (<code>files</code>, <code>read</code>, <code>preview</code>) et commandes (<code>save</code>, <code>delete</code>, <code>add_position</code>, <code>remove_position</code>), toutes validées sur la base entière avant écriture.",
+        "en": "The editing use case: queries (<code>files</code>, <code>read</code>, <code>preview</code>) and commands (<code>save</code>, <code>delete</code>, <code>add_position</code>, <code>remove_position</code>), all validated on the whole base before writing.",
+        "ar": "حالة استخدام التحرير: استعلامات (<code>files</code> و<code>read</code> و<code>preview</code>) وأوامر (<code>save</code> و<code>delete</code> و<code>add_position</code> و<code>remove_position</code>)، يُتحقَّق منها كلها على القاعدة بأكملها قبل الكتابة."
+      },
+      "EditKnowledge.__init__": {
+        "fr": "Reçoit le dépôt, le catalogue des postes, le rappel <code>on_change</code> (par défaut sans effet), le drapeau <code>read_only</code> et <code>location</code> (répertoire affiché à l'utilisateur) ; crée le verrou qui sérialise les écritures.",
+        "en": "Receives the repository, the position catalogue, the <code>on_change</code> callback (a no-op by default), the <code>read_only</code> flag and <code>location</code> (directory shown to the user); creates the lock that serialises writes.",
+        "ar": "يستقبل المستودع وفهرس المراكز والاستدعاء الراجع <code>on_change</code> (بلا أثر افتراضيًا) والعلَم <code>read_only</code> و<code>location</code> (المجلد المعروض للمستخدم)، وينشئ القفل الذي يرتّب عمليات الكتابة تسلسليًا."
+      },
+      "EditKnowledge.files": {
+        "fr": "Liste les fichiers du dépôt sous forme d'<code>EditableFile</code>, en indiquant pour chacun les postes du catalogue dont les étapes le référencent.",
+        "en": "Lists the repository's files as <code>EditableFile</code> objects, giving for each one the catalogue positions whose stages reference it.",
+        "ar": "يسرد ملفات المستودع في صورة كائنات <code>EditableFile</code>، مع ذكر المراكز التي تشير مراحلها في الفهرس إلى كل ملف."
+      },
+      "EditKnowledge.read": {
+        "fr": "Normalise le chemin, lit le texte et renvoie un <code>KnowledgeDocument</code> (texte brut + document analysé) ; un chemin inconnu lève <code>KnowledgeFileNotFoundError</code>.",
+        "en": "Normalises the path, reads the text and returns a <code>KnowledgeDocument</code> (raw text + parsed document); an unknown path raises <code>KnowledgeFileNotFoundError</code>.",
+        "ar": "يوحّد صيغة المسار ويقرأ النص ويعيد <code>KnowledgeDocument</code> (النص الخام والمستند المحلَّل)؛ ويرفع المسار المجهول الخطأ <code>KnowledgeFileNotFoundError</code>."
+      },
+      "EditKnowledge.preview": {
+        "fr": "Valide une version candidate du fichier (texte ou document) contre toute la base, sans rien écrire, et renvoie le texte que <code>save</code> écrirait ; permise même en lecture seule (route <code>POST /editeur/valider</code>).",
+        "en": "Validates a candidate version of the file (text or document) against the whole base without writing anything, and returns the text that <code>save</code> would write; allowed even in read-only mode (route <code>POST /editeur/valider</code>).",
+        "ar": "يتحقق من نسخة مرشَّحة للملف (نصًا أو مستندًا) مقابل القاعدة كلها دون كتابة أي شيء، ويعيد النص الذي سيكتبه <code>save</code>؛ وهو مسموح حتى في وضع القراءة فقط (المسار <code>POST /editeur/valider</code>)."
+      },
+      "EditKnowledge.save": {
+        "fr": "Crée ou remplace un fichier : vérifie le mode d'écriture, construit le candidat, puis le valide et l'applique sous le verrou ; renvoie le fichier relu depuis le disque.",
+        "en": "Creates or replaces a file: checks write mode, builds the candidate, then validates and applies it under the lock; returns the file read back from disk.",
+        "ar": "ينشئ ملفًا أو يستبدله: يتحقق من إمكان الكتابة، ويبني النسخة المرشَّحة، ثم يتحقق منها ويطبّقها تحت القفل؛ ويعيد الملف بعد إعادة قراءته من القرص."
+      },
+      "EditKnowledge.delete": {
+        "fr": "Supprime un fichier, sauf la bibliothèque et le catalogue (« indispensable ») et tout fichier encore utilisé par un poste (message listant ces postes) ; la suppression passe elle aussi par la validation de la base.",
+        "en": "Deletes a file, except the library and the catalogue (« essential ») and any file still used by a position (the message lists those positions); the deletion also goes through validation of the base.",
+        "ar": "يحذف ملفًا، باستثناء المكتبة والفهرس (« لا غنى عنهما ») وأيّ ملف لا يزال مركزٌ ما يستعمله (وتسرد الرسالة تلك المراكز)؛ ويمر الحذف هو أيضًا بالتحقق من القاعدة."
+      },
+      "EditKnowledge.add_position": {
+        "fr": "Ajoute un poste au catalogue après contrôle du code (<code>_CODE</code>), du libellé et de l'unicité. Sans <code>stages</code>, crée <code>technique/&lt;code&gt;.toml</code> en copiant <code>template</code> (système renommé, commentaire d'en-tête) suivi de <code>SHARED_STAGES</code> ; catalogue et nouveau fichier sont validés et écrits ensemble. Renvoie l'entrée et la liste des fichiers créés.",
+        "en": "Adds a position to the catalogue after checking the code (<code>_CODE</code>), the label and uniqueness. Without <code>stages</code>, creates <code>technique/&lt;code&gt;.toml</code> by copying <code>template</code> (renamed system, header comment) followed by <code>SHARED_STAGES</code>; catalogue and new file are validated and written together. Returns the entry and the list of created files.",
+        "ar": "يضيف مركزًا إلى الفهرس بعد التحقق من الرمز (<code>_CODE</code>) والتسمية وعدم التكرار. وعند غياب <code>stages</code> ينشئ <code>technique/&lt;code&gt;.toml</code> بنسخ <code>template</code> (مع إعادة تسمية النظام وإضافة تعليق ترويسة) تليه <code>SHARED_STAGES</code>؛ ويُتحقَّق من الفهرس والملف الجديد ويُكتبان معًا. ويعيد المُدخل وقائمة الملفات المنشأة."
+      },
+      "EditKnowledge.remove_position": {
+        "fr": "Retire un poste du catalogue (erreur s'il est inconnu ou s'il est le dernier) ; ses fichiers d'étapes sont conservés.",
+        "en": "Removes a position from the catalogue (error if it is unknown or the last one); its stage files are kept.",
+        "ar": "يزيل مركزًا من الفهرس (مع خطأ إن كان مجهولًا أو كان الأخير)؛ وتُحفظ ملفات مراحله."
+      },
+      "EditKnowledge._require_writable": {
+        "fr": "Lève <code>ReadOnlyKnowledgeError</code> si l'éditeur est en lecture seule ; appelée en tête de chaque commande.",
+        "en": "Raises <code>ReadOnlyKnowledgeError</code> when the editor is read-only; called at the start of every command.",
+        "ar": "يرفع <code>ReadOnlyKnowledgeError</code> إذا كان المحرر في وضع القراءة فقط؛ ويُستدعى في بداية كل أمر."
+      },
+      "EditKnowledge.candidate": {
+        "fr": "Le fichier tel qu'il serait écrit (rendu puis analysé), sans valider la connaissance qu'il contient ; exige exactement l'un de <code>text</code> ou <code>document</code>. L'API s'en sert pour renvoyer texte et document même quand une modification est refusée.",
+        "en": "The file as it would be written (rendered then parsed), without validating the knowledge it contains; requires exactly one of <code>text</code> or <code>document</code>. The API uses it to return text and document even when a change is rejected.",
+        "ar": "الملف كما سيُكتب (بعد توليده ثم تحليله) دون التحقق من المعرفة التي يحويها؛ ويشترط تقديم أحد الوسيطين <code>text</code> أو <code>document</code> حصرًا. وتستعمله واجهة البرمجة لإعادة النص والمستند حتى عند رفض تعديل ما."
+      },
+      "EditKnowledge._commit": {
+        "fr": "Les trois temps de toute écriture : <code>check</code> du jeu de changements, <code>apply</code>, puis <code>on_change</code> pour rafraîchir les caches.",
+        "en": "The three steps of every write: <code>check</code> the change set, <code>apply</code> it, then <code>on_change</code> to refresh the caches.",
+        "ar": "المراحل الثلاث لكل عملية كتابة: <code>check</code> لمجموعة التغييرات، ثم <code>apply</code>، ثم <code>on_change</code> لتحديث الذاكرات المؤقتة."
+      }
+    }
+  },
+  "src/fuzzyscout/infrastructure/file_knowledge_repository.py": {
+    "summary": {
+      "fr": "Adaptateur du port <code>KnowledgeRepository</code> : les bases de connaissances sont des fichiers TOML d'un répertoire ; chaque jeu de changements est d'abord validé dans un bac à sable, puis écrit atomiquement avec sauvegarde de la version précédente.",
+      "en": "Adapter of the <code>KnowledgeRepository</code> port: the knowledge bases are TOML files in a directory; each change set is first validated in a sandbox, then written atomically with a backup of the previous version.",
+      "ar": "مُحوِّل للمنفذ <code>KnowledgeRepository</code>: قواعد المعرفة ملفات TOML في مجلد؛ ويُتحقَّق من كل مجموعة تغييرات أولًا في بيئة معزولة (sandbox)، ثم تُكتب كتابةً ذرّية مع حفظ نسخة احتياطية من الإصدار السابق."
+    },
+    "details": {
+      "fr": "Un jeu de changements n'est jamais écrit à l'aveugle :<ul><li><strong>chemins</strong> : <code>normalise</code> n'accepte que des chemins relatifs se terminant par <code>.toml</code>, sans <code>..</code>, sans chemin absolu ni segment caché (<code>.backups</code> est inaccessible) ;</li><li><strong>validation</strong> : <code>check</code> copie tout le répertoire dans un dossier temporaire <code>fuzzyscout-kb-*</code>, y applique les changements et charge tout comme l'application : syntaxe de chaque fichier, catalogue, bibliothèque, pipeline de chaque poste, pipeline de la commande Scout, puis chaque étape modifiée seule (même si aucun poste ne l'utilise encore) ;</li><li><strong>messages</strong> : les erreurs sont rapportées avec des chemins relatifs au répertoire des connaissances, en barres obliques <code>/</code> même sous Windows, et préfixées par le fichier fautif quand le moteur ne le nomme pas ;</li><li><strong>écriture</strong> : <code>apply</code> copie la version précédente dans <code>.backups/</code> (20 versions gardées par fichier), écrit un fichier temporaire puis le substitue par <code>os.replace</code>, en conservant les fins de ligne du fichier (CRLF ou LF).</li></ul>Une erreur d'écriture devient <code>DataSourceError</code> avec un conseil (droits, ou <code>FUZZYSCOUT_KNOWLEDGE_DIR</code> vers un dossier modifiable). Les documents sont sérialisés par <code>toml_writer.dumps</code> en gardant le bloc de commentaires d'en-tête du fichier existant.",
+      "en": "A change set is never written blindly:<ul><li><strong>paths</strong>: <code>normalise</code> only accepts relative paths ending in <code>.toml</code>, with no <code>..</code>, no absolute path and no hidden segment (<code>.backups</code> is unreachable);</li><li><strong>validation</strong>: <code>check</code> copies the whole directory to a temporary <code>fuzzyscout-kb-*</code> folder, applies the changes there and loads everything like the application does: syntax of every file, catalogue, library, every position pipeline, the « commande Scout » pipeline, then every changed stage on its own (even if no position uses it yet);</li><li><strong>messages</strong>: errors are reported with paths relative to the knowledge directory, with forward slashes <code>/</code> even on Windows, and prefixed with the faulty file when the engine does not name it;</li><li><strong>writing</strong>: <code>apply</code> copies the previous version to <code>.backups/</code> (20 versions kept per file), writes a temporary file then swaps it in with <code>os.replace</code>, keeping the file's line endings (CRLF or LF).</li></ul>A write failure becomes a <code>DataSourceError</code> with advice (permissions, or <code>FUZZYSCOUT_KNOWLEDGE_DIR</code> pointing to a writable folder). Documents are serialised by <code>toml_writer.dumps</code>, keeping the leading comment block of the existing file.",
+      "ar": "لا تُكتب مجموعة التغييرات أبدًا دون تحقق:<ul><li><strong>المسارات</strong>: لا يقبل <code>normalise</code> إلا مسارات نسبية تنتهي بـ<code>.toml</code>، دون <code>..</code> ودون مسار مطلق أو مقطع مخفي (فلا يمكن الوصول إلى <code>.backups</code>)؛</li><li><strong>التحقق</strong>: ينسخ <code>check</code> المجلد كله إلى مجلد مؤقت <code>fuzzyscout-kb-*</code>، ويطبّق فيه التغييرات، ثم يحمّل كل شيء كما يفعل التطبيق: صياغة كل ملف، والفهرس، والمكتبة، وخط معالجة كل مركز، وخط معالجة commande Scout، ثم كل مرحلة معدَّلة على حدة (ولو لم يستعملها أي مركز بعد)؛</li><li><strong>الرسائل</strong>: تُذكر الأخطاء بمسارات نسبية إلى مجلد المعرفة، وبشرطات مائلة <code>/</code> حتى على Windows، ويُسبق الخطأ باسم الملف المسبِّب حين لا يذكره المحرك؛</li><li><strong>الكتابة</strong>: ينسخ <code>apply</code> الإصدار السابق إلى <code>.backups/</code> (يُحتفظ بـ20 إصدارًا لكل ملف)، ويكتب ملفًا مؤقتًا ثم يضعه مكان الأصلي بواسطة <code>os.replace</code>، مع الحفاظ على نهايات أسطر الملف (CRLF أو LF).</li></ul>يتحول فشل الكتابة إلى <code>DataSourceError</code> مع نصيحة (الصلاحيات، أو توجيه <code>FUZZYSCOUT_KNOWLEDGE_DIR</code> إلى مجلد قابل للتعديل). وتُسلسَل المستندات بواسطة <code>toml_writer.dumps</code> مع الإبقاء على كتلة التعليقات في رأس الملف الموجود."
+    },
+    "symbols": {
+      "CATALOG_FILE": {
+        "fr": "Nom du catalogue des postes dans le répertoire : <code>\"positions.toml\"</code> (type <code>catalogue</code>).",
+        "en": "Name of the position catalogue in the directory: <code>\"positions.toml\"</code> (kind <code>catalogue</code>).",
+        "ar": "اسم فهرس المراكز داخل المجلد: <code>\"positions.toml\"</code> (من النوع <code>catalogue</code>)."
+      },
+      "BACKUP_DIR": {
+        "fr": "Sous-dossier des sauvegardes : <code>\".backups\"</code> ; ignoré par <code>files</code>, par la copie du bac à sable et par Git (<code>.gitignore</code>).",
+        "en": "Backup sub-folder: <code>\".backups\"</code>; ignored by <code>files</code>, by the sandbox copy and by Git (<code>.gitignore</code>).",
+        "ar": "المجلد الفرعي للنسخ الاحتياطية: <code>\".backups\"</code>؛ تتجاهله <code>files</code> ونسخةُ البيئة المعزولة وGit (<code>.gitignore</code>)."
+      },
+      "KEEP_BACKUPS": {
+        "fr": "Nombre de versions précédentes gardées par fichier dans <code>.backups/</code> : 20 ; les plus anciennes sont effacées.",
+        "en": "Number of previous versions kept per file in <code>.backups/</code>: 20; older ones are deleted.",
+        "ar": "عدد الإصدارات السابقة المحفوظة لكل ملف في <code>.backups/</code>: 20؛ وتُحذف الأقدم منها."
+      },
+      "_SEGMENT": {
+        "fr": "Motif d'un segment de chemin autorisé : lettres, chiffres, <code>_</code>, <code>.</code> et <code>-</code>, sans commencer par un point.",
+        "en": "Pattern of an allowed path segment: letters, digits, <code>_</code>, <code>.</code> and <code>-</code>, not starting with a dot.",
+        "ar": "نمط مقطع المسار المسموح به: حروف وأرقام و<code>_</code> و<code>.</code> و<code>-</code>، دون أن يبدأ بنقطة."
+      },
+      "FileKnowledgeRepository": {
+        "fr": "Dépôt de connaissances sur disque : liste, lit, analyse et rend les fichiers TOML, valide un jeu de changements dans un bac à sable et l'applique atomiquement avec sauvegardes.",
+        "en": "On-disk knowledge repository: lists, reads, parses and renders the TOML files, validates a change set in a sandbox and applies it atomically with backups.",
+        "ar": "مستودع معرفة على القرص: يسرد ملفات TOML ويقرؤها ويحللها ويولّدها، ويتحقق من مجموعة تغييرات في بيئة معزولة ثم يطبّقها ذرّيًا مع نسخ احتياطية."
+      },
+      "FileKnowledgeRepository.__init__": {
+        "fr": "Mémorise le répertoire des connaissances et le nombre de sauvegardes à garder (<code>KEEP_BACKUPS</code> par défaut).",
+        "en": "Stores the knowledge directory and the number of backups to keep (<code>KEEP_BACKUPS</code> by default).",
+        "ar": "يحفظ مجلد المعرفة وعدد النسخ الاحتياطية الواجب الإبقاء عليها (<code>KEEP_BACKUPS</code> افتراضيًا)."
+      },
+      "FileKnowledgeRepository.knowledge_dir": {
+        "fr": "Propriété : le répertoire des connaissances (<code>Path</code>).",
+        "en": "Property: the knowledge directory (<code>Path</code>).",
+        "ar": "خاصية: مجلد المعرفة (<code>Path</code>)."
+      },
+      "FileKnowledgeRepository.normalise": {
+        "fr": "Méthode statique : remplace <code>\\</code> par <code>/</code>, refuse tout chemin vide, absolu, sans <code>.toml</code> ou contenant <code>..</code> ou un segment invalide (<code>InvalidKnowledgePathError</code>, réponse 400), et renvoie la forme canonique.",
+        "en": "Static method: turns <code>\\</code> into <code>/</code>, rejects any path that is empty, absolute, not ending in <code>.toml</code> or containing <code>..</code> or an invalid segment (<code>InvalidKnowledgePathError</code>, a 400 response), and returns the canonical form.",
+        "ar": "دالة ساكنة: تحوّل <code>\\</code> إلى <code>/</code>، وترفض كل مسار فارغ أو مطلق أو لا ينتهي بـ<code>.toml</code> أو يحتوي على <code>..</code> أو على مقطع غير صالح (<code>InvalidKnowledgePathError</code>، أي استجابة 400)، ثم تعيد الصيغة القياسية."
+      },
+      "FileKnowledgeRepository._absolute": {
+        "fr": "Chemin absolu d'un fichier, dans le répertoire des connaissances ou dans une autre racine (le bac à sable).",
+        "en": "Absolute path of a file, in the knowledge directory or under another root (the sandbox).",
+        "ar": "المسار المطلق لملف داخل مجلد المعرفة أو تحت جذر آخر (البيئة المعزولة)."
+      },
+      "FileKnowledgeRepository.kind": {
+        "fr": "Type d'un fichier : <code>bibliotheque</code> (<code>variables.toml</code>), <code>catalogue</code> (<code>positions.toml</code>), <code>commande</code> (dossier <code>commande/</code>) ou <code>etape</code>.",
+        "en": "Kind of a file: <code>bibliotheque</code> (<code>variables.toml</code>), <code>catalogue</code> (<code>positions.toml</code>), <code>commande</code> (<code>commande/</code> folder) or <code>etape</code>.",
+        "ar": "نوع الملف: <code>bibliotheque</code> (<code>variables.toml</code>) أو <code>catalogue</code> (<code>positions.toml</code>) أو <code>commande</code> (المجلد <code>commande/</code>) أو <code>etape</code>."
+      },
+      "FileKnowledgeRepository.files": {
+        "fr": "Tous les <code>.toml</code> du répertoire (récursivement, triés), sauf ceux d'un dossier caché, avec leur type et leur taille.",
+        "en": "Every <code>.toml</code> of the directory (recursively, sorted), except those in a hidden folder, with their kind and size.",
+        "ar": "جميع ملفات <code>.toml</code> في المجلد (بشكل متكرر ومرتَّب)، ما عدا الموجودة في مجلد مخفي، مع نوعها وحجمها."
+      },
+      "FileKnowledgeRepository.read": {
+        "fr": "Texte UTF-8 d'un fichier ; fichier absent → <code>KnowledgeFileNotFoundError</code> (404), autre erreur d'E/S ou d'encodage → <code>DataSourceError</code>.",
+        "en": "UTF-8 text of a file; missing file → <code>KnowledgeFileNotFoundError</code> (404), any other I/O or decoding error → <code>DataSourceError</code>.",
+        "ar": "نص الملف بترميز UTF-8؛ وغياب الملف ← <code>KnowledgeFileNotFoundError</code> (404)، وأي خطأ آخر في الإدخال/الإخراج أو الترميز ← <code>DataSourceError</code>."
+      },
+      "FileKnowledgeRepository.parse": {
+        "fr": "Analyse un texte avec <code>tomllib</code> ; une erreur de syntaxe devient <code>KnowledgeEditError</code> préfixée par le chemin (« TOML invalide »).",
+        "en": "Parses a text with <code>tomllib</code>; a syntax error becomes a <code>KnowledgeEditError</code> prefixed with the path (« TOML invalide »).",
+        "ar": "يحلل نصًا بواسطة <code>tomllib</code>؛ ويتحول خطأ الصياغة إلى <code>KnowledgeEditError</code> مسبوق بالمسار (« TOML invalide »)."
+      },
+      "FileKnowledgeRepository.render": {
+        "fr": "Sérialise un document avec <code>dumps</code>, précédé du bloc de commentaires d'en-tête du fichier actuel s'il existe ; une valeur impossible à écrire devient <code>KnowledgeEditError</code>.",
+        "en": "Serialises a document with <code>dumps</code>, preceded by the current file's leading comment block if the file exists; a value that cannot be written becomes a <code>KnowledgeEditError</code>.",
+        "ar": "يسلسل مستندًا بواسطة <code>dumps</code>، مسبوقًا بكتلة تعليقات الترويسة في الملف الحالي إن وُجد؛ وتتحول القيمة التي يتعذر كتابتها إلى <code>KnowledgeEditError</code>."
+      },
+      "FileKnowledgeRepository.check": {
+        "fr": "Valide la base <strong>entière</strong> telle qu'elle serait après les changements : copie du répertoire dans un dossier temporaire (sans fichiers cachés), application des changements, puis <code>_validate</code> ; toute erreur du moteur ou d'E/S devient un <code>KnowledgeEditError</code> aux chemins relatifs. Rien n'est jamais écrit dans le vrai répertoire.",
+        "en": "Validates the <strong>whole</strong> base as it would be after the changes: copy of the directory to a temporary folder (without hidden files), changes applied there, then <code>_validate</code>; any engine or I/O error becomes a <code>KnowledgeEditError</code> with relative paths. Nothing is ever written to the real directory.",
+        "ar": "يتحقق من القاعدة <strong>بأكملها</strong> كما ستكون بعد التغييرات: نسخ المجلد إلى مجلد مؤقت (دون الملفات المخفية)، وتطبيق التغييرات فيه، ثم <code>_validate</code>؛ ويتحول أي خطأ من المحرك أو من الإدخال/الإخراج إلى <code>KnowledgeEditError</code> بمسارات نسبية. ولا يُكتب أي شيء في المجلد الحقيقي."
+      },
+      "FileKnowledgeRepository._validate": {
+        "fr": "Charge la base du bac à sable comme l'application : syntaxe de chaque <code>.toml</code>, <code>TomlPositionCatalog</code>, pipeline de chaque poste via <code>TomlPipelineProvider</code>, pipeline de la commande s'il existe, puis chaque étape modifiée avec <code>load_system</code> et la bibliothèque.",
+        "en": "Loads the sandbox base like the application does: syntax of every <code>.toml</code>, <code>TomlPositionCatalog</code>, every position pipeline through <code>TomlPipelineProvider</code>, the command pipeline if present, then every changed stage with <code>load_system</code> and the library.",
+        "ar": "يحمّل قاعدة البيئة المعزولة كما يفعل التطبيق: صياغة كل ملف <code>.toml</code>، ثم <code>TomlPositionCatalog</code>، وخط معالجة كل مركز عبر <code>TomlPipelineProvider</code>، وخط معالجة commande إن وُجد، ثم كل مرحلة معدَّلة بواسطة <code>load_system</code> مع المكتبة."
+      },
+      "FileKnowledgeRepository._located": {
+        "fr": "Localise une erreur du moteur qui ne nomme aucun fichier (ex. terme inconnu détecté à la construction d'un système) : recharge les étapes concernées une à une et préfixe le message par la première qui échoue, <code>[technique/x.toml]</code>.",
+        "en": "Locates an engine error that names no file (e.g. an unknown term found while building a system): reloads the stages involved one by one and prefixes the message with the first that fails, <code>[technique/x.toml]</code>.",
+        "ar": "يحدد موضع خطأ للمحرك لا يذكر أي ملف (مثل حدّ لغوي مجهول يُكتشف عند بناء نظام): يعيد تحميل المراحل المعنية واحدة تلو الأخرى ويسبق الرسالة بأول مرحلة تفشل، مثل <code>[technique/x.toml]</code>."
+      },
+      "FileKnowledgeRepository._relative_message": {
+        "fr": "Retire du message le chemin du bac à sable (toutes ses graphies) et convertit les <code>\\</code> Windows en <code>/</code> dans les chemins <code>.toml</code>.",
+        "en": "Strips the sandbox path (in all its spellings) from the message and converts Windows <code>\\</code> to <code>/</code> inside <code>.toml</code> paths.",
+        "ar": "يحذف من الرسالة مسار البيئة المعزولة (بكل صيغ كتابته) ويحوّل الشرطة المائلة العكسية <code>\\</code> في Windows إلى <code>/</code> داخل مسارات <code>.toml</code>."
+      },
+      "FileKnowledgeRepository.apply": {
+        "fr": "Écrit le jeu de changements : sauvegarde horodatée de chaque fichier existant, suppression pour <code>None</code>, sinon écriture dans <code>&lt;nom&gt;.tmp</code> puis <code>os.replace</code> (atomique), avec les fins de ligne d'origine ; une erreur d'E/S devient <code>DataSourceError</code>.",
+        "en": "Writes the change set: timestamped backup of every existing file, deletion for <code>None</code>, otherwise writing to <code>&lt;name&gt;.tmp</code> then <code>os.replace</code> (atomic), with the original line endings; an I/O error becomes a <code>DataSourceError</code>.",
+        "ar": "يكتب مجموعة التغييرات: نسخة احتياطية مؤرَّخة لكل ملف موجود، وحذف عند <code>None</code>، وإلا فكتابة في <code>&lt;name&gt;.tmp</code> ثم <code>os.replace</code> (ذرّيًا) مع نهايات الأسطر الأصلية؛ ويتحول خطأ الإدخال/الإخراج إلى <code>DataSourceError</code>."
+      },
+      "FileKnowledgeRepository._backup": {
+        "fr": "Copie le fichier dans <code>.backups/&lt;chemin&gt;.&lt;horodatage&gt;.bak</code> puis efface les copies au-delà des <code>KEEP_BACKUPS</code> plus récentes.",
+        "en": "Copies the file to <code>.backups/&lt;path&gt;.&lt;timestamp&gt;.bak</code>, then deletes the copies beyond the <code>KEEP_BACKUPS</code> most recent ones.",
+        "ar": "ينسخ الملف إلى <code>.backups/&lt;path&gt;.&lt;timestamp&gt;.bak</code> ثم يحذف النسخ الزائدة عن أحدث <code>KEEP_BACKUPS</code> نسخة."
+      }
+    }
+  },
+  "src/fuzzyscout/infrastructure/toml_writer.py": {
+    "summary": {
+      "fr": "Petit rédacteur TOML (la bibliothèque standard <code>tomllib</code> ne sait que lire) qui réécrit les documents des bases de connaissances avec la même mise en page qu'à la main.",
+      "en": "A small TOML writer (the standard <code>tomllib</code> can only read) that rewrites knowledge-base documents with the same layout as hand-written files.",
+      "ar": "كاتب TOML صغير (لأن المكتبة القياسية <code>tomllib</code> لا تعرف إلا القراءة) يعيد كتابة مستندات قواعد المعرفة بالتنسيق نفسه الذي تُكتب به يدويًا."
+    },
+    "details": {
+      "fr": "Il couvre tout ce qu'utilisent les bases : chaînes, entiers, flottants, booléens, tableaux, tables, tableaux de tables et tables en ligne. Disposition produite :<ul><li>clés simples d'abord, puis tables racine (<code>[system]</code>) précédées d'une ligne vide, puis tableaux de tables (<code>[[rules]]</code>, <code>[[variables]]</code>) ;</li><li>une table imbriquée dont les valeurs sont des tables (les termes d'une variable) devient <code>[variables.terms]</code> avec une table en ligne par terme : <code>jeune = { kind = \"ramp_down\", params = [22, 25] }</code> ;</li><li>un tableau de scalaires de plus de 60 caractères passe à un élément par ligne ;</li><li>les clés non « nues » et les chaînes sont échappées (guillemets, barre oblique inverse, caractères de contrôle en <code>\\uXXXX</code>).</li></ul>Les valeurs <code>None</code> sont omises (TOML n'a pas de null : un client efface une clé facultative en envoyant <code>null</code>) ; les flottants non finis et les types inconnus sont refusés. Les tests vérifient l'aller-retour exact <code>tomllib.loads(dumps(doc)) == doc</code> sur chaque base livrée. Utilisé par <code>FileKnowledgeRepository.render</code>.",
+      "en": "It covers everything the bases use: strings, integers, floats, booleans, arrays, tables, arrays of tables and inline tables. Layout produced:<ul><li>plain keys first, then root tables (<code>[system]</code>) preceded by a blank line, then arrays of tables (<code>[[rules]]</code>, <code>[[variables]]</code>);</li><li>a nested table whose values are tables (a variable's terms) becomes <code>[variables.terms]</code> with one inline table per term: <code>jeune = { kind = \"ramp_down\", params = [22, 25] }</code>;</li><li>an array of scalars longer than 60 characters switches to one item per line;</li><li>non-bare keys and strings are escaped (quotes, backslash, control characters as <code>\\uXXXX</code>).</li></ul><code>None</code> values are skipped (TOML has no null: a client clears an optional key by sending <code>null</code>); non-finite floats and unknown types are rejected. The tests check the exact round trip <code>tomllib.loads(dumps(doc)) == doc</code> on every packaged base. Used by <code>FileKnowledgeRepository.render</code>.",
+      "ar": "يغطي كل ما تستعمله القواعد: السلاسل النصية، والأعداد الصحيحة والعشرية، والقيم المنطقية، والمصفوفات، والجداول، ومصفوفات الجداول، والجداول المضمَّنة في سطر. التنسيق الناتج:<ul><li>المفاتيح البسيطة أولًا، ثم الجداول الجذرية (<code>[system]</code>) مسبوقة بسطر فارغ، ثم مصفوفات الجداول (<code>[[rules]]</code> و<code>[[variables]]</code>)؛</li><li>الجدول المتداخل الذي قيمه جداول (حدود متغير لغوي) يصبح <code>[variables.terms]</code> مع جدول في سطر واحد لكل حدّ: <code>jeune = { kind = \"ramp_down\", params = [22, 25] }</code>؛</li><li>مصفوفة القيم البسيطة التي يتجاوز طولها 60 حرفًا تُكتب عنصرًا في كل سطر؛</li><li>تُهرَّب المفاتيح غير البسيطة والسلاسل النصية (علامات الاقتباس، والشرطة المائلة العكسية، وأحرف التحكم بصيغة <code>\\uXXXX</code>).</li></ul>تُحذف قيم <code>None</code> (إذ لا يعرف TOML القيمة null: يمحو العميل مفتاحًا اختياريًا بإرسال <code>null</code>)، وتُرفض الأعداد العشرية غير المنتهية والأنواع المجهولة. وتتحقق الاختبارات من الذهاب والإياب الدقيق <code>tomllib.loads(dumps(doc)) == doc</code> على كل قاعدة مرفقة. يستعمله <code>FileKnowledgeRepository.render</code>."
+    },
+    "symbols": {
+      "_BARE_KEY": {
+        "fr": "Motif d'une clé « nue » écrite sans guillemets : lettres ASCII, chiffres, <code>_</code> et <code>-</code>.",
+        "en": "Pattern of a « bare » key written without quotes: ASCII letters, digits, <code>_</code> and <code>-</code>.",
+        "ar": "نمط المفتاح « البسيط » الذي يُكتب دون علامات اقتباس: حروف ASCII وأرقام و<code>_</code> و<code>-</code>."
+      },
+      "_ESCAPES": {
+        "fr": "Séquences d'échappement TOML des caractères spéciaux d'une chaîne : guillemet, barre oblique inverse, <code>\\b</code>, <code>\\t</code>, <code>\\n</code>, <code>\\f</code>, <code>\\r</code>.",
+        "en": "TOML escape sequences for the special characters of a string: quote, backslash, <code>\\b</code>, <code>\\t</code>, <code>\\n</code>, <code>\\f</code>, <code>\\r</code>.",
+        "ar": "تسلسلات الهروب في TOML للأحرف الخاصة في السلسلة النصية: علامة الاقتباس، والشرطة المائلة العكسية، و<code>\\b</code> و<code>\\t</code> و<code>\\n</code> و<code>\\f</code> و<code>\\r</code>."
+      },
+      "_MULTILINE_ARRAY": {
+        "fr": "Longueur (60 caractères) au-delà de laquelle un tableau de scalaires est écrit avec un élément par ligne.",
+        "en": "Length (60 characters) beyond which an array of scalars is written with one item per line.",
+        "ar": "الطول (60 حرفًا) الذي تُكتب بعده مصفوفة القيم البسيطة عنصرًا في كل سطر."
+      },
+      "dumps": {
+        "fr": "Sérialise un document (un mapping, tel que renvoyé par <code>tomllib.loads</code>) en texte TOML terminé par un saut de ligne.",
+        "en": "Serialises a document (a mapping, as returned by <code>tomllib.loads</code>) into TOML text ending with a newline.",
+        "ar": "يسلسل مستندًا (قاموسًا كالذي تعيده <code>tomllib.loads</code>) إلى نص TOML ينتهي بسطر جديد."
+      },
+      "leading_comments": {
+        "fr": "Le bloc de commentaires et de lignes vides placé avant la première instruction d'un texte, suivi d'une ligne vide ; permet de garder l'en-tête explicatif d'un fichier réécrit.",
+        "en": "The block of comments and blank lines before the first statement of a text, followed by a blank line; keeps the explanatory header of a rewritten file.",
+        "ar": "كتلة التعليقات والأسطر الفارغة الواقعة قبل أول تعليمة في النص، متبوعةً بسطر فارغ؛ تتيح الإبقاء على الترويسة التوضيحية للملف المعاد كتابته."
+      },
+      "_is_table_array": {
+        "fr": "Vrai pour une liste non vide dont tous les éléments sont des mappings : elle s'écrit en <code>[[...]]</code>.",
+        "en": "True for a non-empty list whose items are all mappings: it is written as <code>[[...]]</code>.",
+        "ar": "صحيح للقائمة غير الفارغة التي كل عناصرها قواميس: فهي تُكتب بالصيغة <code>[[...]]</code>."
+      },
+      "_is_simple": {
+        "fr": "Vrai pour une valeur qui tient sur une ligne <code>clé = valeur</code> : scalaire, tableau sans table, ou table dont aucune valeur n'est elle-même une table.",
+        "en": "True for a value that fits on one <code>key = value</code> line: a scalar, an array without tables, or a table none of whose values is itself a table.",
+        "ar": "صحيح للقيمة التي تتسع لسطر واحد <code>key = value</code>: قيمة بسيطة، أو مصفوفة بلا جداول، أو جدول لا تكون أيٌّ من قيمه جدولًا."
+      },
+      "_write_table": {
+        "fr": "Écrit une table : sépare clés en ligne, sous-tables et tableaux de tables, puis les émet dans cet ordre (récursivement, avec les en-têtes pointés) ; à la racine, chaque mapping devient une table <code>[...]</code>.",
+        "en": "Writes a table: splits inline keys, sub-tables and arrays of tables, then emits them in that order (recursively, with dotted headers); at the root every mapping becomes a <code>[...]</code> table.",
+        "ar": "يكتب جدولًا: يفصل المفاتيح المكتوبة في سطر والجداول الفرعية ومصفوفات الجداول، ثم يُخرجها بهذا الترتيب (تكراريًا، مع ترويسات منقَّطة)؛ وفي الجذر يصبح كل قاموس جدولًا <code>[...]</code>."
+      },
+      "_key": {
+        "fr": "Une clé telle quelle si elle est « nue », sinon entre guillemets.",
+        "en": "A key as is when it is « bare », quoted otherwise.",
+        "ar": "المفتاح كما هو إن كان « بسيطًا »، وإلا فبين علامتي اقتباس."
+      },
+      "_dotted": {
+        "fr": "Chemin pointé d'un en-tête de table (<code>variables.terms</code>), chaque partie passée par <code>_key</code>.",
+        "en": "Dotted path of a table header (<code>variables.terms</code>), each part going through <code>_key</code>.",
+        "ar": "المسار المنقَّط لترويسة جدول (<code>variables.terms</code>)، ويمر كل جزء منه عبر <code>_key</code>."
+      },
+      "_string": {
+        "fr": "Chaîne TOML entre guillemets doubles, avec <code>_ESCAPES</code> et les autres caractères de contrôle en <code>\\uXXXX</code>.",
+        "en": "Double-quoted TOML string, using <code>_ESCAPES</code> and <code>\\uXXXX</code> for the other control characters.",
+        "ar": "سلسلة TOML بين علامتي اقتباس مزدوجتين، باستعمال <code>_ESCAPES</code> وصيغة <code>\\uXXXX</code> لبقية أحرف التحكم."
+      },
+      "_value": {
+        "fr": "Écrit une valeur : booléen, entier, flottant (<code>repr</code> ; <code>ValueError</code> s'il n'est pas fini), chaîne, table en ligne ou tableau (sur plusieurs lignes au-delà de <code>_MULTILINE_ARRAY</code>) ; tout autre type lève <code>TypeError</code>.",
+        "en": "Writes a value: boolean, integer, float (<code>repr</code>; <code>ValueError</code> when not finite), string, inline table or array (multi-line beyond <code>_MULTILINE_ARRAY</code>); any other type raises <code>TypeError</code>.",
+        "ar": "يكتب قيمة: منطقية، أو عددًا صحيحًا، أو عشريًا (<code>repr</code>، مع <code>ValueError</code> إن لم يكن منتهيًا)، أو سلسلة نصية، أو جدولًا في سطر، أو مصفوفة (على عدة أسطر بعد <code>_MULTILINE_ARRAY</code>)؛ ويرفع أي نوع آخر <code>TypeError</code>."
+      }
+    }
+  },
+  "src/fuzzyscout/interfaces/web/editor.css": {
+    "summary": {
+      "fr": "Feuille de style de l'écran « Connaissances » (éditeur des bases), chargée après <code>app.css</code> dont elle réutilise les jetons de couleur et les briques (<code>.panel</code>, <code>.btn</code>, <code>.field</code>, <code>.chip</code>, <code>svg.mf</code>).",
+      "en": "Stylesheet of the « Connaissances » screen (knowledge-base editor), loaded after <code>app.css</code>, whose colour tokens and building blocks (<code>.panel</code>, <code>.btn</code>, <code>.field</code>, <code>.chip</code>, <code>svg.mf</code>) it reuses.",
+      "ar": "ورقة أنماط شاشة « Connaissances » (محرر قواعد المعرفة)، تُحمَّل بعد <code>app.css</code> وتعيد استعمال رموز ألوانه ولبناته (<code>.panel</code> و<code>.btn</code> و<code>.field</code> و<code>.chip</code> و<code>svg.mf</code>)."
+    },
+    "details": {
+      "fr": "Toutes les règles sont préfixées par <code>.ed</code> ou <code>.ed-*</code> pour ne pas toucher aux autres écrans. Sections :<ul><li><strong>briques</strong> : champs texte et zones de saisie, état invalide (<code>aria-invalid</code>) en couleur de danger, boutons petits, principaux et dangereux ;</li><li><strong>mise en page</strong> : grille à deux colonnes (liste des fichiers de 270 px + éditeur), l'éditeur étant un conteneur de requêtes <code>@container</code> ;</li><li><strong>liste des fichiers</strong> groupée, fichier courant et pastille « modifié » ; <strong>en-tête</strong> avec le choix Formulaire / TOML brut et les messages de vérification (succès, en cours, erreur) ;</li><li><strong>bibliothèque</strong> (liste des variables + détail), <strong>courbes</strong> d'appartenance qui prolongent <code>svg.mf</code> (grille, graduations, libellés et marqueurs de paramètres, survol) ;</li><li>entrées / sorties et <strong>règles</strong> d'une étape (aide à la saisie), <strong>catalogue</strong> des postes, nouveau fichier et accueil ;</li><li><strong>TOML brut</strong> : zone de code avec gouttière de numéros de ligne, la ligne fautive surlignée en rouge ;</li><li>mise en avant de l'élément en cause (<code>.ed-hl</code>), bandeau lecture seule (<code>.ed-ro</code>) et largeurs réduites (une colonne sous 900 px, ajustements sous 520 px).</li></ul>",
+      "en": "Every rule is prefixed with <code>.ed</code> or <code>.ed-*</code> so that the other screens are untouched. Sections:<ul><li><strong>building blocks</strong>: text fields and text areas, invalid state (<code>aria-invalid</code>) in the danger colour, small, primary and danger buttons;</li><li><strong>layout</strong>: two-column grid (270 px file list + editor), the editor being an <code>@container</code> query container;</li><li>grouped <strong>file list</strong>, current file and « modified » dot; <strong>header</strong> with the Form / raw TOML switch and the check messages (success, in progress, error);</li><li><strong>library</strong> (variable list + detail), membership <strong>charts</strong> that extend <code>svg.mf</code> (grid, ticks, labels and parameter markers, hover);</li><li>a stage's inputs / outputs and <strong>rules</strong> (typing aid), position <strong>catalogue</strong>, new file and home panel;</li><li><strong>raw TOML</strong>: code area with a line-number gutter, the faulty line highlighted in red;</li><li>highlight of the offending element (<code>.ed-hl</code>), read-only banner (<code>.ed-ro</code>) and narrow widths (one column below 900 px, tweaks below 520 px).</li></ul>",
+      "ar": "تبدأ كل القواعد بالبادئة <code>.ed</code> أو <code>.ed-*</code> حتى لا تمسّ الشاشات الأخرى. الأقسام:<ul><li><strong>اللبنات</strong>: حقول النص ومناطق الإدخال، والحالة غير الصالحة (<code>aria-invalid</code>) بلون الخطر، والأزرار الصغيرة والرئيسية والخطرة؛</li><li><strong>التخطيط</strong>: شبكة من عمودين (قائمة ملفات بعرض 270 px ثم المحرر)، والمحرر حاوية لاستعلامات <code>@container</code>؛</li><li><strong>قائمة الملفات</strong> المجمَّعة، والملف الحالي، ونقطة « معدَّل »؛ و<strong>الترويسة</strong> مع التبديل بين النموذج وTOML الخام ورسائل التحقق (نجاح، قيد التنفيذ، خطأ)؛</li><li><strong>المكتبة</strong> (قائمة المتغيرات والتفاصيل)، و<strong>منحنيات</strong> دوال الانتماء التي تمدّد <code>svg.mf</code> (الشبكة، والتدريجات، والتسميات وعلامات المعاملات، والتمرير)؛</li><li>مدخلات المرحلة ومخرجاتها و<strong>قواعدها</strong> (مساعدة الكتابة)، و<strong>فهرس</strong> المراكز، والملف الجديد، وشاشة الاستقبال؛</li><li><strong>TOML الخام</strong>: منطقة شيفرة بهامش لأرقام الأسطر، مع إبراز السطر الخاطئ بالأحمر؛</li><li>إبراز العنصر المسبِّب للخطأ (<code>.ed-hl</code>)، وشريط القراءة فقط (<code>.ed-ro</code>)، والعروض الضيقة (عمود واحد دون 900 px وتعديلات دون 520 px).</li></ul>"
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/interfaces/web/editor.js": {
+    "summary": {
+      "fr": "Écran « Connaissances » de l'interface web : un éditeur, sans dépendance ni étape de build, de toutes les bases TOML (variables, catalogue des postes, étapes et règles, commande Scout), en formulaire ou en TOML brut, qui passe par l'API <code>/editeur</code> pour valider et enregistrer.",
+      "en": "The « Connaissances » screen of the web interface: a dependency-free, build-free editor of every TOML base (variables, position catalogue, stages and rules, « commande Scout »), as a form or as raw TOML, which goes through the <code>/editeur</code> API to validate and save.",
+      "ar": "شاشة « Connaissances » في واجهة الويب: محرر لكل قواعد TOML (المتغيرات، وفهرس المراكز، والمراحل والقواعد، وcommande Scout) بلا تبعيات ولا مرحلة بناء، في صورة نموذج أو TOML خام، ويمر عبر واجهة البرمجة <code>/editeur</code> للتحقق والحفظ."
+    },
+    "details": {
+      "fr": "Tout le module est enfermé dans une fonction immédiatement exécutée (<code>app.js</code> déclare déjà des constantes globales <code>$</code>, <code>esc</code>, <code>S</code>…) et s'appuie sur <code>window.FS_APP</code> (<code>api</code>, <code>toast</code>, <code>mfChart</code>, <code>reloadReference</code>, état <code>S</code>). Sections :<ul><li><strong>utilitaires</strong> : nombres saisis avec virgule ou point, appel brut <code>call</code> qui garde statut et corps (422, 403) ;</li><li><strong>TOML de secours</strong> : petit lecteur <code>parseToml</code> et rédacteur <code>toToml</code>, utilisés seulement quand le serveur refuse un document illisible, pour ne jamais bloquer le passage d'un mode à l'autre ;</li><li><strong>langage des règles</strong> : analyseur lexical et contrôle local d'une règle (même grammaire bilingue que le moteur, variables et termes de l'étape) ;</li><li><strong>fonctions d'appartenance</strong> recalculées comme <code>fuzzyengine.membership</code> : contrôle des paramètres, tracé exact, zones non couvertes, conversion des paramètres quand on change de forme ;</li><li><strong>état</strong> <code>E</code> et <strong>modèle du formulaire</strong> (nombres gardés tels que saisis, clés inconnues conservées) ; <strong>contrôles locaux</strong> immédiats (noms, univers, termes, doublons, variables inconnues, poids dans ]0 ; 1], étapes du catalogue) ;</li><li><strong>rendu</strong> : liste des fichiers groupée avec leurs usages, accueil, en-tête, bibliothèque (courbes avec survol et sonde de degrés), étape (système et options, entrées/sorties, règles avec aide à la saisie), catalogue (postes et étapes ordonnées), TOML brut avec numéros de ligne ;</li><li><strong>actions</strong> : <code>verify</code> (<code>POST /editeur/valider</code>), <code>save</code> (<code>PUT</code>, puis rechargement des données de l'application), <code>revert</code>, <code>setMode</code> (synchronisation formulaire ↔ texte par le serveur), localisation et mise en avant de l'erreur, brouillon de nouveau fichier (vide ou copie), suppression de fichier, création et suppression de poste ;</li><li><strong>montage</strong> : <code>render(view)</code>, dernier fichier ouvert mémorisé, confirmation avant de quitter avec des modifications non enregistrées, <strong>Ctrl+S</strong> pour enregistrer, export <code>window.FS_EDITOR = { render }</code> utilisé par la route <code>#/connaissances</code> d'<code>app.js</code>.</li></ul>",
+      "en": "The whole module is wrapped in an immediately invoked function (<code>app.js</code> already declares global constants <code>$</code>, <code>esc</code>, <code>S</code>…) and relies on <code>window.FS_APP</code> (<code>api</code>, <code>toast</code>, <code>mfChart</code>, <code>reloadReference</code>, state <code>S</code>). Sections:<ul><li><strong>utilities</strong>: numbers typed with a comma or a dot, a raw <code>call</code> that keeps status and body (422, 403);</li><li><strong>fallback TOML</strong>: a small <code>parseToml</code> reader and <code>toToml</code> writer, used only when the server rejects an unreadable document, so that switching modes is never blocked;</li><li><strong>rule language</strong>: lexer and local check of a rule (same bilingual grammar as the engine, the stage's variables and terms);</li><li><strong>membership functions</strong> recomputed like <code>fuzzyengine.membership</code>: parameter checks, exact plot, uncovered zones, parameter conversion when the shape changes;</li><li><strong>state</strong> <code>E</code> and <strong>form model</strong> (numbers kept as typed, unknown keys preserved); immediate <strong>local checks</strong> (names, universe, terms, duplicates, unknown variables, weights in ]0 ; 1], catalogue stages);</li><li><strong>rendering</strong>: grouped file list with usages, home panel, header, library (charts with hover and a degree probe), stage (system and options, inputs/outputs, rules with typing aid), catalogue (positions and ordered stages), raw TOML with line numbers;</li><li><strong>actions</strong>: <code>verify</code> (<code>POST /editeur/valider</code>), <code>save</code> (<code>PUT</code>, then reload of the application data), <code>revert</code>, <code>setMode</code> (form ↔ text synchronisation through the server), locating and highlighting the error, draft of a new file (empty or copy), file deletion, position creation and deletion;</li><li><strong>mounting</strong>: <code>render(view)</code>, last opened file remembered, confirmation before leaving with unsaved changes, <strong>Ctrl+S</strong> to save, export <code>window.FS_EDITOR = { render }</code> used by the <code>#/connaissances</code> route of <code>app.js</code>.</li></ul>",
+      "ar": "الوحدة كلها محاطة بدالة تُنفَّذ فورًا (لأن <code>app.js</code> يصرّح أصلًا بثوابت عامة مثل <code>$</code> و<code>esc</code> و<code>S</code>…)، وتعتمد على <code>window.FS_APP</code> (<code>api</code> و<code>toast</code> و<code>mfChart</code> و<code>reloadReference</code> والحالة <code>S</code>). الأقسام:<ul><li><strong>أدوات مساعدة</strong>: أعداد تُكتب بفاصلة أو نقطة، واستدعاء خام <code>call</code> يحتفظ بالحالة وبالمحتوى (422 و403)؛</li><li><strong>TOML احتياطي</strong>: قارئ صغير <code>parseToml</code> وكاتب <code>toToml</code>، لا يُستعملان إلا حين يرفض الخادم مستندًا تتعذر قراءته، حتى لا يتعطل التبديل بين الوضعين أبدًا؛</li><li><strong>لغة القواعد</strong>: محلل معجمي وتحقق محلي من القاعدة (بالقواعد النحوية ثنائية اللغة نفسها التي يستعملها المحرك، وبمتغيرات المرحلة وحدودها)؛</li><li><strong>دوال الانتماء</strong> محسوبة كما في <code>fuzzyengine.membership</code>: فحص المعاملات، والرسم الدقيق، والمناطق غير المغطاة، وتحويل المعاملات عند تغيير الشكل؛</li><li><strong>الحالة</strong> <code>E</code> و<strong>نموذج الاستمارة</strong> (تُحفظ الأعداد كما كُتبت، وتُصان المفاتيح المجهولة)؛ و<strong>تحققات محلية</strong> فورية (الأسماء، والمجال، والحدود، والتكرار، والمتغيرات المجهولة، والأوزان في ]0 ; 1]، ومراحل الفهرس)؛</li><li><strong>العرض</strong>: قائمة ملفات مجمَّعة مع استعمالاتها، وشاشة استقبال، وترويسة، والمكتبة (منحنيات مع تمرير ومسبار للدرجات)، والمرحلة (النظام وخياراته، والمدخلات والمخرجات، والقواعد مع مساعدة الكتابة)، والفهرس (المراكز ومراحلها المرتَّبة)، وTOML خام مع أرقام الأسطر؛</li><li><strong>الإجراءات</strong>: <code>verify</code> (<code>POST /editeur/valider</code>)، و<code>save</code> (<code>PUT</code> ثم إعادة تحميل بيانات التطبيق)، و<code>revert</code>، و<code>setMode</code> (المزامنة بين الاستمارة والنص عبر الخادم)، وتحديد موضع الخطأ وإبرازه، ومسودة ملف جديد (فارغ أو منسوخ)، وحذف ملف، وإنشاء مركز وحذفه؛</li><li><strong>التركيب</strong>: <code>render(view)</code>، وتذكُّر آخر ملف مفتوح، وطلب التأكيد قبل المغادرة مع وجود تعديلات غير محفوظة، و<strong>Ctrl+S</strong> للحفظ، والتصدير <code>window.FS_EDITOR = { render }</code> الذي يستعمله المسار <code>#/connaissances</code> في <code>app.js</code>.</li></ul>"
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/knowledge/physique/couloir.toml": {
+    "summary": {
+      "fr": "Base de connaissances <code>physique_couloir</code> : score <code>physique</code> d'un joueur de couloir (latéral) à partir de sa vitesse de pointe et de son volume de course.",
+      "en": "Knowledge base <code>physique_couloir</code>: <code>physique</code> score of a wide player (full-back) from top speed and running volume.",
+      "ar": "قاعدة المعرفة <code>physique_couloir</code>: الدرجة البدنية <code>physique</code> للاعب الرواق (الظهير) انطلاقًا من سرعته القصوى وحجم جريه."
+    },
+    "details": {
+      "fr": "Système <code>physique_couloir</code>, deuxième étape du seul pipeline <code>lateral</code> (les autres joueurs de champ utilisent <code>physique/joueur_de_champ.toml</code>). Entrées : <code>vitesse_max_kmh</code> (couvrir la profondeur) et <code>distance_km_p90</code> (répéter les allers-retours) ; sortie : <code>physique</code>. <strong>9 règles</strong>, <code>PC1</code> à <code>PC9</code> : la grille complète 3 × 3 (lente / moyenne / rapide × faible / moyenne / elevee), si bien que la base conclut en tout point de l'espace d'entrée. Rapide et infatigable donne excellente (PC1) ; la lenteur pèse plus lourd qu'ailleurs : lent avec un gros volume ne donne que moyenne (PC7, « exposé dans son dos face à un ailier rapide ») ; sont notés faible : vitesse moyenne avec peu de volume (PC6, poids 0.8), lent avec un volume moyen (PC8, poids 0.8) ou faible (PC9). Ni la taille ni les duels aériens n'interviennent, contrairement à la physique des autres joueurs de champ. Opérateurs par défaut du moteur (min, implication min, agrégation max, centroïde).",
+      "en": "System <code>physique_couloir</code>, second stage of the <code>lateral</code> pipeline only (the other outfield players use <code>physique/joueur_de_champ.toml</code>). Inputs: <code>vitesse_max_kmh</code> (covering depth) and <code>distance_km_p90</code> (repeating the runs up and down); output: <code>physique</code>. <strong>9 rules</strong>, <code>PC1</code> to <code>PC9</code>: the complete 3 × 3 grid (lente / moyenne / rapide × faible / moyenne / elevee), so the base concludes at every point of the input space. Fast and tireless gives excellente (PC1); slowness weighs more than elsewhere: slow with a big volume only gives moyenne (PC7, « exposed in behind against a fast winger ») and faible is given to average speed with little volume (PC6, weight 0.8), slow with an average volume (PC8, weight 0.8) or a low one (PC9). Neither height nor aerial duels play a part, unlike the physical stage of the other outfield players. Engine default operators (min, min implication, max aggregation, centroid).",
+      "ar": "النظام <code>physique_couloir</code> هو المرحلة الثانية في خط معالجة <code>lateral</code> وحده (إذ يستعمل باقي لاعبي الميدان <code>physique/joueur_de_champ.toml</code>). المدخلات: <code>vitesse_max_kmh</code> (تغطية العمق) و<code>distance_km_p90</code> (تكرار الصعود والنزول)؛ والمخرج: <code>physique</code>. تضم <strong>9 قواعد</strong> من <code>PC1</code> إلى <code>PC9</code> تشكّل الشبكة الكاملة 3 × 3 (lente / moyenne / rapide × faible / moyenne / elevee)، فتصل القاعدة إلى استنتاج في كل نقطة من فضاء المدخلات. السريع الذي لا يتعب يُعطى excellente (PC1)؛ أما البطء فيثقل أكثر مما في غيرها: البطيء ذو حجم الجري الكبير لا ينال إلا moyenne (PC7، « مكشوف خلفه أمام جناح سريع »)، ويُعطى faible لمتوسط السرعة ذي الحجم القليل (PC6، بوزن 0.8)، وللبطيء ذي الحجم المتوسط (PC8، بوزن 0.8) أو القليل (PC9). ولا يدخل الطول ولا الصراعات الهوائية في الحساب، خلافًا للمرحلة البدنية لباقي لاعبي الميدان. العوامل الافتراضية للمحرك (min، واستلزام min، وتجميع max، ومركز الثقل)."
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/knowledge/technique/lateral.toml": {
+    "summary": {
+      "fr": "Base de connaissances <code>technique_lateral</code> : score <code>technique</code> d'un latéral (droit ou gauche), entre défense du couloir (tacles, interceptions) et soutien offensif (passes progressives, passes décisives).",
+      "en": "Knowledge base <code>technique_lateral</code>: <code>technique</code> score of a full-back (right or left), between defending the flank (tackles, interceptions) and supporting the attack (progressive passes, assists).",
+      "ar": "قاعدة المعرفة <code>technique_lateral</code>: الدرجة التقنية <code>technique</code> للظهير (الأيمن أو الأيسر)، بين الدفاع عن الرواق (الافتكاكات، والاعتراضات) ودعم الهجوم (التمريرات التقدمية، والتمريرات الحاسمة)."
+    },
+    "details": {
+      "fr": "Système <code>technique_lateral</code>, première étape du pipeline <code>lateral</code> (suivie de <code>physique/couloir.toml</code>, <code>profil/commun.toml</code> et <code>aptitude/commun.toml</code>). Entrées : <code>tacles_p90</code>, <code>interceptions_p90</code>, <code>passes_progressives_p90</code>, <code>passes_decisives_p90</code> ; sortie : <code>technique</code>. <strong>15 règles</strong>, <code>L1</code> à <code>L15</code> :<ul><li><strong>grille principale</strong> tacles (défense) × passes progressives (projection), L1 à L8 : le latéral complet est excellent, le « défenseur de couloir pur » (L3) et le « piston offensif fragile » (L7) sont moyens, L6 (poids 0.6) et L8 (<code>N'EST PAS eleve</code>) ferment la grille ;</li><li><strong>lecture du jeu et dernier geste</strong>, L9 à L13 : interceptions, et passes décisives comme indicateur des centres réussis (le jeu de données n'a pas de statistique de centres), avec des poids 0.8, 0.7 et 0.5 ;</li><li><strong>couverture</strong>, L14 et L15 (poids 0.4).</li></ul>Le jeu de données n'ayant pas de pied fort, un seul poste couvre les deux côtés. Opérateurs par défaut du moteur (min, implication min, agrégation max, centroïde).",
+      "en": "System <code>technique_lateral</code>, first stage of the <code>lateral</code> pipeline (followed by <code>physique/couloir.toml</code>, <code>profil/commun.toml</code> and <code>aptitude/commun.toml</code>). Inputs: <code>tacles_p90</code>, <code>interceptions_p90</code>, <code>passes_progressives_p90</code>, <code>passes_decisives_p90</code>; output: <code>technique</code>. <strong>15 rules</strong>, <code>L1</code> to <code>L15</code>:<ul><li><strong>main grid</strong> tackles (defence) × progressive passes (getting forward), L1 to L8: the complete full-back is excellent, the « pure flank defender » (L3) and the « fragile attacking wing-back » (L7) are average, L6 (weight 0.6) and L8 (<code>N'EST PAS eleve</code>) close the grid;</li><li><strong>reading the game and final ball</strong>, L9 to L13: interceptions, and assists as an indicator of successful crosses (the dataset has no crossing statistic), with weights 0.8, 0.7 and 0.5;</li><li><strong>coverage</strong>, L14 and L15 (weight 0.4).</li></ul>Since the dataset has no preferred foot, a single position covers both sides. Engine default operators (min, min implication, max aggregation, centroid).",
+      "ar": "النظام <code>technique_lateral</code> هو المرحلة الأولى في خط معالجة <code>lateral</code> (تليه <code>physique/couloir.toml</code> و<code>profil/commun.toml</code> و<code>aptitude/commun.toml</code>). المدخلات: <code>tacles_p90</code> و<code>interceptions_p90</code> و<code>passes_progressives_p90</code> و<code>passes_decisives_p90</code>؛ والمخرج: <code>technique</code>. تضم <strong>15 قاعدة</strong> من <code>L1</code> إلى <code>L15</code>:<ul><li><strong>الشبكة الرئيسية</strong> الافتكاكات (الدفاع) × التمريرات التقدمية (التقدم)، من L1 إلى L8: الظهير المكتمل ممتاز، و« مدافع الرواق الخالص » (L3) و« الظهير الهجومي الهش » (L7) متوسطان، وتُغلق L6 (بوزن 0.6) وL8 (<code>N'EST PAS eleve</code>) الشبكة؛</li><li><strong>قراءة اللعب واللمسة الأخيرة</strong>، من L9 إلى L13: الاعتراضات، والتمريرات الحاسمة مؤشرًا على الكرات العرضية الناجحة (لا تضم مجموعة البيانات إحصاءً للعرضيات)، بأوزان 0.8 و0.7 و0.5؛</li><li><strong>التغطية</strong>، L14 وL15 (بوزن 0.4).</li></ul>ولأن مجموعة البيانات لا تذكر القدم المفضلة، يغطي مركز واحد الجهتين معًا. العوامل الافتراضية للمحرك (min، واستلزام min، وتجميع max، ومركز الثقل)."
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/knowledge/technique/milieu_defensif.toml": {
+    "summary": {
+      "fr": "Base de connaissances <code>technique_milieu_defensif</code> : score <code>technique</code> d'un milieu défensif (sentinelle) à partir de la récupération, de la protection aérienne et de la qualité de la relance.",
+      "en": "Knowledge base <code>technique_milieu_defensif</code>: <code>technique</code> score of a defensive midfielder (holding « sentinelle ») from ball recovery, aerial protection and quality of distribution.",
+      "ar": "قاعدة المعرفة <code>technique_milieu_defensif</code>: الدرجة التقنية <code>technique</code> للاعب الوسط الدفاعي (الارتكاز) انطلاقًا من استرجاع الكرة والحماية الهوائية وجودة البناء من الخلف."
+    },
+    "details": {
+      "fr": "Système <code>technique_milieu_defensif</code>, première étape du pipeline <code>milieu_defensif</code>, qui réutilise ensuite <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code> et <code>aptitude/commun.toml</code>. Entrées : <code>interceptions_p90</code>, <code>tacles_p90</code>, <code>duels_aeriens_pct</code>, <code>precision_passes_pct</code>, <code>passes_progressives_p90</code> ; sortie : <code>technique</code>. <strong>14 règles</strong>, <code>MD1</code> à <code>MD14</code> :<ul><li><strong>grille principale</strong> interceptions (lecture du jeu) × tacles (impact au duel), MD1 à MD6, compactée par <code>N'EST PAS eleve</code>, plus MD7 (poids 0.5) pour le joueur qui fuit le duel ;</li><li><strong>relance</strong> : MD8, le « regista » qui récupère puis oriente le jeu vers l'avant (excellente), MD9 et MD10 (poids 0.8) ;</li><li><strong>protection aérienne</strong> : MD11 et MD12 (poids 0.7) ;</li><li><strong>couverture</strong> : MD13 et MD14 (poids 0.4).</li></ul>Les règles secondaires qui concluent « bonne » ne valent qu'à un niveau intermédiaire de la statistique clé (MD9 : <code>precision_passes_pct EST bonne ET interceptions_p90 EST moyen</code>) : appliquées aux meilleurs, elles tireraient le centroïde vers le bas, et les tests vérifient la monotonie de l'aptitude. Opérateurs par défaut du moteur.",
+      "en": "System <code>technique_milieu_defensif</code>, first stage of the <code>milieu_defensif</code> pipeline, which then reuses <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code> and <code>aptitude/commun.toml</code>. Inputs: <code>interceptions_p90</code>, <code>tacles_p90</code>, <code>duels_aeriens_pct</code>, <code>precision_passes_pct</code>, <code>passes_progressives_p90</code>; output: <code>technique</code>. <strong>14 rules</strong>, <code>MD1</code> to <code>MD14</code>:<ul><li><strong>main grid</strong> interceptions (reading the game) × tackles (impact in duels), MD1 to MD6, compacted with <code>N'EST PAS eleve</code>, plus MD7 (weight 0.5) for the player who avoids duels;</li><li><strong>distribution</strong>: MD8, the « regista » who wins the ball then plays it forward (excellente), MD9 and MD10 (weight 0.8);</li><li><strong>aerial protection</strong>: MD11 and MD12 (weight 0.7);</li><li><strong>coverage</strong>: MD13 and MD14 (weight 0.4).</li></ul>The secondary rules that conclude « bonne » only apply at an intermediate level of the key statistic (MD9: <code>precision_passes_pct EST bonne ET interceptions_p90 EST moyen</code>): applied to the best players they would pull the centroid down, and the tests check that the aptitude is monotonic. Engine default operators.",
+      "ar": "النظام <code>technique_milieu_defensif</code> هو المرحلة الأولى في خط معالجة <code>milieu_defensif</code>، الذي يعيد بعدها استعمال <code>physique/joueur_de_champ.toml</code> و<code>profil/commun.toml</code> و<code>aptitude/commun.toml</code>. المدخلات: <code>interceptions_p90</code> و<code>tacles_p90</code> و<code>duels_aeriens_pct</code> و<code>precision_passes_pct</code> و<code>passes_progressives_p90</code>؛ والمخرج: <code>technique</code>. تضم <strong>14 قاعدة</strong> من <code>MD1</code> إلى <code>MD14</code>:<ul><li><strong>الشبكة الرئيسية</strong> الاعتراضات (قراءة اللعب) × الافتكاكات (القوة في الصراعات)، من MD1 إلى MD6، مختصرةً بواسطة <code>N'EST PAS eleve</code>، إضافةً إلى MD7 (بوزن 0.5) للاعب الذي يتهرب من الصراعات؛</li><li><strong>البناء من الخلف</strong>: MD8 للاعب « الريجيستا » الذي يسترجع الكرة ثم يوجه اللعب إلى الأمام (excellente)، ثم MD9 وMD10 (بوزن 0.8)؛</li><li><strong>الحماية الهوائية</strong>: MD11 وMD12 (بوزن 0.7)؛</li><li><strong>التغطية</strong>: MD13 وMD14 (بوزن 0.4).</li></ul>لا تسري القواعد الثانوية التي تستنتج « bonne » إلا عند مستوى متوسط من الإحصاء الأساسي (MD9: <code>precision_passes_pct EST bonne ET interceptions_p90 EST moyen</code>)، لأنها لو طُبّقت على الأفضل لجذبت مركز الثقل إلى الأسفل، وتتحقق الاختبارات من رتابة الملاءمة. العوامل الافتراضية للمحرك."
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/knowledge/technique/milieu_offensif.toml": {
+    "summary": {
+      "fr": "Base de connaissances <code>technique_milieu_offensif</code> : score <code>technique</code> d'un milieu offensif (meneur de jeu, n°10) à partir de la création d'occasions, du dribble et de la menace de but.",
+      "en": "Knowledge base <code>technique_milieu_offensif</code>: <code>technique</code> score of an attacking midfielder (playmaker, number 10) from chance creation, dribbling and goal threat.",
+      "ar": "قاعدة المعرفة <code>technique_milieu_offensif</code>: الدرجة التقنية <code>technique</code> للاعب الوسط الهجومي (صانع الألعاب، رقم 10) انطلاقًا من صناعة الفرص والمراوغة والتهديد على المرمى."
+    },
+    "details": {
+      "fr": "Système <code>technique_milieu_offensif</code>, première étape du pipeline <code>milieu_offensif</code>, qui réutilise ensuite <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code> et <code>aptitude/commun.toml</code>. Entrées : <code>passes_cles_p90</code>, <code>passes_decisives_p90</code>, <code>dribbles_p90</code>, <code>dribbles_reussis_pct</code>, <code>xg_p90</code> ; sortie : <code>technique</code>. <strong>14 règles</strong>, <code>MO1</code> à <code>MO14</code> :<ul><li><strong>grille principale</strong> passes clés (volume de création) × passes décisives (efficacité), MO1 à MO6 : beaucoup de passes clés suffisent pour « bonne », les passes décisives dépendant aussi de la finition des coéquipiers ;</li><li><strong>menace de but</strong> : MO7, la double menace passes clés + xG (excellente), et MO8 (poids 0.8), le « neuf et demi » ;</li><li><strong>élimination balle au pied</strong> : MO9 valorise le dribble réussi, MO10 (poids 0.7) pénalise « tente beaucoup, réussit peu », MO11 (0.8) et MO12 notent faible le joueur qui ne crée ni ne percute ;</li><li><strong>couverture</strong> : MO13 et MO14 (poids 0.4).</li></ul>Comme pour le milieu défensif, les règles « bonne » secondaires (MO8, MO9) exigent un niveau moyen de passes clés afin de préserver la monotonie. Opérateurs par défaut du moteur.",
+      "en": "System <code>technique_milieu_offensif</code>, first stage of the <code>milieu_offensif</code> pipeline, which then reuses <code>physique/joueur_de_champ.toml</code>, <code>profil/commun.toml</code> and <code>aptitude/commun.toml</code>. Inputs: <code>passes_cles_p90</code>, <code>passes_decisives_p90</code>, <code>dribbles_p90</code>, <code>dribbles_reussis_pct</code>, <code>xg_p90</code>; output: <code>technique</code>. <strong>14 rules</strong>, <code>MO1</code> to <code>MO14</code>:<ul><li><strong>main grid</strong> key passes (creation volume) × assists (efficiency), MO1 to MO6: many key passes are enough for « bonne », since assists also depend on the team-mates' finishing;</li><li><strong>goal threat</strong>: MO7, the double threat key passes + xG (excellente), and MO8 (weight 0.8), the « nine and a half »;</li><li><strong>beating players on the ball</strong>: MO9 rewards successful dribbling, MO10 (weight 0.7) penalises « tries a lot, succeeds little », MO11 (0.8) and MO12 rate as faible a player who neither creates nor drives forward;</li><li><strong>coverage</strong>: MO13 and MO14 (weight 0.4).</li></ul>As for the defensive midfielder, the secondary « bonne » rules (MO8, MO9) require an average level of key passes so as to keep monotonicity. Engine default operators.",
+      "ar": "النظام <code>technique_milieu_offensif</code> هو المرحلة الأولى في خط معالجة <code>milieu_offensif</code>، الذي يعيد بعدها استعمال <code>physique/joueur_de_champ.toml</code> و<code>profil/commun.toml</code> و<code>aptitude/commun.toml</code>. المدخلات: <code>passes_cles_p90</code> و<code>passes_decisives_p90</code> و<code>dribbles_p90</code> و<code>dribbles_reussis_pct</code> و<code>xg_p90</code>؛ والمخرج: <code>technique</code>. تضم <strong>14 قاعدة</strong> من <code>MO1</code> إلى <code>MO14</code>:<ul><li><strong>الشبكة الرئيسية</strong> التمريرات المفتاحية (حجم الصناعة) × التمريرات الحاسمة (الفعالية)، من MO1 إلى MO6: تكفي كثرة التمريرات المفتاحية لنيل « bonne »، لأن التمريرات الحاسمة تتوقف أيضًا على إنهاء الزملاء؛</li><li><strong>التهديد على المرمى</strong>: MO7 للتهديد المزدوج تمريرات مفتاحية + xG (excellente)، وMO8 (بوزن 0.8) للاعب « التسعة ونصف »؛</li><li><strong>تجاوز الخصم بالكرة</strong>: تكافئ MO9 المراوغة الناجحة، وتعاقب MO10 (بوزن 0.7) من « يحاول كثيرًا وينجح قليلًا »، وتمنح MO11 (0.8) وMO12 تقدير faible لمن لا يصنع ولا يخترق؛</li><li><strong>التغطية</strong>: MO13 وMO14 (بوزن 0.4).</li></ul>وكما في الوسط الدفاعي، تشترط قواعد « bonne » الثانوية (MO8 وMO9) مستوى متوسطًا من التمريرات المفتاحية حفاظًا على الرتابة. العوامل الافتراضية للمحرك."
+    },
+    "symbols": {}
+  },
+  "tests/scouting/test_knowledge_editor.py": {
+    "summary": {
+      "fr": "Tests de l'éditeur des bases de connaissances (38 cas une fois paramétrés) : rédacteur TOML, dépôt de fichiers, cas d'utilisation, routes HTTP <code>/editeur</code> et explication de la note dans la trace.",
+      "en": "Tests of the knowledge-base editor (38 cases once parametrised): TOML writer, file repository, use case, <code>/editeur</code> HTTP routes and the score explanation in the trace.",
+      "ar": "اختبارات محرر قواعد المعرفة (38 حالة بعد التوسيع بالمعاملات): كاتب TOML، ومستودع الملفات، وحالة الاستخدام، ومسارات HTTP <code>/editeur</code>، وشرح الدرجة في الأثر."
+    },
+    "details": {
+      "fr": "Chaque test travaille sur une copie privée et modifiable des bases livrées (fixture <code>kb</code>), jamais sur le paquet. Ce qui est vérifié :<ul><li><strong>rédacteur</strong> : aller-retour exact <code>tomllib.loads(dumps(doc)) == doc</code> sur chacun des 19 fichiers livrés, mise en page, échappements, clés <code>None</code> omises, rejet de <code>inf</code> et des types inconnus, <code>leading_comments</code> ;</li><li><strong>dépôt</strong> : six chemins hors du répertoire refusés, validation dans le bac à sable avec erreurs localisées sans chemin temporaire ni <code>\\</code>, disque intact après un refus, fins de ligne CRLF conservées, suppressions sauvegardées ;</li><li><strong>cas d'utilisation</strong> : en-tête conservé, sauvegarde dans <code>.backups/</code>, caches rafraîchis (les paramètres du terme <code>jeune</code> de <code>age</code> changent aussitôt), ajout puis retrait d'un poste <code>libero</code>, suppressions protégées, lecture seule ;</li><li><strong>API</strong> : métadonnées de <code>GET /editeur</code>, lecture, validation, enregistrement refusé (422), création et suppression de poste, 403 en lecture seule, 404 pour un fichier absent, texte et document candidats renvoyés avec un refus ;</li><li><strong>explication</strong> : <code>explications_sorties</code> de l'aptitude (méthode <code>centroid</code>, valeur égale à l'aptitude, coins des termes échantillonnés exactement) et <code>poids</code> de chaque règle déclenchée.</li></ul>",
+      "en": "Every test works on a private, writable copy of the packaged bases (fixture <code>kb</code>), never on the package. What is checked:<ul><li><strong>writer</strong>: exact round trip <code>tomllib.loads(dumps(doc)) == doc</code> on each of the 19 packaged files, layout, escaping, <code>None</code> keys omitted, rejection of <code>inf</code> and unknown types, <code>leading_comments</code>;</li><li><strong>repository</strong>: six paths outside the directory rejected, sandbox validation with located errors containing neither the temporary path nor <code>\\</code>, disk untouched after a rejection, CRLF line endings kept, deletions backed up;</li><li><strong>use case</strong>: header kept, backup in <code>.backups/</code>, caches refreshed (the parameters of the <code>jeune</code> term of <code>age</code> change immediately), adding then removing a <code>libero</code> position, protected deletions, read-only mode;</li><li><strong>API</strong>: <code>GET /editeur</code> metadata, reading, validation, rejected save (422), position creation and deletion, 403 in read-only mode, 404 for a missing file, candidate text and document returned with a rejection;</li><li><strong>explanation</strong>: <code>explications_sorties</code> of the aptitude (method <code>centroid</code>, value equal to the aptitude, term corners sampled exactly) and the <code>poids</code> of every fired rule.</li></ul>",
+      "ar": "يعمل كل اختبار على نسخة خاصة قابلة للتعديل من القواعد المرفقة (التجهيزة <code>kb</code>)، ولا يمسّ الحزمة أبدًا. ما يُتحقَّق منه:<ul><li><strong>الكاتب</strong>: الذهاب والإياب الدقيق <code>tomllib.loads(dumps(doc)) == doc</code> على كل واحد من الملفات الـ19 المرفقة، والتنسيق، والتهريب، وحذف مفاتيح <code>None</code>، ورفض <code>inf</code> والأنواع المجهولة، و<code>leading_comments</code>؛</li><li><strong>المستودع</strong>: رفض ستة مسارات خارج المجلد، والتحقق في البيئة المعزولة مع أخطاء محددة الموضع لا تحوي المسار المؤقت ولا <code>\\</code>، وبقاء القرص سليمًا بعد الرفض، والحفاظ على نهايات الأسطر CRLF، وحفظ نسخة احتياطية عند الحذف؛</li><li><strong>حالة الاستخدام</strong>: الإبقاء على الترويسة، والنسخة الاحتياطية في <code>.backups/</code>، وتحديث الذاكرات المؤقتة (تتغير معاملات الحدّ <code>jeune</code> للمتغير <code>age</code> فورًا)، وإضافة مركز <code>libero</code> ثم إزالته، والحذف المحمي، ووضع القراءة فقط؛</li><li><strong>واجهة البرمجة</strong>: بيانات <code>GET /editeur</code> الوصفية، والقراءة، والتحقق، ورفض الحفظ (422)، وإنشاء مركز وحذفه، و403 في وضع القراءة فقط، و404 لملف غائب، وإعادة النص والمستند المرشَّحين مع الرفض؛</li><li><strong>الشرح</strong>: <code>explications_sorties</code> للملاءمة (الطريقة <code>centroid</code>، وقيمة مساوية للملاءمة، وأخذ عينات زوايا الحدود بدقة) و<code>poids</code> لكل قاعدة مُفعَّلة.</li></ul>"
+    },
+    "symbols": {
+      "PACKAGED": {
+        "fr": "Répertoire des bases livrées avec le paquet (<code>default_knowledge_dir()</code>) : source de la copie <code>kb</code> et des fichiers du test d'aller-retour.",
+        "en": "Directory of the bases shipped with the package (<code>default_knowledge_dir()</code>): source of the <code>kb</code> copy and of the round-trip test files.",
+        "ar": "مجلد القواعد المرفقة بالحزمة (<code>default_knowledge_dir()</code>): مصدر النسخة <code>kb</code> وملفات اختبار الذهاب والإياب."
+      },
+      "kb": {
+        "fr": "Fixture : copie privée et modifiable des bases livrées dans <code>tmp_path/knowledge</code> (sans fichiers cachés ni <code>__pycache__</code>).",
+        "en": "Fixture: private, writable copy of the packaged bases in <code>tmp_path/knowledge</code> (without hidden files or <code>__pycache__</code>).",
+        "ar": "تجهيزة: نسخة خاصة قابلة للتعديل من القواعد المرفقة في <code>tmp_path/knowledge</code> (دون الملفات المخفية ولا <code>__pycache__</code>)."
+      },
+      "test_writer_round_trips_every_packaged_base": {
+        "fr": "Paramétré sur chaque <code>.toml</code> livré (19 cas) : <code>dumps</code> puis <code>tomllib.loads</code> redonne exactement le même document.",
+        "en": "Parametrised over every packaged <code>.toml</code> (19 cases): <code>dumps</code> then <code>tomllib.loads</code> gives back exactly the same document.",
+        "ar": "موسَّع بالمعاملات على كل ملف <code>.toml</code> مرفق (19 حالة): <code>dumps</code> ثم <code>tomllib.loads</code> يعيدان المستند نفسه تمامًا."
+      },
+      "test_writer_layout_quoting_and_rejections": {
+        "fr": "Vérifie les en-têtes <code>[system]</code>, <code>[[variables]]</code>, <code>[variables.terms]</code>, les termes en tables en ligne, l'omission des <code>None</code>, l'échappement des guillemets et barres obliques inverses, le rejet de <code>inf</code> (<code>ValueError</code>) et d'un objet quelconque (<code>TypeError</code>), et <code>leading_comments</code>.",
+        "en": "Checks the <code>[system]</code>, <code>[[variables]]</code>, <code>[variables.terms]</code> headers, terms as inline tables, omission of <code>None</code>, escaping of quotes and backslashes, rejection of <code>inf</code> (<code>ValueError</code>) and of an arbitrary object (<code>TypeError</code>), and <code>leading_comments</code>.",
+        "ar": "يتحقق من الترويسات <code>[system]</code> و<code>[[variables]]</code> و<code>[variables.terms]</code>، ومن كتابة الحدود جداولَ في سطر، وحذف <code>None</code>، وتهريب علامات الاقتباس والشرطات المائلة العكسية، ورفض <code>inf</code> (<code>ValueError</code>) وأي كائن عشوائي (<code>TypeError</code>)، ومن <code>leading_comments</code>."
+      },
+      "test_repository_rejects_paths_outside_the_knowledge_dir": {
+        "fr": "Paramétré sur six chemins (<code>../x.toml</code>, chemin absolu, <code>.backups/x.toml</code>, <code>x.txt</code>, vide, <code>a/../b.toml</code>) : <code>normalise</code> lève <code>InvalidKnowledgePathError</code>.",
+        "en": "Parametrised over six paths (<code>../x.toml</code>, absolute path, <code>.backups/x.toml</code>, <code>x.txt</code>, empty, <code>a/../b.toml</code>): <code>normalise</code> raises <code>InvalidKnowledgePathError</code>.",
+        "ar": "موسَّع بالمعاملات على ستة مسارات (<code>../x.toml</code>، ومسار مطلق، و<code>.backups/x.toml</code>، و<code>x.txt</code>، ومسار فارغ، و<code>a/../b.toml</code>): يرفع <code>normalise</code> الخطأ <code>InvalidKnowledgePathError</code>."
+      },
+      "test_check_reports_located_errors_and_writes_nothing": {
+        "fr": "Un terme inconnu (<code>superbe</code>) puis un TOML cassé sont refusés par <code>check</code> avec un message qui cite l'erreur sans le chemin du bac à sable ; le fichier sur disque est inchangé.",
+        "en": "An unknown term (<code>superbe</code>) then broken TOML are rejected by <code>check</code> with a message that quotes the error without the sandbox path; the file on disk is unchanged.",
+        "ar": "يرفض <code>check</code> حدًّا لغويًا مجهولًا (<code>superbe</code>) ثم ملف TOML معطوبًا برسالة تذكر الخطأ دون مسار البيئة المعزولة؛ ويبقى الملف على القرص دون تغيير."
+      },
+      "test_saving_a_document_keeps_the_header_backs_up_and_refreshes": {
+        "fr": "Modifie le terme <code>jeune</code> de <code>age</code> (22, 25 → 21, 24) en mode document : l'en-tête commenté est gardé, une sauvegarde <code>.bak</code> apparaît et le service voit aussitôt les nouveaux paramètres.",
+        "en": "Changes the <code>jeune</code> term of <code>age</code> (22, 25 → 21, 24) in document mode: the commented header is kept, a <code>.bak</code> backup appears and the service immediately sees the new parameters.",
+        "ar": "يعدّل الحدّ <code>jeune</code> للمتغير <code>age</code> (22، 25 ← 21، 24) في وضع المستند: تبقى الترويسة المعلَّقة، وتظهر نسخة احتياطية <code>.bak</code>، وترى الخدمةُ المعاملات الجديدة فورًا."
+      },
+      "test_invalid_change_is_refused_and_disk_untouched": {
+        "fr": "Un poste pointant vers une étape inexistante est refusé, tout comme un enregistrement sans texte ni document ; le catalogue sur disque reste intact.",
+        "en": "A position pointing to a non-existent stage is rejected, as is a save with neither text nor document; the catalogue on disk stays intact.",
+        "ar": "يُرفض مركز يشير إلى مرحلة غير موجودة، كما يُرفض حفظ بلا نص ولا مستند؛ ويبقى الفهرس على القرص سليمًا."
+      },
+      "test_add_and_remove_a_position": {
+        "fr": "Ajoute le poste <code>libero</code> : <code>technique/libero.toml</code> est créé, le pipeline commence par <code>technique_libero</code> ; doublon et code invalide sont refusés ; après retrait, le poste disparaît mais son fichier reste.",
+        "en": "Adds the <code>libero</code> position: <code>technique/libero.toml</code> is created and the pipeline starts with <code>technique_libero</code>; a duplicate and an invalid code are rejected; after removal the position is gone but its file remains.",
+        "ar": "يضيف المركز <code>libero</code>: يُنشأ <code>technique/libero.toml</code> ويبدأ خط المعالجة بـ<code>technique_libero</code>؛ ويُرفض التكرار والرمز غير الصالح؛ وبعد الإزالة يختفي المركز ويبقى ملفه."
+      },
+      "test_delete_protects_used_and_essential_files": {
+        "fr": "<code>variables.toml</code> (indispensable) et <code>profil/commun.toml</code> (utilisé) ne peuvent pas être supprimés ; un brouillon enregistré puis supprimé disparaît bien.",
+        "en": "<code>variables.toml</code> (essential) and <code>profil/commun.toml</code> (in use) cannot be deleted; a draft saved then deleted does disappear.",
+        "ar": "لا يمكن حذف <code>variables.toml</code> (لا غنى عنه) ولا <code>profil/commun.toml</code> (مستعمَل)؛ أما المسودة التي تُحفظ ثم تُحذف فتختفي فعلًا."
+      },
+      "test_read_only_mode_forbids_every_write": {
+        "fr": "En lecture seule, lire reste possible mais <code>save</code> et <code>add_position</code> lèvent <code>ReadOnlyKnowledgeError</code> ; <code>FUZZYSCOUT_READ_ONLY=oui</code> active le mode.",
+        "en": "In read-only mode reading still works but <code>save</code> and <code>add_position</code> raise <code>ReadOnlyKnowledgeError</code>; <code>FUZZYSCOUT_READ_ONLY=oui</code> turns the mode on.",
+        "ar": "في وضع القراءة فقط تبقى القراءة ممكنة، لكن <code>save</code> و<code>add_position</code> يرفعان <code>ReadOnlyKnowledgeError</code>؛ ويفعّل <code>FUZZYSCOUT_READ_ONLY=oui</code> هذا الوضع."
+      },
+      "client": {
+        "fr": "Fixture : client de test FastAPI sur une application construite avec la copie <code>kb</code> (ignorée si FastAPI n'est pas installé).",
+        "en": "Fixture: FastAPI test client on an application built on the <code>kb</code> copy (skipped when FastAPI is not installed).",
+        "ar": "تجهيزة: عميل اختبار FastAPI على تطبيق مبني فوق النسخة <code>kb</code> (يُتجاوَز إن لم تكن FastAPI مثبَّتة)."
+      },
+      "test_api_editor_endpoints": {
+        "fr": "Parcours complet de l'API : types et usages des fichiers, formes et options dans <code>GET /editeur</code>, lecture d'un fichier, validation d'un poids 0.9, enregistrement refusé (422) d'une règle au terme inconnu, chemin hors répertoire refusé, création, puis suppression du poste <code>libero</code> et de son fichier.",
+        "en": "Full API walkthrough: file kinds and usages, shapes and options in <code>GET /editeur</code>, reading a file, validating a weight of 0.9, rejected save (422) of a rule with an unknown term, path outside the directory refused, creation then deletion of the <code>libero</code> position and its file.",
+        "ar": "مسار كامل عبر واجهة البرمجة: أنواع الملفات واستعمالاتها، والأشكال والخيارات في <code>GET /editeur</code>، وقراءة ملف، والتحقق من وزن 0.9، ورفض الحفظ (422) لقاعدة بحدّ مجهول، ورفض مسار خارج المجلد، ثم إنشاء المركز <code>libero</code> وحذفه هو وملفه."
+      },
+      "test_api_read_only_answers_403": {
+        "fr": "Avec <code>read_only=True</code>, <code>GET /editeur</code> annonce <code>lecture_seule</code> et un <code>PUT</code> répond 403.",
+        "en": "With <code>read_only=True</code>, <code>GET /editeur</code> reports <code>lecture_seule</code> and a <code>PUT</code> answers 403.",
+        "ar": "مع <code>read_only=True</code> يعلن <code>GET /editeur</code> عن <code>lecture_seule</code>، ويُرَدّ على <code>PUT</code> بالرمز 403."
+      },
+      "test_evaluation_trace_explains_how_each_score_is_computed": {
+        "fr": "Trace de P036 au poste attaquant : <code>explications_sorties</code> de l'aptitude utilise <code>centroid</code>, sa valeur égale l'aptitude, l'univers est [0, 100], les points sont triés et incluent les coins 25 et 45 ; chaque règle déclenchée a un <code>poids</code>.",
+        "en": "Trace of P036 as a striker: the aptitude's <code>explications_sorties</code> uses <code>centroid</code>, its value equals the aptitude, the universe is [0, 100], the points are sorted and include the corners 25 and 45; every fired rule has a <code>poids</code>.",
+        "ar": "أثر اللاعب P036 في مركز المهاجم: تستعمل <code>explications_sorties</code> للملاءمة الطريقة <code>centroid</code>، وقيمتها تساوي الملاءمة، والمجال [0, 100]، والنقاط مرتَّبة وتشمل الزاويتين 25 و45؛ ولكل قاعدة مُفعَّلة <code>poids</code>."
+      },
+      "test_errors_are_located_with_forward_slashes": {
+        "fr": "Un terme mal orthographié (<code>elevé</code>) produit un message qui nomme <code>technique/attaquant.toml</code> sans aucune barre oblique inverse, même sous Windows.",
+        "en": "A misspelt term (<code>elevé</code>) produces a message that names <code>technique/attaquant.toml</code> with no backslash at all, even on Windows.",
+        "ar": "ينتج حدّ لغوي مكتوب خطأً (<code>elevé</code>) رسالةً تذكر <code>technique/attaquant.toml</code> دون أي شرطة مائلة عكسية، حتى على Windows."
+      },
+      "test_line_endings_are_kept_and_deletions_backed_up": {
+        "fr": "Un fichier en CRLF reste en CRLF après enregistrement (sans <code>\\r\\r</code>) ; un brouillon supprimé laisse une sauvegarde dans <code>.backups/technique/</code>.",
+        "en": "A CRLF file stays CRLF after saving (no <code>\\r\\r</code>); a deleted draft leaves a backup in <code>.backups/technique/</code>.",
+        "ar": "يبقى الملف ذو النهايات CRLF كذلك بعد الحفظ (دون <code>\\r\\r</code>)؛ وتترك المسودة المحذوفة نسخة احتياطية في <code>.backups/technique/</code>."
+      },
+      "test_api_missing_file_is_404_and_rejections_keep_the_candidate": {
+        "fr": "Un fichier absent répond 404 ; une validation refusée (422) renvoie le texte et le document candidats, sauf quand le TOML lui-même est illisible.",
+        "en": "A missing file answers 404; a rejected validation (422) returns the candidate text and document, except when the TOML itself is unreadable.",
+        "ar": "يُرَدّ على الملف الغائب بالرمز 404؛ ويعيد التحقق المرفوض (422) النص والمستند المرشَّحين، إلا إذا تعذرت قراءة TOML نفسه."
+      },
+      "test_api_position_edge_cases": {
+        "fr": "Cas limites de l'API des postes : supprimer un poste inexistant répond <code>404</code> (comme toute ressource inconnue), et <code>\"etapes\": []</code> se comporte comme l'absence d'étapes — la technique est créée depuis le modèle et le fichier <code>technique/libero.toml</code> est renvoyé dans <code>fichiers_crees</code>.",
+        "en": "Edge cases of the positions API: deleting an unknown position answers <code>404</code> (like any unknown resource), and <code>\"etapes\": []</code> behaves like no stages at all — the technique is created from the template and <code>technique/libero.toml</code> is returned in <code>fichiers_crees</code>.",
+        "ar": "حالات حدّية في واجهة المراكز: حذف مركز غير موجود يُرجع <code>404</code> (كأي مورد مجهول)، و<code>\"etapes\": []</code> يُعامَل كغياب المراحل — فتُنشأ المرحلة التقنية من النموذج ويُعاد الملف <code>technique/libero.toml</code> ضمن <code>fichiers_crees</code>."
+      }
+    }
+  }
+}

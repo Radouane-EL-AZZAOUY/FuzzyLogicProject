@@ -1,0 +1,41 @@
+id,nom,poste,vitesse_max_kmh,temps_30m_s,sprints_p90,vitesse_changement_ms2,distance_deplacement_m,temps_reaction_s,tacles_p90,tacles_reussis_pct,fautes_p90
+P001,Jonas Tazi,arriere_gauche,36.1,3.87..4.11,28,4.4..5.4,10.3,0.25,3.71,82,0.6
+P002,Ayoub Haddad,arriere_gauche,31.6,4.43,16,2.6,8.2,0.33,3.29,73,1.3
+P003,Driss Ouazzani,arriere_gauche,moyenne,4.38,17,3.9,9.3,0.30,2.51,59..71,1.7
+P004,Younes Kone,arriere_gauche,31.1,4.54,18,3.9,moyenne,0.29,2.23,74,1.1
+P005,Idris Diallo,arriere_gauche,34.0,moyen,21,4.8,10.6,0.26,3.41,74,1.0
+P006,Walid Benjelloun,arriere_gauche,34.5,4.25,28,3.9,9.1,0.29,3.78,79,1.5
+P007,Driss El Amrani,arriere_gauche,35.1,3.96..4.20,22..28,5.4,11.3,0.24,1.36,63,2.1
+P008,Tiago Slaoui,arriere_gauche,32.6,4.19..4.43,20,3.3,9.0,0.29,2.81..3.61,moyen,1.5
+P009,Soufiane Bakkali,arriere_gauche,33.1,4.23,moyen,1.5,6.4,0.36,1.93,73,1.0..1.6
+P010,Rachid Costa,arriere_gauche,34.2,4.16,19,4.5,10.9,0.25,2.39,60,1.4..2.0
+P011,Soufiane Belkadi,arriere_gauche,31.2,4.47,13,faible,8.1,0.32,2.60,61,1.8
+P012,Sofiane Ndiaye,arriere_gauche,31.6,4.35,9,2.8,8.6,0.33,moyen,faible,2.0
+P013,Reda Ouazzani,arriere_gauche,34.7,4.12,17,4.8,10.9,0.23..0.29,3.62,68..80,1.3
+P014,Karim Diallo,arriere_gauche,33.1..34.7,4.26,22..28,4.7,10.2,0.29,3.66,62..74,0.7..1.3
+P015,Nassim Diallo,arriere_gauche,31.9,moyen,17,3.2,7.5..8.9,0.32,2.05,58..70,1.7
+P016,Driss Traoré,arriere_gauche,31.1,4.40,7..13,3.9,9.7,0.26,2.77,eleve,1.2
+P017,Adam Dubois,arriere_gauche,moyenne,moyen,10,3.2,9.3,0.28..0.34,2.00,71,moyen
+P018,Mateo Berrada,arriere_gauche,31.8,4.39,14,3.1,9.1,0.30,3.24,61..73,moyen
+P019,Moussa Ouazzani,arriere_gauche,rapide,4.11,18..24,4.0,9.8,0.27,3.00,57,1.9..2.5
+P020,Samir Slaoui,arriere_gauche,34.6,4.05..4.29,23..29,5.3,10.7,0.23,3.91,73,1.2
+P021,Driss Benjelloun,arriere_gauche,31.6,4.44,15,3.4,moyenne,0.29,2.13,56,1.7
+P022,Malik Dubois,arriere_gauche,35.3..36.9,3.98,27,5.4,11.0,0.22,3.14,81..93,0.7
+P023,Nabil Fassi,arriere_gauche,35.2,court,17,3.7,9.2,0.31,moyen,moyen,1.4
+P024,Idris Belkadi,arriere_gauche,34.3,4.10,24,5.7,11.2..12.6,court,3.30,73,faible
+P025,Reda Belkadi,arriere_gauche,33.3,moyen,17..23,4.2,moyenne,0.26,3.48,77,1.0
+P026,Rachid El Amrani,arriere_gauche,moyenne,moyen,19,3.6,moyenne,0.30,moyen,70,1.7
+P027,Noah Kettani,arriere_gauche,34.0,moyen,16..22,3.7..4.7,9.7,0.22..0.28,moyen,71,1.2
+P028,Samir Ndiaye,arriere_gauche,35.6,4.11,25..31,4.8,10.8,0.24,2.47,59..71,1.7
+P029,Ilias Ziani,arriere_gauche,32.3,4.39,moyen,4.0,8.6,0.30,1.36,54,2.2
+P030,Driss Saidi,arriere_gauche,31.9,4.44,moyen,2.4,courte,0.31..0.37,moyen,68,1.5
+P031,Walid Diallo,arriere_gauche,33.0,4.32,18,3.7..4.7,10.1,0.26,2.50,59,eleve
+P032,Oussama Ouazzani,arriere_gauche,35.6,4.08,27,4.0..5.0,9.5,0.27,moyen,65,1.1..1.7
+P033,Soufiane Lambert,arriere_gauche,35.4,4.18,25,3.9,9.0..10.4,0.29,3.37,65,1.1
+P034,Hicham Moreno,arriere_gauche,31.4,4.30..4.54,9,3.6,9.9,0.29,1.62,52..64,2.2
+P035,Elias Slaoui,arriere_gauche,34.9,moyen,15,4.7,10.0,0.25,3.40,74,moyen
+P036,Rachid Haddad,arriere_gauche,33.4,4.11..4.35,22,3.9..4.9,9.5,0.25..0.31,1.54..2.34,73,1.6
+P037,Ilyes Rami,arriere_gauche,31.6,4.44,20,5.1,10.2,0.24,1.18,62,2.1
+P038,Hamza Ndiaye,arriere_gauche,34.3,4.21,26,3.8..4.8,10.7,0.28,moyen,66,1.5
+P039,Reda Sefrioui,arriere_gauche,31.4..33.0,4.33,10,4.8,10.4,0.24,1.72..2.52,60..72,1.8
+P040,Walid Hajji,arriere_gauche,31.5,4.34,moyen,4.2,10.5,0.26,4.01,eleve,0.6..1.2

@@ -18,6 +18,8 @@ class Settings:
     observations_csv: Path | None = None
     """Observations of the « commande Scout » system (see ``docs/10-commande-scout.md``)."""
     log_level: str = "INFO"
+    read_only: bool = False
+    """Forbid every change of the knowledge bases through the editor (API / web UI)."""
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -30,6 +32,8 @@ class Settings:
             players_csv=Path(players) if players else None,
             observations_csv=Path(observations) if observations else None,
             log_level=source.get(f"{ENV_PREFIX}LOG_LEVEL", "INFO").strip().upper() or "INFO",
+            read_only=source.get(f"{ENV_PREFIX}READ_ONLY", "").strip().lower()
+            in {"1", "true", "yes", "oui", "on"},
         )
 
     def with_overrides(
@@ -45,4 +49,5 @@ class Settings:
                 Path(observations_csv) if observations_csv else self.observations_csv
             ),
             log_level=self.log_level,
+            read_only=self.read_only,
         )

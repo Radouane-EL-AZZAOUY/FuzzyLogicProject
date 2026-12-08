@@ -6,6 +6,10 @@ caché ``q`` (0 = faible, 1 = excellent), ce qui permet de vérifier que le syst
 retrouve bien les meilleurs profils. Exécution reproductible (graine fixe) :
 
     python scripts/generate_sample_players.py [chemin_de_sortie.csv]
+
+Les postes ajoutés après la première version (latéral, milieu défensif, milieu offensif)
+sont tirés APRÈS les 40 joueurs d'origine, avec leur propre flux pseudo-aléatoire
+(``EXTENSION_SEED``) : les lignes P001 à P040 restent identiques octet pour octet.
 """
 
 from __future__ import annotations
@@ -16,6 +20,8 @@ import sys
 from pathlib import Path
 
 SEED = 2024
+EXTENSION_SEED = 2026
+"""Graine du flux des postes ajoutés ensuite (voir ``EXTENSION_COUNTS``)."""
 DEFAULT_OUTPUT = (
     Path(__file__).resolve().parents[1] / "src" / "fuzzyscout" / "data" / "joueurs_exemple.csv"
 )
@@ -187,6 +193,49 @@ PROFILES: dict[str, dict[str, tuple[float, float, float]]] = {
         "dribbles_p90": (0.2, 1.0, 0.2),
         "dribbles_reussis_pct": (40, 60, 5),
     },
+    "lateral": {
+        "tacles_p90": (1.2, 3.8, 0.4),
+        "interceptions_p90": (0.7, 2.1, 0.25),
+        "passes_progressives_p90": (2.5, 8.0, 0.6),
+        "passes_decisives_p90": (0.03, 0.38, 0.05),
+        "passes_cles_p90": (0.5, 1.9, 0.25),
+        "precision_passes_pct": (74, 88, 2.5),
+        "dribbles_p90": (0.6, 2.4, 0.3),
+        "dribbles_reussis_pct": (42, 64, 5),
+        "buts_p90": (0.0, 0.1, 0.03),
+        "xg_p90": (0.02, 0.1, 0.03),
+        "vitesse_max_kmh": (32.0, 35.8, 0.6),
+        "distance_km_p90": (10.4, 12.3, 0.35),
+    },
+    "milieu_defensif": {
+        "interceptions_p90": (1.2, 3.4, 0.3),
+        "tacles_p90": (1.6, 4.0, 0.4),
+        "duels_aeriens_pct": (46, 70, 4),
+        "precision_passes_pct": (78, 92, 2),
+        "passes_progressives_p90": (3.0, 8.5, 0.6),
+        "passes_cles_p90": (0.4, 1.4, 0.2),
+        "buts_p90": (0.0, 0.1, 0.03),
+        "xg_p90": (0.02, 0.1, 0.03),
+        "dribbles_p90": (0.5, 1.6, 0.3),
+        "vitesse_max_kmh": (30.0, 33.5, 0.7),
+        "distance_km_p90": (10.4, 12.2, 0.35),
+    },
+    "milieu_offensif": {
+        "passes_cles_p90": (1.0, 3.6, 0.3),
+        "passes_decisives_p90": (0.08, 0.45, 0.05),
+        "dribbles_p90": (1.5, 4.5, 0.4),
+        "dribbles_reussis_pct": (44, 68, 4),
+        "xg_p90": (0.08, 0.4, 0.05),
+        "buts_p90": (0.06, 0.45, 0.06),
+        "tirs_cadres_pct": (30, 52, 5),
+        "precision_passes_pct": (74, 88, 2.5),
+        "passes_progressives_p90": (3.0, 8.0, 0.6),
+        "tacles_p90": (0.6, 1.6, 0.3),
+        "interceptions_p90": (0.4, 1.2, 0.2),
+        "duels_aeriens_pct": (35, 52, 5),
+        "vitesse_max_kmh": (31.0, 34.5, 0.6),
+        "distance_km_p90": (10.2, 12.0, 0.35),
+    },
     "gardien": {
         "arrets_pct": (62, 80, 2),
         "buts_encaisses_p90": (1.8, 0.7, 0.15),
@@ -201,6 +250,9 @@ HEIGHT_RANGE: dict[str, tuple[int, int]] = {
     "milieu_central": (172, 188),
     "defenseur_central": (182, 196),
     "gardien": (183, 197),
+    "lateral": (170, 184),
+    "milieu_defensif": (178, 192),
+    "milieu_offensif": (168, 182),
 }
 
 COUNTS: dict[str, int] = {
@@ -210,6 +262,12 @@ COUNTS: dict[str, int] = {
     "ailier": 8,
     "attaquant": 9,
 }
+EXTENSION_COUNTS: dict[str, int] = {
+    "lateral": 4,
+    "milieu_defensif": 3,
+    "milieu_offensif": 3,
+}
+"""Postes ajoutés ensuite : joueurs P041 et suivants, tirés avec ``EXTENSION_SEED``."""
 
 COLUMNS = [
     "id",
@@ -285,16 +343,20 @@ def _player_row(rng: random.Random, identifier: str, position: str, name: str) -
     return row
 
 
-def generate(output: Path, seed: int = SEED) -> int:
+def generate(output: Path, seed: int = SEED, extension_seed: int = EXTENSION_SEED) -> int:
     rng = random.Random(seed)
     names = [f"{f} {n}" for f in FIRST_NAMES for n in LAST_NAMES]
     rng.shuffle(names)
     rows: list[dict[str, object]] = []
     index = 0
-    for position, count in COUNTS.items():
-        for _ in range(count):
-            index += 1
-            rows.append(_player_row(rng, f"P{index:03d}", position, names.pop()))
+    # Le second flux ne consomme rien du premier : ajouter des postes ne modifie pas les
+    # joueurs déjà publiés (les noms continuent d'être pris dans la même liste mélangée).
+    batches = ((rng, COUNTS), (random.Random(extension_seed), EXTENSION_COUNTS))
+    for stream, counts in batches:
+        for position, count in counts.items():
+            for _ in range(count):
+                index += 1
+                rows.append(_player_row(stream, f"P{index:03d}", position, names.pop()))
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=COLUMNS)

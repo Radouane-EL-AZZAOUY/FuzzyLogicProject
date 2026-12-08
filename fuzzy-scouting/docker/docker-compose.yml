@@ -8,6 +8,10 @@ services:
       - "8000:8000"
     environment:
       FUZZYSCOUT_LOG_LEVEL: INFO
+      # Les bases embarquées dans l'image ne sont pas modifiables : l'éditeur (onglet
+      # Connaissances, API /editeur) est en lecture seule. Pour éditer, montez un dossier de
+      # bases modifiable, pointez FUZZYSCOUT_KNOWLEDGE_DIR dessus et mettez cette valeur à 0.
+      FUZZYSCOUT_READ_ONLY: "1"
       # Pour utiliser vos propres données / bases de connaissances, montez-les et
       # pointez ces variables dessus :
       # FUZZYSCOUT_PLAYERS_CSV: /data/joueurs.csv

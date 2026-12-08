@@ -3,9 +3,11 @@
 from fuzzyscout.domain.command import CommandEvaluation, CommandRanking
 from fuzzyscout.domain.errors import (
     DataSourceError,
+    KnowledgeEditError,
     MissingAttributesError,
     PlayerNotFoundError,
     PositionNotFoundError,
+    ReadOnlyKnowledgeError,
     ScoutingError,
 )
 from fuzzyscout.domain.evaluation import (
@@ -18,6 +20,8 @@ from fuzzyscout.domain.evaluator import evaluate_player
 from fuzzyscout.domain.filters import RankingFilters
 from fuzzyscout.domain.player import Player
 from fuzzyscout.domain.ports import (
+    KnowledgeFile,
+    KnowledgeRepository,
     ObservationRepository,
     PipelineProvider,
     PlayerRepository,
@@ -29,6 +33,9 @@ __all__ = [
     "CommandEvaluation",
     "CommandRanking",
     "DataSourceError",
+    "KnowledgeEditError",
+    "KnowledgeFile",
+    "KnowledgeRepository",
     "MissingAttributesError",
     "ObservationRepository",
     "PipelineProvider",
@@ -42,6 +49,7 @@ __all__ = [
     "RankingEntry",
     "RankingFilters",
     "RankingReport",
+    "ReadOnlyKnowledgeError",
     "ScoutingError",
     "SkippedPlayer",
     "evaluate_player",

@@ -52,7 +52,8 @@ connaissances, systèmes formels, inférence) et en constitue une extension natu
 
 ## 1.4 Périmètre
 
-**Inclus** : cinq postes (gardien, défenseur central, milieu central, ailier, attaquant) ; un
+**Inclus** : huit postes (gardien, défenseur central, latéral, milieu défensif, milieu central,
+milieu offensif, ailier, attaquant) ; un
 format de données CSV documenté ; une CLI ; une API HTTP ; une base de connaissances complète et
 validée ; un jeu de données synthétique de démonstration ; documentation et tests.
 

@@ -1,0 +1,77 @@
+# Apport offensif de l'arrière gauche : volume et précision des centres, progression du jeu,
+# et usage du pied gauche (un gaucher centre dans sa course ; un droitier doit rentrer).
+
+[system]
+name = "offensive_arriere_gauche"
+description = "Apport offensif d'un arrière gauche"
+
+[[inputs]]
+ref = "centres_p90"
+[[inputs]]
+ref = "centres_reussis_pct"
+[[inputs]]
+ref = "passes_progressives_p90"
+[[inputs]]
+ref = "pied_gauche_pct"
+
+[[outputs]]
+ref = "apport_offensif"
+
+[[rules]]
+id = "O1"
+text = "SI centres_p90 EST eleve ET centres_reussis_pct EST bon ALORS apport_offensif EST excellente"
+description = "Centreur prolifique et précis"
+
+[[rules]]
+id = "O2"
+text = "SI centres_p90 EST eleve ET centres_reussis_pct EST moyen ALORS apport_offensif EST bonne"
+
+[[rules]]
+id = "O3"
+text = "SI centres_p90 EST eleve ET centres_reussis_pct EST faible ALORS apport_offensif EST moyenne"
+description = "Centre beaucoup, trouve peu de partenaires"
+
+[[rules]]
+id = "O4"
+text = "SI centres_p90 EST moyen ET centres_reussis_pct EST bon ALORS apport_offensif EST bonne"
+
+[[rules]]
+id = "O5"
+text = "SI centres_p90 EST moyen ET centres_reussis_pct EST moyen ALORS apport_offensif EST moyenne"
+
+[[rules]]
+id = "O6"
+text = "SI centres_p90 EST moyen ET centres_reussis_pct EST faible ALORS apport_offensif EST faible"
+weight = 0.8
+
+[[rules]]
+id = "O7"
+text = "SI centres_p90 EST faible ET passes_progressives_p90 EST eleve ALORS apport_offensif EST moyenne"
+description = "Latéral de relance : déborde peu mais fait avancer le jeu"
+
+[[rules]]
+id = "O8"
+text = "SI centres_p90 EST faible ET passes_progressives_p90 N'EST PAS eleve ALORS apport_offensif EST faible"
+
+[[rules]]
+id = "O9"
+text = "SI passes_progressives_p90 EST eleve ET centres_p90 N'EST PAS faible ALORS apport_offensif EST bonne"
+weight = 0.8
+description = "Fait progresser le jeu en plus de déborder"
+
+[[rules]]
+id = "O10"
+text = "SI pied_gauche_pct EST eleve ET centres_reussis_pct EST bon ALORS apport_offensif EST excellente"
+weight = 0.7
+description = "Vrai gaucher : centre dans sa course, sans contrôle orienté"
+
+[[rules]]
+id = "O11"
+text = "SI pied_gauche_pct EST faible ET centres_p90 N'EST PAS faible ALORS apport_offensif EST moyenne"
+weight = 0.7
+description = "Droitier côté gauche : doit rentrer sur son pied, centre moins naturel"
+
+[[rules]]
+id = "O12"
+text = "SI passes_progressives_p90 EST faible ET centres_reussis_pct EST faible ALORS apport_offensif EST faible"
+weight = 0.8
