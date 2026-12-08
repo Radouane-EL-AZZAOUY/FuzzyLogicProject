@@ -1,0 +1,104 @@
+# Technique du milieu défensif (sentinelle) : récupération (interceptions, tacles),
+# protection de la défense (duels aériens) et relance sûre puis vers l'avant
+# (précision, passes progressives).
+
+[system]
+name = "technique_milieu_defensif"
+description = "Score technique d'un milieu défensif"
+
+[[inputs]]
+ref = "interceptions_p90"
+[[inputs]]
+ref = "tacles_p90"
+[[inputs]]
+ref = "duels_aeriens_pct"
+[[inputs]]
+ref = "precision_passes_pct"
+[[inputs]]
+ref = "passes_progressives_p90"
+
+[[outputs]]
+ref = "technique"
+
+# --- grille principale : interceptions (lecture du jeu) × tacles (impact au duel)
+
+[[rules]]
+id = "MD1"
+text = "SI interceptions_p90 EST eleve ET tacles_p90 EST eleve ALORS technique EST excellente"
+description = "Sentinelle : récupère tout ce qui passe devant la défense"
+
+[[rules]]
+id = "MD2"
+text = "SI interceptions_p90 EST eleve ET tacles_p90 N'EST PAS eleve ALORS technique EST bonne"
+description = "Lit le jeu et coupe les lignes de passe sans se jeter"
+
+[[rules]]
+id = "MD3"
+text = "SI interceptions_p90 EST moyen ET tacles_p90 EST eleve ALORS technique EST bonne"
+
+[[rules]]
+id = "MD4"
+text = "SI interceptions_p90 EST moyen ET tacles_p90 N'EST PAS eleve ALORS technique EST moyenne"
+
+[[rules]]
+id = "MD5"
+text = "SI interceptions_p90 EST faible ET tacles_p90 EST eleve ALORS technique EST moyenne"
+description = "Va au duel mais anticipe peu"
+
+[[rules]]
+id = "MD6"
+text = "SI interceptions_p90 EST faible ET tacles_p90 N'EST PAS eleve ALORS technique EST faible"
+description = "Récupère trop peu de ballons pour tenir le rôle de sentinelle"
+
+[[rules]]
+id = "MD7"
+text = "SI tacles_p90 EST faible ET interceptions_p90 N'EST PAS eleve ALORS technique EST faible"
+weight = 0.5
+description = "Fuit le duel : rôle défensif incomplet"
+
+# --- relance : sûreté et verticalité
+
+[[rules]]
+id = "MD8"
+text = "SI precision_passes_pct EST bonne ET passes_progressives_p90 EST eleve ET interceptions_p90 N'EST PAS faible ALORS technique EST excellente"
+description = "Récupère puis oriente le jeu vers l'avant (« regista »)"
+
+[[rules]]
+id = "MD9"
+text = "SI precision_passes_pct EST bonne ET interceptions_p90 EST moyen ALORS technique EST bonne"
+weight = 0.8
+description = "Relance sûre : compense une récupération seulement correcte"
+
+[[rules]]
+id = "MD10"
+text = "SI precision_passes_pct EST faible ET interceptions_p90 N'EST PAS eleve ALORS technique EST faible"
+weight = 0.8
+description = "Pertes de balle devant sa propre défense"
+
+# --- protection aérienne
+
+[[rules]]
+id = "MD11"
+text = "SI duels_aeriens_pct EST eleve ET interceptions_p90 EST moyen ALORS technique EST bonne"
+weight = 0.7
+description = "Protège la défense dans les airs et sur les seconds ballons"
+
+[[rules]]
+id = "MD12"
+text = "SI duels_aeriens_pct EST faible ET tacles_p90 EST faible ALORS technique EST faible"
+weight = 0.7
+description = "Perd ses duels au sol comme dans les airs"
+
+# --- couverture
+
+[[rules]]
+id = "MD13"
+text = "SI interceptions_p90 EST moyen ALORS technique EST moyenne"
+weight = 0.4
+description = "Règle de couverture"
+
+[[rules]]
+id = "MD14"
+text = "SI interceptions_p90 EST faible ALORS technique EST faible"
+weight = 0.4
+description = "Règle de couverture"

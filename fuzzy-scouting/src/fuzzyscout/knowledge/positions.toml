@@ -2,6 +2,7 @@
 # Chaque poste chaîne des bases de connaissances (étapes) ; les sorties d'une étape
 # alimentent les suivantes. La dernière étape produit la variable finale « aptitude ».
 # Ajouter un poste = ajouter une entrée ici (et, si besoin, un fichier technique/<poste>.toml).
+# Ordre : du but vers l'attaque ; un 4-3-3 ou un 4-2-3-1 se compose avec ces huit postes.
 
 [[positions]]
 code = "gardien"
@@ -26,11 +27,44 @@ stages = [
 ]
 
 [[positions]]
+code = "lateral"
+label = "Latéral (droit / gauche)"
+description = "Défense du couloir (tacles, interceptions), soutien offensif (passes progressives, passes décisives), vitesse et volume de course."
+stages = [
+  "technique/lateral.toml",
+  "physique/couloir.toml",
+  "profil/commun.toml",
+  "aptitude/commun.toml",
+]
+
+[[positions]]
+code = "milieu_defensif"
+label = "Milieu défensif (sentinelle)"
+description = "Récupération (interceptions, tacles), protection aérienne, relance sûre et progressive."
+stages = [
+  "technique/milieu_defensif.toml",
+  "physique/joueur_de_champ.toml",
+  "profil/commun.toml",
+  "aptitude/commun.toml",
+]
+
+[[positions]]
 code = "milieu_central"
 label = "Milieu central"
 description = "Précision et progression du jeu, création, récupération."
 stages = [
   "technique/milieu_central.toml",
+  "physique/joueur_de_champ.toml",
+  "profil/commun.toml",
+  "aptitude/commun.toml",
+]
+
+[[positions]]
+code = "milieu_offensif"
+label = "Milieu offensif (meneur de jeu, n°10)"
+description = "Création d'occasions (passes clés, passes décisives), dribble et menace de but (xG)."
+stages = [
+  "technique/milieu_offensif.toml",
   "physique/joueur_de_champ.toml",
   "profil/commun.toml",
   "aptitude/commun.toml",

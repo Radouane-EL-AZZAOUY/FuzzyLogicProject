@@ -1,0 +1,58 @@
+# Physique des joueurs de couloir (latéraux) : vitesse de pointe pour couvrir la profondeur
+# et volume de course pour répéter les allers-retours sur tout le couloir.
+# Grille complète 3 × 3 : la base conclut en tout point de l'espace d'entrée.
+
+[system]
+name = "physique_couloir"
+description = "Score physique d'un joueur de couloir"
+
+[[inputs]]
+ref = "vitesse_max_kmh"
+[[inputs]]
+ref = "distance_km_p90"
+
+[[outputs]]
+ref = "physique"
+
+[[rules]]
+id = "PC1"
+text = "SI vitesse_max_kmh EST rapide ET distance_km_p90 EST elevee ALORS physique EST excellente"
+description = "Rapide et infatigable : couvre tout le couloir"
+
+[[rules]]
+id = "PC2"
+text = "SI vitesse_max_kmh EST rapide ET distance_km_p90 EST moyenne ALORS physique EST bonne"
+
+[[rules]]
+id = "PC3"
+text = "SI vitesse_max_kmh EST rapide ET distance_km_p90 EST faible ALORS physique EST moyenne"
+description = "Explosif mais ne répète pas les efforts"
+
+[[rules]]
+id = "PC4"
+text = "SI vitesse_max_kmh EST moyenne ET distance_km_p90 EST elevee ALORS physique EST bonne"
+description = "Gros volume de course, vitesse correcte"
+
+[[rules]]
+id = "PC5"
+text = "SI vitesse_max_kmh EST moyenne ET distance_km_p90 EST moyenne ALORS physique EST moyenne"
+
+[[rules]]
+id = "PC6"
+text = "SI vitesse_max_kmh EST moyenne ET distance_km_p90 EST faible ALORS physique EST faible"
+weight = 0.8
+
+[[rules]]
+id = "PC7"
+text = "SI vitesse_max_kmh EST lente ET distance_km_p90 EST elevee ALORS physique EST moyenne"
+description = "Volume de course, mais exposé dans son dos face à un ailier rapide"
+
+[[rules]]
+id = "PC8"
+text = "SI vitesse_max_kmh EST lente ET distance_km_p90 EST moyenne ALORS physique EST faible"
+weight = 0.8
+
+[[rules]]
+id = "PC9"
+text = "SI vitesse_max_kmh EST lente ET distance_km_p90 EST faible ALORS physique EST faible"
+description = "Ni vitesse ni volume : profil inadapté au couloir"

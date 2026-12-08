@@ -6,6 +6,7 @@ same evaluation in exactly the same way.
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -22,12 +23,16 @@ from fuzzyengine import (
     RuleActivation,
     Syntax,
 )
+from fuzzyengine.defuzzification import DEFUZZIFIERS
 from fuzzyengine.explanation import (
     explain_activations,
     explain_conclusions,
     explain_inputs,
     indent,
 )
+from fuzzyengine.membership import MEMBERSHIP_REGISTRY
+from fuzzyengine.operators import AGGREGATIONS, IMPLICATIONS, OPERATOR_FAMILIES
+from fuzzyscout.application.edit_knowledge import EditableFile, KnowledgeDocument
 from fuzzyscout.application.scouting_service import KnowledgeSummary
 from fuzzyscout.domain.command import HIGHEST_LEVEL, CommandEvaluation, CommandRanking
 from fuzzyscout.domain.evaluation import PlayerEvaluation, RankingReport
@@ -65,6 +70,7 @@ def activation_to_dict(activation: RuleActivation, syntax: Syntax = FRENCH) -> d
         "id": rule.identifier,
         "force": round(activation.strength, 4),
         "verite_antecedent": round(activation.antecedent_truth, 4),
+        "poids": rule.weight,
         "regle": rule.render(syntax),
         "description": rule.description,
         "atomes": [
@@ -115,6 +121,29 @@ def stage_to_dict(stage: EvaluationResult, limit: int | None = 5) -> dict[str, A
             for k, terms in stage.fuzzified_outputs.items()
         },
         "avertissements": list(stage.warnings),
+        "explications_sorties": {
+            name: output_distribution_to_dict(stage, name) for name in stage.distributions
+        },
+    }
+
+
+def output_distribution_to_dict(
+    stage: EvaluationResult, name: str, samples: int = 101
+) -> dict[str, Any]:
+    """The aggregated output set of ``name`` sampled for drawing (exact corners included),
+    with the crisp value the defuzzifier extracted from it: how the score is computed."""
+    distribution = stage.distributions[name]
+    universe = distribution.variable.universe
+    lo, hi = universe.lower, universe.upper
+    xs = {lo + (hi - lo) * k / (samples - 1) for k in range(samples)}
+    for term in distribution.variable.terms:
+        xs.update(p for p in term.membership.parameters() if lo <= p <= hi)
+    points = [[round(x, 4), round(distribution.membership(x), 4)] for x in sorted(xs)]
+    return {
+        "methode": stage.defuzzifier,
+        "valeur": round(stage.outputs[name], 4),
+        "univers": [lo, hi],
+        "points": points,
     }
 
 
@@ -122,9 +151,9 @@ def evaluation_to_dict(evaluation: PlayerEvaluation, include_trace: bool = False
     data: dict[str, Any] = {
         "joueur": player_to_dict(evaluation.player),
         "poste": evaluation.position.code,
-        "aptitude": round(evaluation.aptitude, 2),
+        "aptitude": round(evaluation.aptitude, 4),
         "aptitude_label": evaluation.aptitude_label,
-        "scores": {k: round(v, 2) for k, v in evaluation.scores.items()},
+        "scores": {k: round(v, 4) for k, v in evaluation.scores.items()},
         "labels": evaluation.labels,
         "avertissements": list(evaluation.warnings),
     }
@@ -308,6 +337,56 @@ def command_ranking_to_dict(report: CommandRanking) -> dict[str, Any]:
 
 
 # --- text ---------------------------------------------------------------------
+
+
+_PARAM_LABELS = {"mean": "moyenne", "value": "valeur"}
+RULE_KEYWORDS = (
+    "SI",
+    "ALORS",
+    "ET",
+    "OU",
+    "NON",
+    "EST",
+    "N'EST PAS",
+    "très",
+    "assez",
+    "plutôt",
+    "extrêmement",
+)
+
+
+def editor_to_dict(
+    files: Iterable[EditableFile], read_only: bool, directory: str
+) -> dict[str, Any]:
+    """Metadata of the knowledge-base editor: files, shapes, operator options, keywords."""
+    return {
+        "lecture_seule": read_only,
+        "repertoire": directory,
+        "fichiers": [
+            {
+                "chemin": f.file.path,
+                "type": f.file.kind,
+                "taille": f.file.size,
+                "postes": list(f.positions),
+            }
+            for f in files
+        ],
+        "formes": {
+            kind: [_PARAM_LABELS.get(name, name) for name in inspect.signature(cls).parameters]
+            for kind, cls in MEMBERSHIP_REGISTRY.items()
+        },
+        "options": {
+            "operators": list(OPERATOR_FAMILIES),
+            "implication": list(IMPLICATIONS),
+            "aggregation": list(AGGREGATIONS),
+            "defuzzifier": list(DEFUZZIFIERS),
+        },
+        "mots_cles": list(RULE_KEYWORDS),
+    }
+
+
+def knowledge_document_to_dict(doc: KnowledgeDocument) -> dict[str, Any]:
+    return {"chemin": doc.path, "type": doc.kind, "texte": doc.text, "document": doc.document}
 
 
 def _fmt(value: float | None, digits: int = 1) -> str:

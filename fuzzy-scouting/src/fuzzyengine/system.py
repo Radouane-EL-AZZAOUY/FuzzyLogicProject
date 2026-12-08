@@ -18,7 +18,12 @@ from dataclasses import dataclass, field
 from fuzzyengine.defuzzification import Centroid, Defuzzifier
 from fuzzyengine.exceptions import DefinitionError
 from fuzzyengine.fuzzification import Fuzzifier
-from fuzzyengine.inference import InferenceMethod, MamdaniInference, RuleActivation
+from fuzzyengine.inference import (
+    InferenceMethod,
+    MamdaniInference,
+    OutputDistribution,
+    RuleActivation,
+)
 from fuzzyengine.observations import Observation
 from fuzzyengine.rules import Rule, RuleBase
 from fuzzyengine.variables import LinguisticVariable
@@ -42,6 +47,10 @@ class EvaluationResult:
     """Every input as it was used: precise value, interval, category or degrees."""
     conclusions: dict[str, dict[str, float]] = field(default_factory=dict)
     """Degree to which the rules concluded each output term (before defuzzification)."""
+    distributions: dict[str, OutputDistribution] = field(default_factory=dict)
+    """Aggregated fuzzy output set of every output (what the defuzzifier summarised)."""
+    defuzzifier: str = ""
+    """Name of the defuzzification method used (``centroid``, ``bisector``, ``mom``...)."""
 
     def fired_rules(self, minimum_strength: float = 0.0) -> list[RuleActivation]:
         """Activations with strength above ``minimum_strength``, strongest first."""
@@ -128,6 +137,8 @@ class FuzzySystem:
             warnings=tuple(warnings),
             observations=fuzzified.observations,
             conclusions=conclusions,
+            distributions={name: outcome.distributions[name] for name in self.outputs},
+            defuzzifier=self.defuzzifier.name,
         )
 
 

@@ -96,6 +96,7 @@ class FiredRuleOut(BaseModel):
     id: str
     force: float
     verite_antecedent: float
+    poids: float = 1.0
     regle: str
     description: str
     atomes: list[AtomOut]
@@ -113,6 +114,16 @@ class ObservationOut(BaseModel):
     degres: dict[str, float] | None = None
 
 
+class OutputExplanationOut(BaseModel):
+    """How a stage's score is obtained: the aggregated output set (sampled) and the crisp
+    value the defuzzifier (`methode`: centroid, bisector or mom) extracted from it."""
+
+    methode: str
+    valeur: float
+    univers: list[float]
+    points: list[list[float]]
+
+
 class StageOut(BaseModel):
     systeme: str
     entrees: dict[str, float]
@@ -125,6 +136,7 @@ class StageOut(BaseModel):
     sorties: dict[str, float]
     sorties_floues: dict[str, dict[str, float]]
     avertissements: list[str]
+    explications_sorties: dict[str, OutputExplanationOut] = {}
 
 
 class EvaluationOut(BaseModel):
@@ -300,6 +312,72 @@ class CommandOut(BaseModel):
 
 class ErrorOut(BaseModel):
     detail: str
+
+
+# --------------------------------------------------------------------- knowledge editor
+
+
+class EditorFileOut(BaseModel):
+    chemin: str
+    type: str = Field(..., description="bibliotheque, catalogue, etape ou commande")
+    taille: int
+    postes: list[str]
+
+
+class EditorOut(BaseModel):
+    lecture_seule: bool
+    repertoire: str
+    fichiers: list[EditorFileOut]
+    formes: dict[str, list[str]]
+    options: dict[str, list[str]]
+    mots_cles: list[str]
+
+
+class KnowledgeDocumentOut(BaseModel):
+    chemin: str
+    type: str
+    texte: str
+    document: dict[str, Any]
+
+
+class KnowledgeChangeIn(BaseModel):
+    """Exactly one of `texte` (raw TOML) or `document` (structured, as returned by GET)."""
+
+    texte: str | None = None
+    document: dict[str, Any] | None = None
+
+
+class KnowledgeCheckIn(KnowledgeChangeIn):
+    chemin: str = Field(..., min_length=1, description="ex. `technique/attaquant.toml`")
+
+
+class KnowledgeCheckOut(BaseModel):
+    valide: bool
+    texte: str
+    document: dict[str, Any]
+
+
+class PositionCreateIn(BaseModel):
+    model_config = STRICT_INPUT
+
+    code: str = Field(..., min_length=1, description="ex. `lateral`")
+    libelle: str = Field(..., min_length=1)
+    description: str = ""
+    etapes: list[str] | None = Field(
+        None,
+        description="Fichiers d'étapes existants ; absent, null ou [] = technique créée depuis "
+        "`modele`, suivie des étapes communes.",
+    )
+    modele: str = "technique/milieu_central.toml"
+
+
+class PositionCreatedOut(BaseModel):
+    poste: PositionOut
+    fichiers_crees: list[str]
+
+
+class DeletedOut(BaseModel):
+    supprime: str
 
 
 def as_model(model: type[M], data: dict[str, Any]) -> M:

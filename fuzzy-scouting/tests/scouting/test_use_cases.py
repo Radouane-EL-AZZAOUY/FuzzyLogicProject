@@ -76,7 +76,10 @@ def test_validate_knowledge_summarises_every_position(memory_service: ScoutingSe
     assert {s.position.code for s in summaries} == {
         "gardien",
         "defenseur_central",
+        "lateral",
+        "milieu_defensif",
         "milieu_central",
+        "milieu_offensif",
         "ailier",
         "attaquant",
     }
@@ -86,10 +89,37 @@ def test_validate_knowledge_summarises_every_position(memory_service: ScoutingSe
 
 def test_sample_dataset_rankings_are_consistent(sample_service: ScoutingService) -> None:
     """On the synthetic dataset, natural-position players should dominate their own ranking."""
-    for code in ("attaquant", "gardien", "milieu_central"):
+    for code in (
+        "attaquant",
+        "gardien",
+        "milieu_central",
+        "lateral",
+        "milieu_defensif",
+        "milieu_offensif",
+    ):
         report = sample_service.rank(RankingRequest(code, limit=3))
         assert report.ranked == 3
         assert all(e.evaluation.player.position == code for e in report.entries[:1])
     goalkeepers = sample_service.rank(RankingRequest("gardien"))
     assert all(e.evaluation.player.position == "gardien" for e in goalkeepers.entries)
     assert len(goalkeepers.skipped) == len(sample_service.players()) - goalkeepers.ranked
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("lateral", {"P041", "P042", "P043", "P044"}),
+        ("milieu_defensif", {"P045", "P046", "P047"}),
+        ("milieu_offensif", {"P048", "P049", "P050"}),
+    ],
+)
+def test_sample_dataset_has_natural_players_for_the_added_positions(
+    sample_service: ScoutingService, code: str, expected: set[str]
+) -> None:
+    natural = sample_service.rank(RankingRequest(code, RankingFilters(natural_position_only=True)))
+    assert {e.evaluation.player.identifier for e in natural.entries} == expected
+    assert natural.candidates == len(sample_service.players())
+    assert all("poste naturel" in s.reason for s in natural.skipped)
+    # Every outfield player has the statistics these pipelines need; goalkeepers do not.
+    everyone = sample_service.rank(RankingRequest(code))
+    assert {s.player.position for s in everyone.skipped} == {"gardien"}

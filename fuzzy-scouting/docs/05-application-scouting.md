@@ -27,7 +27,7 @@ l'inférence et produisent des exclusions motivées.
 | `RankingFilters` | Contraintes nettes : `max_age`, `max_market_value`, `min_minutes`, `natural_position_only`, `nationality` | `rejection_reason(player, position)` renvoie la raison ou `None` |
 | `PlayerEvaluation` | Résultat : scores intermédiaires et final, libellés, trace complète (`PipelineResult`) | `aptitude` = sortie de la dernière étape |
 | `RankingReport` | Entrées classées (`rank`, évaluation) + joueurs exclus avec raison + filtres appliqués | ordre décroissant d'aptitude, puis nom |
-| Ports | `PlayerRepository`, `PositionCatalog`, `PipelineProvider` (`Protocol`) | implémentés par l'infrastructure |
+| Ports | `PlayerRepository`, `PositionCatalog`, `PipelineProvider`, `ObservationRepository`, `KnowledgeRepository` (`Protocol`) | implémentés par l'infrastructure (CSV, TOML, fichiers des bases éditables) |
 
 Service de domaine `evaluate_player(player, position, pipeline)` : vérifie la présence des
 statistiques requises (`MissingAttributesError` sinon), exécute le pipeline et construit la
@@ -47,24 +47,28 @@ Séparateur `,` ou `;`, virgule décimale acceptée, BOM UTF-8 toléré (exports
 | `blessures_jours` | jours | 0-200 | profil |
 | `valeur_marche_meur` | M€ | — | filtre `--max-value` |
 | `contrat_mois_restants` | mois | — | information |
-| `buts_p90`, `xg_p90` | /90 | 0-1,5 | attaquant, ailier |
-| `passes_decisives_p90` | /90 | 0-1 | ailier |
+| `buts_p90`, `xg_p90` | /90 | 0-1,5 | attaquant, ailier (buts), milieu offensif (xG) |
+| `passes_decisives_p90` | /90 | 0-1 | ailier, latéral, milieu offensif |
 | `tirs_cadres_pct` | % | 0-100 | attaquant |
-| `passes_cles_p90` | /90 | 0-4 | attaquant, milieu |
-| `precision_passes_pct` | % | 50-100 | milieu, défenseur, gardien |
-| `passes_progressives_p90` | /90 | 0-12 | milieu |
-| `dribbles_p90`, `dribbles_reussis_pct` | /90, % | 0-8, 0-100 | ailier |
-| `tacles_p90`, `interceptions_p90` | /90 | 0-6, 0-5 | défenseur, milieu |
-| `duels_aeriens_pct` | % | 0-100 | défenseur, physique |
-| `vitesse_max_kmh`, `distance_km_p90` | km/h, km | 25-38, 7-14 | physique (joueurs de champ) |
+| `passes_cles_p90` | /90 | 0-4 | attaquant, milieu central, milieu offensif |
+| `precision_passes_pct` | % | 50-100 | milieux central et défensif, défenseur, gardien |
+| `passes_progressives_p90` | /90 | 0-12 | milieux central et défensif, latéral |
+| `dribbles_p90`, `dribbles_reussis_pct` | /90, % | 0-8, 0-100 | ailier, milieu offensif |
+| `tacles_p90`, `interceptions_p90` | /90 | 0-6, 0-5 | défenseur, latéral, milieu défensif, milieu central (interceptions) |
+| `duels_aeriens_pct` | % | 0-100 | défenseur, milieu défensif, physique |
+| `vitesse_max_kmh`, `distance_km_p90` | km/h, km | 25-38, 7-14 | physique (joueurs de champ, couloir) |
 | `arrets_pct`, `buts_encaisses_p90`, `sorties_aeriennes_p90` | %, /90, /90 | 50-90, 0-3, 0-3 | gardien |
 
 Les valeurs hors univers sont ramenées à la borne avec un avertissement conservé dans le rapport.
 
-**Jeu de données de démonstration** : `src/fuzzyscout/data/joueurs_exemple.csv`, 40 joueurs
+**Jeu de données de démonstration** : `src/fuzzyscout/data/joueurs_exemple.csv`, 50 joueurs
 **synthétiques** (noms et clubs fictifs) générés par `scripts/generate_sample_players.py` avec une
 graine fixe ; chaque joueur a un facteur de qualité caché, ce qui permet de vérifier que le système
-retrouve les meilleurs profils.
+retrouve les meilleurs profils. Répartition par poste naturel : 6 gardiens, 8 défenseurs centraux,
+4 latéraux, 3 milieux défensifs, 9 milieux centraux, 3 milieux offensifs, 8 ailiers, 9 attaquants.
+Les joueurs P041 à P050 (latéraux, milieux défensifs et offensifs) sont tirés après les 40
+premiers avec leur propre graine (`EXTENSION_SEED`), de sorte que P001 à P040 sont restés
+identiques à l'octet près lors de l'ajout de ces postes.
 
 ## 5.4 Postes et pipelines
 
@@ -72,9 +76,16 @@ retrouve les meilleurs profils.
 |---|---|---|---|---|
 | `gardien` | `technique/gardien` : arrêts, buts encaissés, jeu au pied | `physique/gardien` : taille, sorties aériennes | `profil/commun` | `aptitude/commun` |
 | `defenseur_central` | `technique/defenseur_central` : duels aériens, interceptions, tacles, relance | `physique/joueur_de_champ` | idem | idem |
+| `lateral` | `technique/lateral` : tacles, interceptions, passes progressives, passes décisives | `physique/couloir` : vitesse de pointe, volume de course | idem | idem |
+| `milieu_defensif` | `technique/milieu_defensif` : interceptions, tacles, duels aériens, précision, passes progressives | `physique/joueur_de_champ` | idem | idem |
 | `milieu_central` | `technique/milieu_central` : précision, passes progressives, passes clés, interceptions | idem | idem | idem |
+| `milieu_offensif` | `technique/milieu_offensif` : passes clés, passes décisives, dribbles tentés/réussis, xG | `physique/joueur_de_champ` | idem | idem |
 | `ailier` | `technique/ailier` : dribbles tentés/réussis, passes décisives, buts | idem | idem | idem |
 | `attaquant` | `technique/attaquant` : buts, xG, tirs cadrés, passes clés | idem | idem | idem |
+
+Les huit postes composent un effectif en 4-3-3 ou en 4-2-3-1. Le latéral droit et le latéral
+gauche forment un seul poste : le jeu de données n'a pas de colonne « pied fort » qui permettrait
+de les distinguer.
 
 Chaque étape produit un score sur `[0, 100]` lu avec les mêmes termes :
 `faible` (trapèze 0-0-25-45), `moyenne` (triangle 30-50-70), `bonne` (triangle 55-70-85),
@@ -153,11 +164,21 @@ S16 SI technique EST bonne ET physique EST excellente ET profil EST faible ALORS
 |---|---|---|
 | `technique/ailier` | 13 | Percussion (volume × réussite des dribbles) et contribution décisive (passes décisives, buts) ; « tente beaucoup, réussit peu » est pénalisé |
 | `technique/milieu_central` | 12 | Sécurité (précision) × projection (passes progressives) ; création (passes clés) et récupération (interceptions) valorisées ; « sûr mais sans projection » = moyen |
+| `technique/lateral` | 15 | Grille tacles (défense du couloir) × passes progressives (projection) ; interceptions et passes décisives (indicateur des centres) en bonus ; « piston offensif fragile » et « défenseur pur » = moyen |
+| `technique/milieu_defensif` | 14 | Grille interceptions (lecture du jeu) × tacles (impact au duel) ; relance sûre et verticale (« regista ») en bonus, pertes de balle et duels perdus pénalisés |
+| `technique/milieu_offensif` | 14 | Grille passes clés (volume de création) × passes décisives ; double menace avec les xG ; dribble réussi valorisé, « tente beaucoup, réussit peu » pénalisé |
 | `technique/defenseur_central` | 14 | Domination aérienne × lecture du jeu (interceptions, tacles) ; la relance (précision) est un bonus |
 | `technique/gardien` | 11 | Taux d'arrêts × buts encaissés (un gardien très sollicité derrière une défense exposée n'est pas pénalisé outre mesure) ; jeu au pied en bonus |
 | `physique/joueur_de_champ` | 12 | Vitesse de pointe × volume de course ; présence aérienne et taille en complément |
+| `physique/couloir` | 9 | Grille complète vitesse de pointe × volume de course (latéral) : la lenteur pèse davantage que pour les autres joueurs de champ |
 | `physique/gardien` | 8 | Taille × sorties aériennes |
 | `profil/commun` | 12 | Jeune titulaire disponible = excellent ; vétéran peu utilisé ou blessé = faible ; blessures lourdes = faible quel que soit l'âge |
+
+Dans les trois bases ajoutées (latéral, milieux défensif et offensif), les règles secondaires qui
+concluent « bonne » ne s'appliquent qu'à un niveau intermédiaire de la statistique clé (par exemple
+MD9 : `precision_passes_pct EST bonne ET interceptions_p90 EST moyen`) : appliquées aux meilleurs,
+elles tireraient le centroïde de « excellente » vers « bonne ». Les tests vérifient la monotonie de
+l'aptitude dans les statistiques clés de chacun de ces postes.
 
 Le texte intégral de chaque règle est dans `src/fuzzyscout/knowledge/`, et `fuzzyscout validate`
 affiche le nombre de règles et les entrées requises de chaque poste.
@@ -188,7 +209,11 @@ un candidat absent du fichier ou de faire varier une statistique pour voir l'eff
   `mom` ou `bisector` pour l'étape finale.
 - `duels_aeriens_pct` intervient à la fois dans la technique du défenseur central et dans le
   score physique commun : c'est voulu (le jeu aérien est une qualité technique *et* athlétique),
-  mais cela donne à cette statistique un poids double pour ce poste.
+  mais cela donne à cette statistique un poids double pour ce poste. Il en va de même pour le
+  milieu défensif.
+- Le latéral droit et le latéral gauche ne sont pas distingués (pas de pied fort dans les
+  données) ; les passes décisives servent d'indicateur des centres réussis, faute de statistique
+  de centres.
 - La règle S15 (profil et physique faibles ⇒ aptitude faible) est volontairement neutralisée
   quand la technique est excellente, afin de rester cohérente avec S2/S3 (« la technique
   domine ») ; une revue de cohérence des règles accompagne chaque évolution de la base.

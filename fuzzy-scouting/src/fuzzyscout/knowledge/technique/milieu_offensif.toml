@@ -1,0 +1,101 @@
+# Technique du milieu offensif (meneur de jeu, n°10) : création d'occasions (passes clés,
+# passes décisives), élimination balle au pied (dribbles tentés et réussis) et menace de but
+# (xG).
+
+[system]
+name = "technique_milieu_offensif"
+description = "Score technique d'un milieu offensif"
+
+[[inputs]]
+ref = "passes_cles_p90"
+[[inputs]]
+ref = "passes_decisives_p90"
+[[inputs]]
+ref = "dribbles_p90"
+[[inputs]]
+ref = "dribbles_reussis_pct"
+[[inputs]]
+ref = "xg_p90"
+
+[[outputs]]
+ref = "technique"
+
+# --- grille principale : passes clés (volume de création) × passes décisives (efficacité)
+
+[[rules]]
+id = "MO1"
+text = "SI passes_cles_p90 EST eleve ET passes_decisives_p90 EST eleve ALORS technique EST excellente"
+description = "Meneur de jeu décisif : crée beaucoup et fait marquer"
+
+[[rules]]
+id = "MO2"
+text = "SI passes_cles_p90 EST eleve ET passes_decisives_p90 N'EST PAS eleve ALORS technique EST bonne"
+description = "Crée beaucoup ; les passes décisives dépendent aussi de la finition des coéquipiers"
+
+[[rules]]
+id = "MO3"
+text = "SI passes_cles_p90 EST moyen ET passes_decisives_p90 EST eleve ALORS technique EST bonne"
+
+[[rules]]
+id = "MO4"
+text = "SI passes_cles_p90 EST moyen ET passes_decisives_p90 N'EST PAS eleve ALORS technique EST moyenne"
+
+[[rules]]
+id = "MO5"
+text = "SI passes_cles_p90 EST faible ET passes_decisives_p90 EST eleve ALORS technique EST moyenne"
+description = "Passes décisives peu nombreuses en volume : rendement à confirmer"
+
+[[rules]]
+id = "MO6"
+text = "SI passes_cles_p90 EST faible ET passes_decisives_p90 N'EST PAS eleve ALORS technique EST faible"
+description = "Crée trop peu pour un n°10"
+
+# --- menace de but
+
+[[rules]]
+id = "MO7"
+text = "SI passes_cles_p90 EST eleve ET xg_p90 N'EST PAS faible ALORS technique EST excellente"
+description = "Double menace : crée et se présente dans la surface"
+
+[[rules]]
+id = "MO8"
+text = "SI xg_p90 EST eleve ET passes_cles_p90 EST moyen ALORS technique EST bonne"
+weight = 0.8
+description = "Menace de but d'un « neuf et demi » : compense une création moyenne"
+
+# --- élimination balle au pied
+
+[[rules]]
+id = "MO9"
+text = "SI dribbles_p90 EST eleve ET dribbles_reussis_pct EST bon ET passes_cles_p90 EST moyen ALORS technique EST bonne"
+description = "Casse les lignes balle au pied : compense une création moyenne"
+
+[[rules]]
+id = "MO10"
+text = "SI dribbles_p90 EST eleve ET dribbles_reussis_pct EST faible ET passes_cles_p90 N'EST PAS faible ALORS technique EST moyenne"
+weight = 0.7
+description = "Tente beaucoup, réussit peu : pertes de balle dans l'axe"
+
+[[rules]]
+id = "MO11"
+text = "SI dribbles_p90 EST faible ET passes_cles_p90 EST faible ALORS technique EST faible"
+weight = 0.8
+description = "Ni création ni percussion"
+
+[[rules]]
+id = "MO12"
+text = "SI xg_p90 EST faible ET passes_cles_p90 EST faible ET passes_decisives_p90 EST faible ALORS technique EST faible"
+
+# --- couverture
+
+[[rules]]
+id = "MO13"
+text = "SI passes_cles_p90 EST moyen ALORS technique EST moyenne"
+weight = 0.4
+description = "Règle de couverture"
+
+[[rules]]
+id = "MO14"
+text = "SI passes_cles_p90 EST faible ALORS technique EST faible"
+weight = 0.4
+description = "Règle de couverture"

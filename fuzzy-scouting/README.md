@@ -1,7 +1,7 @@
 # Fuzzy Scouting — aide à la décision pour le recrutement de joueurs par logique floue
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-233%20passed-brightgreen.svg)](docs/09-qualite-et-tests.md)
+[![Tests](https://img.shields.io/badge/tests-288%20passed-brightgreen.svg)](docs/09-qualite-et-tests.md)
 [![Coverage](https://img.shields.io/badge/coverage-96%25-brightgreen.svg)](docs/09-qualite-et-tests.md)
 [![Typed](https://img.shields.io/badge/mypy-strict-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -58,8 +58,9 @@ pip install -e ".[api,dev]"       # le cœur n'a aucune dépendance ; [api] = Fa
 fuzzyscout validate
 fuzzyscout positions
 
-# 3. Classer les attaquants du jeu de données d'exemple (40 joueurs synthétiques)
+# 3. Classer les attaquants du jeu de données d'exemple (50 joueurs synthétiques)
 fuzzyscout rank --position attaquant --top 5 --min-minutes 900
+fuzzyscout rank --position lateral --natural-only    # latéraux de métier uniquement
 
 # 4. Évaluer un joueur avec l'explication complète
 fuzzyscout evaluate --position attaquant --player P036 --explain
@@ -84,7 +85,7 @@ Exemple de sortie (`rank`) :
 
 ```
 Classement — Attaquant de pointe (attaquant)
-Candidats : 40 | classés : 8 | exclus : 7
+Candidats : 50 | classés : 5 | exclus : 7
 Filtres : minutes ≥ 900
 
   #  id     nom                    club                   poste        âge     M€   apt.  label       tech  phys  prof
@@ -122,11 +123,12 @@ recrutement, sur <http://127.0.0.1:8000>. Elle est écrite en HTML/CSS/JavaScrip
 | Écran | Usage |
 |---|---|
 | **Recherche** | Choisir un poste, poser les contraintes (budget, âge, temps de jeu, nationalité, poste naturel) ; classement trié par aptitude, liste des exclus avec la raison |
-| **Fiche joueur** | Aptitude et notes technique / physique / profil, puis *pourquoi* : courbes d'appartenance avec la valeur du joueur, degrés obtenus, règles déclenchées et leur force |
+| **Fiche joueur** | Aptitude et notes technique / physique / profil, puis *pourquoi*, **avec toutes les valeurs** : comment les notes alimentent l'aptitude, courbes d'appartenance avec la valeur du joueur et le degré de chaque terme, calcul de la force de chaque règle (min des conditions × poids), puis, pour chaque étape, les termes coupés à la force de leurs règles, la forme agrégée et son centre de gravité = la note |
 | **Comparer** | Jusqu'à trois joueurs côte à côte au même poste (notes et statistiques utilisées par les règles) |
 | **Simulateur** | Curseurs « et si… ? » : évaluer un candidat hors référentiel ou modifier les statistiques d'un joueur, verdict recalculé en direct |
 | **Règles** | Base de connaissances d'un poste en clair (étapes, règles, poids) et vocabulaire flou (courbes de chaque terme) |
 | **Sélection** | Liste de joueurs retenus (conservée dans le navigateur), export CSV |
+| **Connaissances** | **Éditeur de toutes les bases TOML** : variables linguistiques (formes et courbes), postes et leurs étapes, règles de chaque étape, options du système — en formulaire ou en TOML brut ; chaque enregistrement est validé sur la base entière avant d'être écrit, la version précédente est sauvegardée, et les évaluations utilisent aussitôt la nouvelle connaissance (`FUZZYSCOUT_READ_ONLY=1` pour interdire l'édition) |
 
 ## Comment ça marche (en une figure)
 
@@ -141,6 +143,8 @@ flowchart LR
 
 Chaque poste est évalué par un **pipeline** de quatre petits systèmes flous (technique spécifique
 au poste, physique, profil, puis agrégation) : lisible, extensible et sans explosion combinatoire.
+Huit postes couvrent un effectif en 4-3-3 ou 4-2-3-1 : gardien, défenseur central, latéral (droit
+ou gauche), milieu défensif, milieu central, milieu offensif (n°10), ailier et attaquant de pointe.
 
 ## Structure du dépôt
 
@@ -163,7 +167,7 @@ fuzzy-scouting/
 │   │   │                    aptitude/ commande/ (système de commande Scout)
 │   │   └── data/            joueurs_exemple.csv, observations_commande.csv (synthétiques)
 │   └── fuzzyirrigation/     seconde application : contrôleur d'irrigation
-├── tests/                   233 tests (moteur, scouting, irrigation) — couverture 96 %
+├── tests/                   288 tests (moteur, scouting, irrigation, éditeur) — couverture 96 %
 ├── docs/                    documentation détaillée (voir ci-dessous) + ADR
 ├── scripts/                 génération du jeu de données, lanceur Windows (scout.ps1)
 ├── scout.cmd / scout.sh     lanceurs : installation, interface web, tests, porte qualité

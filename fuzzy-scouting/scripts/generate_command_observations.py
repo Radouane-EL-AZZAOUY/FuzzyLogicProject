@@ -64,7 +64,10 @@ IMPRECISE_SHARE = 0.22
 TACKLE_RANGE = {
     "gardien": (0.1, 0.6),
     "defenseur_central": (1.2, 3.6),
+    "lateral": (1.2, 3.8),
+    "milieu_defensif": (1.6, 4.0),
     "milieu_central": (1.2, 3.2),
+    "milieu_offensif": (0.6, 1.6),
     "ailier": (0.8, 2.0),
     "attaquant": (0.3, 1.0),
 }

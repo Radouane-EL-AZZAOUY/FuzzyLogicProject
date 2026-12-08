@@ -21,6 +21,7 @@ def test_positions_command(
 ) -> None:
     code, out, _ = run(capsys, memory_service, "positions")
     assert code == 0 and "attaquant" in out and "Gardien de but" in out
+    assert all(added in out for added in ("lateral", "milieu_defensif", "milieu_offensif"))
 
 
 def test_rank_text_and_json(
@@ -111,3 +112,21 @@ def test_bad_attribute_syntax_is_a_usage_error(
     with pytest.raises(SystemExit) as info:
         main(["evaluate", "--position", "attaquant", "--attr", "buts_p90"], service=memory_service)
     assert info.value.code == 2
+
+
+def test_rank_natural_position_only_on_the_sample_dataset(
+    capsys: pytest.CaptureFixture[str], sample_service: ScoutingService
+) -> None:
+    code, out, _ = run(
+        capsys,
+        sample_service,
+        "rank",
+        "--position",
+        "milieu_defensif",
+        "--natural-only",
+        "--json",
+    )
+    data = json.loads(out)
+    assert code == 0 and data["classes"] == 3 and data["filtres"] == ["poste naturel uniquement"]
+    assert {entry["joueur"]["poste"] for entry in data["classement"]} == {"milieu_defensif"}
+    assert data["classement"][0]["joueur"]["id"] == "P045"
