@@ -1,0 +1,793 @@
+{
+  "src/fuzzyscout/__init__.py": {
+    "summary": {
+      "fr": "Paquet racine de l'application <code>fuzzyscout</code>, outil d'aide à la décision pour le scouting (recrutement) de joueurs de football fondé sur le moteur <code>fuzzyengine</code>. Il n'expose que le numéro de version.",
+      "en": "Root package of the <code>fuzzyscout</code> application, a decision-support tool for football player scouting built on the <code>fuzzyengine</code> engine. It only exposes the version number.",
+      "ar": "الحزمة الجذرية لتطبيق <code>fuzzyscout</code>، وهو أداة لدعم القرار في استكشاف المواهب الكروية مبنية على محرك <code>fuzzyengine</code>. لا تعرض هذه الوحدة سوى رقم الإصدار."
+    },
+    "details": {
+      "fr": "Sa docstring résume les cinq couches de l'architecture hexagonale et la règle selon laquelle les dépendances pointent uniquement vers l'intérieur :<ul><li><code>domain</code> : entités, objets-valeur, ports (interfaces) et règles métier ;</li><li><code>application</code> : cas d'utilisation qui orchestrent le domaine ;</li><li><code>infrastructure</code> : adaptateurs concrets (CSV, TOML, ressources embarquées) ;</li><li><code>interfaces</code> : points d'entrée (CLI, API HTTP, interface web) et présentation ;</li><li><code>bootstrap</code> : racine de composition qui câble les dépendances.</li></ul>Le module n'importe rien : importer le paquet est instantané et sans effet de bord. La constante <code>__version__</code> est lue par <code>interfaces/api/app.py</code>.",
+      "en": "Its docstring summarises the five layers of the hexagonal architecture and the rule that dependencies only point inward:<ul><li><code>domain</code>: entities, value objects, ports (interfaces) and business rules;</li><li><code>application</code>: use cases orchestrating the domain;</li><li><code>infrastructure</code>: concrete adapters (CSV, TOML, packaged resources);</li><li><code>interfaces</code>: entry points (CLI, HTTP API, web UI) and presentation;</li><li><code>bootstrap</code>: composition root wiring the dependencies.</li></ul>The module imports nothing, so importing the package is instantaneous and side-effect free. The <code>__version__</code> constant is read by <code>interfaces/api/app.py</code>.",
+      "ar": "تلخّص سلسلة التوثيق (docstring) الطبقات الخمس للبنية السداسية والقاعدة التي تقضي بأن تتجه الاعتماديات نحو الداخل فقط:<ul><li><code>domain</code>: الكيانات وكائنات القيمة والمنافذ (الواجهات) وقواعد العمل؛</li><li><code>application</code>: حالات الاستخدام التي تنسّق عمل النطاق؛</li><li><code>infrastructure</code>: المُحوِّلات الملموسة (CSV وTOML والموارد المضمّنة في الحزمة)؛</li><li><code>interfaces</code>: نقاط الدخول (سطر الأوامر وواجهة HTTP والواجهة الويب) والعرض؛</li><li><code>bootstrap</code>: جذر التركيب الذي يربط الاعتماديات ببعضها.</li></ul>لا تستورد الوحدة أي شيء، لذا يكون استيراد الحزمة فوريًا وخاليًا من الآثار الجانبية. يقرأ الملف <code>interfaces/api/app.py</code> الثابت <code>__version__</code>."
+    },
+    "symbols": {
+      "__version__": {
+        "fr": "Chaîne de version <code>0.1.0</code> du paquet, identique à celle déclarée dans <code>pyproject.toml</code>. L'API FastAPI la publie comme version OpenAPI et la renvoie dans la réponse du point d'accès <code>/health</code>.",
+        "en": "Version string <code>0.1.0</code> of the package, identical to the one declared in <code>pyproject.toml</code>. The FastAPI app publishes it as the OpenAPI version and returns it from the <code>/health</code> endpoint.",
+        "ar": "سلسلة الإصدار <code>0.1.0</code> الخاصة بالحزمة، وهي مطابقة لتلك المصرَّح بها في <code>pyproject.toml</code>. ينشرها تطبيق FastAPI بوصفها إصدار OpenAPI ويعيدها في استجابة نقطة النهاية <code>/health</code>."
+      }
+    }
+  },
+  "src/fuzzyscout/bootstrap.py": {
+    "summary": {
+      "fr": "Racine de composition de l'application de scouting : seul module autorisé à connaître à la fois la couche application et la couche infrastructure, il construit les adaptateurs concrets à partir des <code>Settings</code> et les injecte dans <code>ScoutingService</code>.",
+      "en": "Composition root of the scouting app: the only module allowed to know both the application and the infrastructure layers, it builds the concrete adapters from <code>Settings</code> and injects them into <code>ScoutingService</code>.",
+      "ar": "جذر التركيب لتطبيق استكشاف المواهب: هو الوحدة الوحيدة المسموح لها بمعرفة طبقة التطبيق وطبقة البنية التحتية معًا، إذ تنشئ المُحوِّلات الملموسة انطلاقًا من <code>Settings</code> وتحقنها في <code>ScoutingService</code>."
+    },
+    "details": {
+      "fr": "Ce module matérialise la règle de dépendance de l'architecture hexagonale :<ul><li><code>domain</code> n'importe que <code>fuzzyengine</code> (bibliothèque pure, sans I/O) ;</li><li><code>application</code> n'importe que <code>domain</code> et ne manipule que des ports ;</li><li><code>infrastructure</code> implémente ces ports ; seul <code>bootstrap</code> branche l'infrastructure sur l'application, si bien que la CLI (<code>interfaces/cli.py</code>) et l'API (<code>interfaces/api/app.py</code>) se contentent d'appeler <code>build_service</code>.</li></ul><code>build_service</code> résout les chemins (réglage ou ressource embarquée via <code>infrastructure.resources</code>), crée <code>CsvPlayerRepository</code>, <code>TomlPositionCatalog</code> (fichier <code>positions.toml</code>) et <code>TomlPipelineProvider</code>. Le système « commande Scout » est optionnel : il n'est assemblé que si le répertoire de connaissances contient un sous-dossier <code>commande/</code>, et son pipeline est transmis sous forme de chargeur paresseux (la méthode liée <code>command_pipeline</code>), chargé et validé au premier usage puis mis en cache par le fournisseur. Les tests peuvent contourner ce module en injectant un <code>ScoutingService</code> construit avec des adaptateurs en mémoire. Enfin, <code>build_service</code> crée l'éditeur des bases <code>EditKnowledge</code> sur un <code>FileKnowledgeRepository</code> du même répertoire (drapeau <code>settings.read_only</code>, emplacement affiché à l'utilisateur) et lui passe la fonction imbriquée <code>refresh</code>, qui vide les caches du fournisseur de pipelines et du catalogue après chaque modification ; l'éditeur est exposé par <code>ScoutingService.editor</code>.",
+      "en": "This module embodies the dependency rule of the hexagonal architecture:<ul><li><code>domain</code> imports only <code>fuzzyengine</code> (a pure library without I/O);</li><li><code>application</code> imports only <code>domain</code> and works with ports only;</li><li><code>infrastructure</code> implements those ports; only <code>bootstrap</code> plugs infrastructure into the application, so the CLI (<code>interfaces/cli.py</code>) and the API (<code>interfaces/api/app.py</code>) simply call <code>build_service</code>.</li></ul><code>build_service</code> resolves the paths (setting or packaged resource via <code>infrastructure.resources</code>) and creates <code>CsvPlayerRepository</code>, <code>TomlPositionCatalog</code> (file <code>positions.toml</code>) and <code>TomlPipelineProvider</code>. The « commande Scout » system is optional: it is assembled only when the knowledge directory contains a <code>commande/</code> sub-folder, and its pipeline is passed as a lazy loader (the bound method <code>command_pipeline</code>), loaded and validated on first use and then cached by the provider. Tests can bypass this module by injecting a <code>ScoutingService</code> built with in-memory adapters. Finally, <code>build_service</code> creates the knowledge-base editor <code>EditKnowledge</code> on a <code>FileKnowledgeRepository</code> of the same directory (flag <code>settings.read_only</code>, location shown to the user) and hands it the nested <code>refresh</code> function, which clears the caches of the pipeline provider and of the catalogue after every change; the editor is exposed as <code>ScoutingService.editor</code>.",
+      "ar": "تجسّد هذه الوحدة قاعدة الاعتماديات في البنية السداسية:<ul><li>لا تستورد طبقة <code>domain</code> سوى <code>fuzzyengine</code> (مكتبة خالصة بلا عمليات إدخال/إخراج)؛</li><li>لا تستورد طبقة <code>application</code> سوى <code>domain</code> ولا تتعامل إلا مع المنافذ؛</li><li>تنفّذ طبقة <code>infrastructure</code> تلك المنافذ، ووحدة <code>bootstrap</code> وحدها تربط البنية التحتية بالتطبيق، فلا يحتاج سطر الأوامر (<code>interfaces/cli.py</code>) ولا الواجهة البرمجية (<code>interfaces/api/app.py</code>) إلا إلى استدعاء <code>build_service</code>.</li></ul>تحدّد الدالة <code>build_service</code> المسارات (من الإعدادات أو من الموارد المضمّنة عبر <code>infrastructure.resources</code>) ثم تنشئ <code>CsvPlayerRepository</code> و<code>TomlPositionCatalog</code> (الملف <code>positions.toml</code>) و<code>TomlPipelineProvider</code>. نظام « commande Scout » اختياري: لا يُركَّب إلا إذا احتوى دليل المعرفة على مجلد فرعي <code>commande/</code>، ويُمرَّر خط المعالجة (pipeline) الخاص به في صورة مُحمِّل كسول (الدالة المرتبطة <code>command_pipeline</code>) يُحمَّل ويُتحقَّق منه عند أول استعمال ثم يخزّنه المزوّد مؤقتًا. يمكن للاختبارات تجاوز هذه الوحدة بحقن <code>ScoutingService</code> مبنيّ بمُحوِّلات في الذاكرة. وأخيرًا تنشئ <code>build_service</code> محرّر قواعد المعرفة <code>EditKnowledge</code> فوق <code>FileKnowledgeRepository</code> للدليل نفسه (مع العلَم <code>settings.read_only</code> والموقع الذي يُعرض على المستخدم)، وتمرّر إليه الدالة المتداخلة <code>refresh</code> التي تُفرغ ذاكرتَي التخزين المؤقت لمزوّد خطوط المعالجة وللفهرس بعد كل تعديل؛ ويُتاح المحرّر عبر <code>ScoutingService.editor</code>."
+    },
+    "symbols": {
+      "POSITIONS_FILE": {
+        "fr": "Nom du fichier catalogue des postes, <code>positions.toml</code>, recherché à la racine du répertoire de connaissances et passé à <code>TomlPositionCatalog</code>.",
+        "en": "Name of the position catalogue file, <code>positions.toml</code>, looked up at the root of the knowledge directory and passed to <code>TomlPositionCatalog</code>.",
+        "ar": "اسم ملف فهرس المراكز، <code>positions.toml</code>، الذي يُبحث عنه في جذر دليل المعرفة ويُمرَّر إلى <code>TomlPositionCatalog</code>."
+      },
+      "configure_logging": {
+        "fr": "Configure la journalisation racine via <code>logging.basicConfig</code> avec le niveau donné (insensible à la casse ; un nom inconnu retombe sur <code>INFO</code>) et le format <code>%(asctime)s %(levelname)s %(name)s: %(message)s</code>. Appelée par la CLI avec <code>--log-level</code> ou <code>settings.log_level</code> ; sans effet si le logger racine a déjà des handlers.",
+        "en": "Configures root logging through <code>logging.basicConfig</code> with the given level (case-insensitive; an unknown name falls back to <code>INFO</code>) and the format <code>%(asctime)s %(levelname)s %(name)s: %(message)s</code>. Called by the CLI with <code>--log-level</code> or <code>settings.log_level</code>; has no effect if the root logger already has handlers.",
+        "ar": "تضبط سجلّ الأحداث الجذري عبر <code>logging.basicConfig</code> بالمستوى المعطى (دون تمييز بين الأحرف الكبيرة والصغيرة؛ ويُستعمل <code>INFO</code> إذا كان الاسم مجهولًا) وبالصيغة <code>%(asctime)s %(levelname)s %(name)s: %(message)s</code>. يستدعيها سطر الأوامر بقيمة <code>--log-level</code> أو <code>settings.log_level</code>، ولا أثر لها إذا كان للمسجّل الجذري معالِجات مسبقًا."
+      },
+      "build_service": {
+        "fr": "Construit et renvoie un <code>ScoutingService</code> entièrement câblé. Utilise <code>Settings.from_env()</code> si aucun réglage n'est fourni, retombe sur le répertoire de connaissances et le CSV de joueurs embarqués, journalise les chemins retenus au niveau DEBUG, et n'attache un <code>ScoutCommand</code> que si <code>pipelines.has_command</code> est vrai (sinon <code>service.command</code> vaut <code>None</code>). Elle construit aussi l'éditeur <code>EditKnowledge</code> (en lecture seule si <code>settings.read_only</code>) et le transmet au service.",
+        "en": "Builds and returns a fully wired <code>ScoutingService</code>. Uses <code>Settings.from_env()</code> when no settings are given, falls back to the packaged knowledge directory and sample players CSV, logs the chosen paths at DEBUG level, and attaches a <code>ScoutCommand</code> only when <code>pipelines.has_command</code> is true (otherwise <code>service.command</code> is <code>None</code>). It also builds the <code>EditKnowledge</code> editor (read-only when <code>settings.read_only</code> is set) and passes it to the service.",
+        "ar": "تبني <code>ScoutingService</code> مربوطًا بالكامل وتعيده. تستعمل <code>Settings.from_env()</code> عند غياب الإعدادات، وترجع إلى دليل المعرفة وملف CSV للاعبين المضمّنَين في الحزمة، وتسجّل المسارات المختارة بمستوى DEBUG، ولا تُلحق <code>ScoutCommand</code> إلا إذا كانت <code>pipelines.has_command</code> صحيحة (وإلا كانت قيمة <code>service.command</code> هي <code>None</code>). وتبني أيضًا المحرّر <code>EditKnowledge</code> (للقراءة فقط إذا كانت <code>settings.read_only</code> مفعّلة) وتمرّره إلى الخدمة."
+      },
+      "_observations": {
+        "fr": "Choisit le dépôt d'observations : un <code>CsvObservationRepository</code> sur <code>observations_csv</code> s'il est configuré ; sinon le fichier embarqué <code>observations_commande.csv</code> uniquement si le CSV de joueurs est lui aussi celui par défaut (ces observations ne décrivent que les joueurs embarqués) ; sinon <code>NoObservations</code>, et les joueurs ne sont évalués que sur leurs statistiques.",
+        "en": "Chooses the observation repository: a <code>CsvObservationRepository</code> on <code>observations_csv</code> when configured; otherwise the packaged <code>observations_commande.csv</code> only if the players CSV is the default one too (those observations describe the packaged players only); otherwise <code>NoObservations</code>, so players are evaluated on their statistics alone.",
+        "ar": "تختار مستودع الملاحظات: <code>CsvObservationRepository</code> على الملف <code>observations_csv</code> إذا ضُبط؛ وإلا فالملف المضمّن <code>observations_commande.csv</code> بشرط أن يكون ملف اللاعبين هو الافتراضي أيضًا (لأن هذه الملاحظات لا تصف إلا اللاعبين المضمّنين)؛ وإلا فـ <code>NoObservations</code>، فيُقيَّم اللاعبون بإحصاءاتهم وحدها."
+      },
+      "build_service.refresh": {
+        "fr": "Fonction imbriquée passée à <code>EditKnowledge</code> comme rappel <code>on_change</code> : elle appelle <code>pipelines.clear()</code> et <code>positions.clear()</code>, si bien que le catalogue et les pipelines sont relus paresseusement et que les évaluations suivantes utilisent aussitôt la connaissance modifiée.",
+        "en": "Nested function passed to <code>EditKnowledge</code> as its <code>on_change</code> callback: it calls <code>pipelines.clear()</code> and <code>positions.clear()</code>, so the catalogue and pipelines are re-read lazily and the next evaluations immediately use the edited knowledge.",
+        "ar": "دالة متداخلة تُمرَّر إلى <code>EditKnowledge</code> بوصفها دالة الاستدعاء <code>on_change</code>: تستدعي <code>pipelines.clear()</code> و<code>positions.clear()</code>، فيُعاد تحميل الفهرس وخطوط المعالجة عند الحاجة، وتستعمل التقييمات اللاحقة المعرفةَ المعدَّلة فورًا."
+      }
+    }
+  },
+  "src/fuzzyscout/config.py": {
+    "summary": {
+      "fr": "Réglages d'exécution de l'application, lus dans les variables d'environnement préfixées par <code>FUZZYSCOUT_</code> ; la valeur <code>None</code> signifie « utiliser la ressource embarquée par défaut ».",
+      "en": "Runtime settings of the application, read from environment variables prefixed with <code>FUZZYSCOUT_</code>; a <code>None</code> value means « use the packaged default ».",
+      "ar": "إعدادات التشغيل الخاصة بالتطبيق، تُقرأ من متغيرات البيئة المسبوقة بـ <code>FUZZYSCOUT_</code>؛ وتعني القيمة <code>None</code> « استعمال المورد الافتراضي المضمّن في الحزمة »."
+    },
+    "details": {
+      "fr": "Variables d'environnement reconnues et valeurs par défaut :<ul><li><code>FUZZYSCOUT_KNOWLEDGE_DIR</code> -&gt; <code>knowledge_dir</code> (<code>Path</code> ou <code>None</code>) ; défaut : le dossier embarqué <code>knowledge/</code> contenant <code>variables.toml</code>, <code>positions.toml</code>, les fichiers d'étapes et le sous-dossier optionnel <code>commande/</code> ;</li><li><code>FUZZYSCOUT_PLAYERS_CSV</code> -&gt; <code>players_csv</code> ; défaut : <code>data/joueurs_exemple.csv</code> embarqué ;</li><li><code>FUZZYSCOUT_OBSERVATIONS_CSV</code> -&gt; <code>observations_csv</code> ; défaut : <code>data/observations_commande.csv</code> embarqué si le CSV de joueurs est aussi celui par défaut, sinon aucune observation ;</li><li><code>FUZZYSCOUT_LOG_LEVEL</code> -&gt; <code>log_level</code> (chaîne) ; défaut : <code>INFO</code>, valeur nettoyée et mise en majuscules ;</li><li><code>FUZZYSCOUT_READ_ONLY</code> -&gt; <code>read_only</code> (booléen) ; vrai pour <code>1</code>, <code>true</code>, <code>yes</code>, <code>oui</code> ou <code>on</code> (sans tenir compte de la casse) : l'éditeur des bases refuse alors toute modification ; défaut : <code>False</code>.</li></ul>Une valeur vide ou composée d'espaces équivaut à une variable absente ; l'existence des chemins n'est pas vérifiée ici. <code>Settings</code> est immuable : la CLI obtient une copie modifiée via <code>with_overrides</code> (options <code>--knowledge-dir</code>, <code>--players</code>, <code>--observations</code>). La configuration reste hors du domaine : seuls <code>bootstrap.build_service</code>, la CLI et l'API la lisent.",
+      "en": "Recognised environment variables and defaults:<ul><li><code>FUZZYSCOUT_KNOWLEDGE_DIR</code> -&gt; <code>knowledge_dir</code> (<code>Path</code> or <code>None</code>); default: the packaged <code>knowledge/</code> folder holding <code>variables.toml</code>, <code>positions.toml</code>, the stage files and the optional <code>commande/</code> sub-folder;</li><li><code>FUZZYSCOUT_PLAYERS_CSV</code> -&gt; <code>players_csv</code>; default: the packaged <code>data/joueurs_exemple.csv</code>;</li><li><code>FUZZYSCOUT_OBSERVATIONS_CSV</code> -&gt; <code>observations_csv</code>; default: the packaged <code>data/observations_commande.csv</code> when the players CSV is the default one too, otherwise no observations;</li><li><code>FUZZYSCOUT_LOG_LEVEL</code> -&gt; <code>log_level</code> (string); default: <code>INFO</code>, stripped and upper-cased;</li><li><code>FUZZYSCOUT_READ_ONLY</code> -&gt; <code>read_only</code> (boolean); true for <code>1</code>, <code>true</code>, <code>yes</code>, <code>oui</code> or <code>on</code> (case-insensitive): the knowledge-base editor then refuses every change; default: <code>False</code>.</li></ul>An empty or whitespace-only value counts as unset; path existence is not checked here. <code>Settings</code> is immutable: the CLI gets a modified copy through <code>with_overrides</code> (options <code>--knowledge-dir</code>, <code>--players</code>, <code>--observations</code>). Configuration stays out of the domain: only <code>bootstrap.build_service</code>, the CLI and the API read it.",
+      "ar": "متغيرات البيئة المعترف بها وقيمها الافتراضية:<ul><li><code>FUZZYSCOUT_KNOWLEDGE_DIR</code> -&gt; <code>knowledge_dir</code> (<code>Path</code> أو <code>None</code>)؛ الافتراضي: المجلد المضمّن <code>knowledge/</code> الذي يضم <code>variables.toml</code> و<code>positions.toml</code> وملفات المراحل والمجلد الفرعي الاختياري <code>commande/</code>؛</li><li><code>FUZZYSCOUT_PLAYERS_CSV</code> -&gt; <code>players_csv</code>؛ الافتراضي: الملف المضمّن <code>data/joueurs_exemple.csv</code>؛</li><li><code>FUZZYSCOUT_OBSERVATIONS_CSV</code> -&gt; <code>observations_csv</code>؛ الافتراضي: الملف المضمّن <code>data/observations_commande.csv</code> إذا كان ملف اللاعبين هو الافتراضي أيضًا، وإلا فلا ملاحظات؛</li><li><code>FUZZYSCOUT_LOG_LEVEL</code> -&gt; <code>log_level</code> (سلسلة نصية)؛ الافتراضي: <code>INFO</code>، بعد حذف الفراغات وتحويلها إلى أحرف كبيرة؛</li><li><code>FUZZYSCOUT_READ_ONLY</code> -&gt; <code>read_only</code> (قيمة منطقية)؛ تكون صحيحة للقيم <code>1</code> و<code>true</code> و<code>yes</code> و<code>oui</code> و<code>on</code> (دون تمييز حالة الأحرف)، فيرفض محرّر قواعد المعرفة حينها أي تعديل؛ الافتراضي: <code>False</code>.</li></ul>تُعامَل القيمة الفارغة أو المكوّنة من فراغات فقط كأنها غير معرَّفة، ولا يُتحقَّق هنا من وجود المسارات. الصنف <code>Settings</code> غير قابل للتعديل: يحصل سطر الأوامر على نسخة معدّلة عبر <code>with_overrides</code> (الخيارات <code>--knowledge-dir</code> و<code>--players</code> و<code>--observations</code>). تبقى الإعدادات خارج النطاق: لا يقرؤها إلا <code>bootstrap.build_service</code> وسطر الأوامر والواجهة البرمجية."
+    },
+    "symbols": {
+      "ENV_PREFIX": {
+        "fr": "Préfixe <code>FUZZYSCOUT_</code> commun à toutes les variables d'environnement lues par <code>Settings.from_env</code>.",
+        "en": "Prefix <code>FUZZYSCOUT_</code> shared by every environment variable read by <code>Settings.from_env</code>.",
+        "ar": "البادئة <code>FUZZYSCOUT_</code> المشتركة بين جميع متغيرات البيئة التي تقرؤها <code>Settings.from_env</code>."
+      },
+      "Settings": {
+        "fr": "Dataclass immuable (<code>frozen=True, slots=True</code>) regroupant toute la configuration d'exécution : <code>knowledge_dir</code>, <code>players_csv</code>, <code>observations_csv</code> (<code>Path</code> ou <code>None</code> = ressource embarquée), <code>log_level</code> (défaut <code>INFO</code>) et <code>read_only</code> (défaut <code>False</code> : édition des bases permise). Elle est consommée par <code>bootstrap.build_service</code>.",
+        "en": "Immutable dataclass (<code>frozen=True, slots=True</code>) gathering the whole runtime configuration: <code>knowledge_dir</code>, <code>players_csv</code>, <code>observations_csv</code> (<code>Path</code> or <code>None</code> = packaged resource), <code>log_level</code> (default <code>INFO</code>) and <code>read_only</code> (default <code>False</code>: editing the bases is allowed). It is consumed by <code>bootstrap.build_service</code>.",
+        "ar": "صنف بيانات غير قابل للتعديل (<code>frozen=True, slots=True</code>) يجمع إعدادات التشغيل كلها: <code>knowledge_dir</code> و<code>players_csv</code> و<code>observations_csv</code> (من النوع <code>Path</code> أو <code>None</code> للدلالة على المورد المضمّن) و<code>log_level</code> (الافتراضي <code>INFO</code>) و<code>read_only</code> (الافتراضي <code>False</code>، أي يُسمح بتعديل القواعد). تستهلكه الدالة <code>bootstrap.build_service</code>."
+      },
+      "Settings.from_env": {
+        "fr": "Méthode de classe qui lit <code>os.environ</code> (ou le mapping <code>env</code> fourni, pratique pour les tests) : <code>FUZZYSCOUT_KNOWLEDGE_DIR</code>, <code>FUZZYSCOUT_PLAYERS_CSV</code>, <code>FUZZYSCOUT_OBSERVATIONS_CSV</code>, <code>FUZZYSCOUT_LOG_LEVEL</code> et <code>FUZZYSCOUT_READ_ONLY</code>. Les chemins vides deviennent <code>None</code> ; le niveau de log est mis en majuscules et vaut <code>INFO</code> s'il est absent ou vide. <code>read_only</code> est vrai pour <code>1</code>, <code>true</code>, <code>yes</code>, <code>oui</code> ou <code>on</code>.",
+        "en": "Class method reading <code>os.environ</code> (or the given <code>env</code> mapping, handy for tests): <code>FUZZYSCOUT_KNOWLEDGE_DIR</code>, <code>FUZZYSCOUT_PLAYERS_CSV</code>, <code>FUZZYSCOUT_OBSERVATIONS_CSV</code>, <code>FUZZYSCOUT_LOG_LEVEL</code> and <code>FUZZYSCOUT_READ_ONLY</code>. Empty paths become <code>None</code>; the log level is upper-cased and defaults to <code>INFO</code> when missing or blank. <code>read_only</code> is true for <code>1</code>, <code>true</code>, <code>yes</code>, <code>oui</code> or <code>on</code>.",
+        "ar": "دالة صنف تقرأ <code>os.environ</code> (أو القاموس <code>env</code> المعطى، وهو مفيد في الاختبارات): <code>FUZZYSCOUT_KNOWLEDGE_DIR</code> و<code>FUZZYSCOUT_PLAYERS_CSV</code> و<code>FUZZYSCOUT_OBSERVATIONS_CSV</code> و<code>FUZZYSCOUT_LOG_LEVEL</code> و<code>FUZZYSCOUT_READ_ONLY</code>. تصبح المسارات الفارغة <code>None</code>، ويُحوَّل مستوى السجل إلى أحرف كبيرة ويأخذ القيمة <code>INFO</code> إذا كان غائبًا أو فارغًا. وتكون <code>read_only</code> صحيحة للقيم <code>1</code> و<code>true</code> و<code>yes</code> و<code>oui</code> و<code>on</code>."
+      },
+      "Settings.with_overrides": {
+        "fr": "Renvoie un nouveau <code>Settings</code> où chaque argument non vide (<code>str</code> ou <code>Path</code>) remplace le champ correspondant, les autres étant conservés ainsi que <code>log_level</code> et <code>read_only</code>. La CLI l'utilise pour faire primer ses options sur les variables d'environnement.",
+        "en": "Returns a new <code>Settings</code> in which every non-empty argument (<code>str</code> or <code>Path</code>) replaces the matching field, the other fields, <code>log_level</code> and <code>read_only</code> being kept. The CLI uses it so that its options take precedence over environment variables.",
+        "ar": "تعيد نسخة جديدة من <code>Settings</code> يحلّ فيها كل وسيط غير فارغ (<code>str</code> أو <code>Path</code>) محلّ الحقل المقابل، مع الإبقاء على الحقول الأخرى وعلى <code>log_level</code> و<code>read_only</code>. يستعملها سطر الأوامر لتكون لخياراته الأولوية على متغيرات البيئة."
+      }
+    }
+  },
+  "src/fuzzyscout/py.typed": {
+    "summary": {
+      "fr": "Fichier marqueur vide (PEP 561) déclarant que le paquet <code>fuzzyscout</code> embarque ses propres annotations de type.",
+      "en": "Empty marker file (PEP 561) declaring that the <code>fuzzyscout</code> package ships its own type annotations.",
+      "ar": "ملف علامة فارغ (وفق PEP 561) يصرّح بأن حزمة <code>fuzzyscout</code> تتضمّن تعليقات الأنواع الخاصة بها."
+    },
+    "details": {
+      "fr": "Le fichier ne contient rien : sa seule présence indique aux vérificateurs de types (mypy, pyright) qu'ils peuvent exploiter les annotations de <code>fuzzyscout</code> lorsqu'il est installé comme dépendance, au lieu de le traiter comme un paquet non typé. Il est inclus dans la distribution grâce à la section <code>[tool.setuptools.package-data]</code> de <code>pyproject.toml</code>, tout comme les marqueurs équivalents de <code>fuzzyengine</code> et <code>fuzzyirrigation</code>. Il est cohérent avec la configuration mypy du projet, qui vérifie le code annoté.",
+      "en": "The file is empty: its mere presence tells type checkers (mypy, pyright) that they may use the annotations of <code>fuzzyscout</code> when it is installed as a dependency, instead of treating it as an untyped package. It is included in the distribution through the <code>[tool.setuptools.package-data]</code> section of <code>pyproject.toml</code>, like the equivalent markers of <code>fuzzyengine</code> and <code>fuzzyirrigation</code>. It is consistent with the project's mypy configuration, which checks the annotated code.",
+      "ar": "الملف فارغ تمامًا: يكفي وجوده لإبلاغ أدوات فحص الأنواع (mypy وpyright) بأنها تستطيع استخدام تعليقات الأنواع في <code>fuzzyscout</code> عند تثبيته كاعتمادية، بدل معاملته كحزمة غير مُنمَّطة. يُضمَّن في التوزيعة عبر القسم <code>[tool.setuptools.package-data]</code> من <code>pyproject.toml</code>، شأنه شأن العلامات المماثلة في <code>fuzzyengine</code> و<code>fuzzyirrigation</code>. وهو منسجم مع إعدادات mypy في المشروع التي تفحص الشيفرة المُعلَّقة بالأنواع."
+    },
+    "symbols": {}
+  },
+  "src/fuzzyscout/domain/__init__.py": {
+    "summary": {
+      "fr": "Façade publique de la couche domaine : réexporte les entités, objets-valeur, modèles de lecture, erreurs, ports et le service de domaine d'évaluation.",
+      "en": "Public facade of the domain layer: re-exports the entities, value objects, read models, errors, ports and the evaluation domain service.",
+      "ar": "الواجهة العامة لطبقة النطاق: تعيد تصدير الكيانات وكائنات القيمة ونماذج القراءة والأخطاء والمنافذ وخدمة النطاق الخاصة بالتقييم."
+    },
+    "details": {
+      "fr": "Selon sa docstring, le domaine contient des objets métier purs, sans aucune I/O. Le module rassemble <code>Player</code>, <code>Position</code>, <code>RankingFilters</code>, les modèles de résultat (<code>PlayerEvaluation</code>, <code>RankingEntry</code>, <code>RankingReport</code>, <code>SkippedPlayer</code>, <code>CommandEvaluation</code>, <code>CommandRanking</code>), la hiérarchie d'erreurs issue de <code>ScoutingError</code> (dont <code>KnowledgeEditError</code> et <code>ReadOnlyKnowledgeError</code>), les cinq ports (<code>Protocol</code>, dont <code>KnowledgeRepository</code>), l'objet-valeur <code>KnowledgeFile</code> et la fonction <code>evaluate_player</code>. Règle de dépendance : le domaine n'importe que <code>fuzzyengine</code> (bibliothèque pure, admissible au cœur) et ses propres modules, jamais <code>application</code>, <code>infrastructure</code> ni <code>interfaces</code>. L'importer ne déclenche aucune lecture de fichier.",
+      "en": "As its docstring states, the domain holds pure business objects, free of any I/O. The module gathers <code>Player</code>, <code>Position</code>, <code>RankingFilters</code>, the result models (<code>PlayerEvaluation</code>, <code>RankingEntry</code>, <code>RankingReport</code>, <code>SkippedPlayer</code>, <code>CommandEvaluation</code>, <code>CommandRanking</code>), the error hierarchy rooted at <code>ScoutingError</code> (including <code>KnowledgeEditError</code> and <code>ReadOnlyKnowledgeError</code>), the five ports (<code>Protocol</code>, including <code>KnowledgeRepository</code>), the <code>KnowledgeFile</code> value object and the <code>evaluate_player</code> function. Dependency rule: the domain imports only <code>fuzzyengine</code> (a pure library, admissible at the core) and its own modules, never <code>application</code>, <code>infrastructure</code> or <code>interfaces</code>. Importing it triggers no file reading.",
+      "ar": "كما تنص سلسلة التوثيق، يضم النطاق كائنات عمل خالصة لا تقوم بأي عملية إدخال/إخراج. تجمع الوحدة <code>Player</code> و<code>Position</code> و<code>RankingFilters</code>، ونماذج النتائج (<code>PlayerEvaluation</code> و<code>RankingEntry</code> و<code>RankingReport</code> و<code>SkippedPlayer</code> و<code>CommandEvaluation</code> و<code>CommandRanking</code>)، وتسلسل الأخطاء المتفرّع من <code>ScoutingError</code> (ومنها <code>KnowledgeEditError</code> و<code>ReadOnlyKnowledgeError</code>)، والمنافذ الخمسة (<code>Protocol</code>، ومنها <code>KnowledgeRepository</code>)، وكائن القيمة <code>KnowledgeFile</code>، والدالة <code>evaluate_player</code>. قاعدة الاعتماديات: لا يستورد النطاق سوى <code>fuzzyengine</code> (مكتبة خالصة مقبولة في اللبّ) ووحداته الخاصة، ولا يستورد أبدًا <code>application</code> أو <code>infrastructure</code> أو <code>interfaces</code>. ولا يؤدي استيراده إلى قراءة أي ملف."
+    },
+    "symbols": {
+      "__all__": {
+        "fr": "Liste des 23 noms publics réexportés, par ordre alphabétique : <code>CommandEvaluation</code>, <code>CommandRanking</code>, sept erreurs (<code>ScoutingError</code>, <code>DataSourceError</code>, <code>KnowledgeEditError</code>, <code>MissingAttributesError</code>, <code>PlayerNotFoundError</code>, <code>PositionNotFoundError</code>, <code>ReadOnlyKnowledgeError</code>), <code>KnowledgeFile</code>, les cinq ports, <code>Player</code>, <code>PlayerEvaluation</code>, <code>Position</code>, <code>RankingEntry</code>, <code>RankingFilters</code>, <code>RankingReport</code>, <code>SkippedPlayer</code> et <code>evaluate_player</code>. <code>KnowledgeFileNotFoundError</code> et <code>InvalidKnowledgePathError</code> ne sont pas réexportées : on les importe depuis <code>domain.errors</code>.",
+        "en": "List of the 23 re-exported public names, in alphabetical order: <code>CommandEvaluation</code>, <code>CommandRanking</code>, seven errors (<code>ScoutingError</code>, <code>DataSourceError</code>, <code>KnowledgeEditError</code>, <code>MissingAttributesError</code>, <code>PlayerNotFoundError</code>, <code>PositionNotFoundError</code>, <code>ReadOnlyKnowledgeError</code>), <code>KnowledgeFile</code>, the five ports, <code>Player</code>, <code>PlayerEvaluation</code>, <code>Position</code>, <code>RankingEntry</code>, <code>RankingFilters</code>, <code>RankingReport</code>, <code>SkippedPlayer</code> and <code>evaluate_player</code>. <code>KnowledgeFileNotFoundError</code> and <code>InvalidKnowledgePathError</code> are not re-exported: import them from <code>domain.errors</code>.",
+        "ar": "قائمة الأسماء العامة الـ 23 المُعاد تصديرها مرتبةً أبجديًا: <code>CommandEvaluation</code> و<code>CommandRanking</code> وسبعة أخطاء (<code>ScoutingError</code> و<code>DataSourceError</code> و<code>KnowledgeEditError</code> و<code>MissingAttributesError</code> و<code>PlayerNotFoundError</code> و<code>PositionNotFoundError</code> و<code>ReadOnlyKnowledgeError</code>) و<code>KnowledgeFile</code> والمنافذ الخمسة و<code>Player</code> و<code>PlayerEvaluation</code> و<code>Position</code> و<code>RankingEntry</code> و<code>RankingFilters</code> و<code>RankingReport</code> و<code>SkippedPlayer</code> و<code>evaluate_player</code>. أما <code>KnowledgeFileNotFoundError</code> و<code>InvalidKnowledgePathError</code> فلا يُعاد تصديرهما، بل تُستوردان من <code>domain.errors</code>."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/command.py": {
+    "summary": {
+      "fr": "Modèles de lecture du système « commande Scout » : le résultat de l'évaluation d'un joueur (niveau de 1 à 6) à partir d'observations éventuellement imprécises, et le classement d'un effectif.",
+      "en": "Read models of the « commande Scout » system: the result of evaluating one player (level 1 to 6) from possibly imprecise observations, and the ranking of a squad.",
+      "ar": "نماذج القراءة الخاصة بنظام « commande Scout »: نتيجة تقييم لاعب واحد (مستوى من 1 إلى 6) انطلاقًا من ملاحظات قد تكون غير دقيقة، وترتيب مجموعة من اللاعبين."
+    },
+    "details": {
+      "fr": "Contrairement à l'aptitude par poste, calculée à partir de statistiques nettes, chaque entrée est ici une <code>Observation</code> (<code>fuzzyengine.observations</code>) : valeur précise, intervalle, catégorie ou degrés explicites. <code>CommandEvaluation</code> enveloppe le <code>PipelineResult</code> du pipeline hiérarchique <code>commande_scout</code> (les étapes <code>vitesse</code>, <code>acceleration</code> et <code>tacle</code> déduisent des variables linguistiques transmises en chaînage flou, sans défuzzification intermédiaire, à l'étape finale <code>niveau</code>) et en dérive le niveau réel, le niveau entier borné à [1, 6], les scores déduits, les étiquettes, les conclusions par terme et les avertissements. <code>CommandRanking</code> regroupe les évaluations triées et les joueurs écartés. Les deux sont des dataclasses figées créées par <code>application/scout_command.ScoutCommand</code> et mises en forme par <code>interfaces/presenters.py</code>, qui utilise aussi <code>HIGHEST_LEVEL</code>. Module purement domaine : il n'importe que <code>fuzzyengine</code> et d'autres modules du domaine.",
+      "en": "Unlike the per-position aptitude, computed from crisp statistics, every input here is an <code>Observation</code> (<code>fuzzyengine.observations</code>): a precise value, an interval, a category or explicit degrees. <code>CommandEvaluation</code> wraps the <code>PipelineResult</code> of the hierarchical <code>commande_scout</code> pipeline (stages <code>vitesse</code>, <code>acceleration</code> and <code>tacle</code> deduce linguistic variables handed through fuzzy chaining, with no intermediate defuzzification, to the final <code>niveau</code> stage) and derives from it the real level, the integer level clamped to [1, 6], the deduced scores, the labels, the per-term conclusions and the warnings. <code>CommandRanking</code> groups the sorted evaluations and the skipped players. Both are frozen dataclasses created by <code>application/scout_command.ScoutCommand</code> and formatted by <code>interfaces/presenters.py</code>, which also uses <code>HIGHEST_LEVEL</code>. Pure domain module: it imports only <code>fuzzyengine</code> and other domain modules.",
+      "ar": "على خلاف درجة الملاءمة (aptitude) لكل مركز، التي تُحسب من إحصاءات دقيقة، فإن كل مُدخل هنا هو <code>Observation</code> (من <code>fuzzyengine.observations</code>): قيمة دقيقة أو مجال أو فئة أو درجات انتماء صريحة. يغلّف <code>CommandEvaluation</code> النتيجة <code>PipelineResult</code> لخط المعالجة الهرمي <code>commande_scout</code> (تستنتج المراحل <code>vitesse</code> و<code>acceleration</code> و<code>tacle</code> متغيرات لغوية تُمرَّر بتسلسل ضبابي، دون إزالة تضبيب وسيطة، إلى المرحلة النهائية <code>niveau</code>) ويستخرج منها المستوى الحقيقي، والمستوى الصحيح المحصور في [1, 6]، والدرجات المستنتجة، والتسميات، والاستنتاجات لكل حدّ لغوي، والتحذيرات. أما <code>CommandRanking</code> فيجمع التقييمات المرتّبة واللاعبين المستبعدين. كلاهما صنف بيانات مجمّد يُنشئه <code>application/scout_command.ScoutCommand</code> ويُنسّقه <code>interfaces/presenters.py</code> الذي يستعمل أيضًا <code>HIGHEST_LEVEL</code>. هذه وحدة نطاق خالصة: لا تستورد سوى <code>fuzzyengine</code> ووحدات أخرى من النطاق."
+    },
+    "symbols": {
+      "LOWEST_LEVEL": {
+        "fr": "Constante <code>1</code> : niveau le plus bas de l'échelle, borne inférieure appliquée par <code>CommandEvaluation.level</code>.",
+        "en": "Constant <code>1</code>: lowest level of the scale, lower bound applied by <code>CommandEvaluation.level</code>.",
+        "ar": "الثابت <code>1</code>: أدنى مستوى في السلّم، وهو الحدّ الأدنى الذي تطبّقه <code>CommandEvaluation.level</code>."
+      },
+      "HIGHEST_LEVEL": {
+        "fr": "Constante <code>6</code> : niveau le plus élevé, borne supérieure de <code>CommandEvaluation.level</code> ; les présentateurs l'utilisent aussi pour afficher « niveau / 6 » et le nombre de niveaux.",
+        "en": "Constant <code>6</code>: highest level, upper bound of <code>CommandEvaluation.level</code>; presenters also use it to display « level / 6 » and the number of levels.",
+        "ar": "الثابت <code>6</code>: أعلى مستوى، وهو الحدّ الأعلى في <code>CommandEvaluation.level</code>؛ ويستعمله المُقدِّمون أيضًا لعرض « المستوى / 6 » وعدد المستويات."
+      },
+      "CommandEvaluation": {
+        "fr": "Dataclass figée (<code>frozen</code>, <code>slots</code>) : le joueur évalué, les observations réellement utilisées (seulement les entrées requises par le pipeline), le <code>PipelineResult</code> brut et le nom de la sortie finale (<code>niveau</code>). Elle ne calcule rien à la création et expose des propriétés dérivées.",
+        "en": "Frozen dataclass (<code>frozen</code>, <code>slots</code>): the evaluated player, the observations actually used (only the inputs the pipeline requires), the raw <code>PipelineResult</code> and the name of the final output (<code>niveau</code>). It computes nothing at creation and exposes derived properties.",
+        "ar": "صنف بيانات مجمّد (<code>frozen</code>، <code>slots</code>): اللاعب المُقيَّم، والملاحظات المستعملة فعلًا (المُدخلات التي يتطلبها خط المعالجة فقط)، والنتيجة الخام <code>PipelineResult</code>، واسم المُخرج النهائي (<code>niveau</code>). لا يحسب شيئًا عند الإنشاء ويعرض خصائص مشتقّة."
+      },
+      "CommandEvaluation.level_value": {
+        "fr": "Niveau défuzzifié lu dans <code>result.outputs[final_output]</code>, un réel normalement compris entre 1 et 6 ; c'est la clé de tri du classement, plus fine que le niveau entier.",
+        "en": "Defuzzified level read from <code>result.outputs[final_output]</code>, a real number normally between 1 and 6; it is the ranking sort key, finer than the integer level.",
+        "ar": "المستوى بعد إزالة التضبيب، يُقرأ من <code>result.outputs[final_output]</code>، وهو عدد حقيقي يقع عادةً بين 1 و6؛ ويُستعمل مفتاحًا للترتيب لأنه أدقّ من المستوى الصحيح."
+      },
+      "CommandEvaluation.level": {
+        "fr": "Niveau entier : arrondi au plus proche par <code>floor(level_value + 0.5)</code> (les demis sont arrondis vers le haut, pas d'arrondi bancaire), puis borné à [<code>LOWEST_LEVEL</code>, <code>HIGHEST_LEVEL</code>].",
+        "en": "Integer level: rounded to the nearest whole number with <code>floor(level_value + 0.5)</code> (halves round up, no banker's rounding), then clamped to [<code>LOWEST_LEVEL</code>, <code>HIGHEST_LEVEL</code>].",
+        "ar": "المستوى الصحيح: يُقرَّب إلى أقرب عدد صحيح بالصيغة <code>floor(level_value + 0.5)</code> (تُقرَّب الأنصاف إلى الأعلى، دون تقريب مصرفي)، ثم يُحصر في المجال [<code>LOWEST_LEVEL</code>, <code>HIGHEST_LEVEL</code>]."
+      },
+      "CommandEvaluation.deduced": {
+        "fr": "Dictionnaire des scores nets de toutes les sorties du pipeline sauf la sortie finale, c'est-à-dire les variables linguistiques intermédiaires déduites (<code>vitesse</code>, <code>acceleration</code>, <code>tacle</code>).",
+        "en": "Dictionary of the crisp scores of every pipeline output except the final one, i.e. the deduced intermediate linguistic variables (<code>vitesse</code>, <code>acceleration</code>, <code>tacle</code>).",
+        "ar": "قاموس بالدرجات الدقيقة لكل مُخرجات خط المعالجة ما عدا المُخرج النهائي، أي المتغيرات اللغوية الوسيطة المستنتجة (<code>vitesse</code> و<code>acceleration</code> و<code>tacle</code>)."
+      },
+      "CommandEvaluation.labels": {
+        "fr": "Copie de <code>result.labels</code> : le terme linguistique qui décrit le mieux chaque sortie produite.",
+        "en": "Copy of <code>result.labels</code>: the linguistic term that best describes each produced output.",
+        "ar": "نسخة من <code>result.labels</code>: الحدّ اللغوي الذي يصف كل مُخرج منتَج على أفضل وجه."
+      },
+      "CommandEvaluation.conclusions": {
+        "fr": "Fusionne les <code>conclusions</code> de toutes les étapes en un dictionnaire sortie -&gt; {terme : degré}, soit le degré auquel les règles ont conclu chaque terme avant défuzzification ; si deux étapes concluaient la même sortie, la dernière l'emporterait.",
+        "en": "Merges the <code>conclusions</code> of every stage into one dictionary output -&gt; {term: degree}, i.e. the degree to which the rules concluded each term before defuzzification; should two stages conclude the same output, the later one would win.",
+        "ar": "تدمج <code>conclusions</code> جميع المراحل في قاموس واحد على الشكل مُخرج -&gt; {حدّ: درجة}، أي الدرجة التي استنتجت بها القواعد كل حدّ لغوي قبل إزالة التضبيب؛ وإن استنتجت مرحلتان المُخرج نفسه فالغلبة للمرحلة الأخيرة."
+      },
+      "CommandEvaluation.warnings": {
+        "fr": "Tuple des avertissements de toutes les étapes (valeurs ramenées dans l'univers de discours, etc.), délégué à <code>result.warnings</code>.",
+        "en": "Tuple of the warnings of every stage (values clamped into the universe of discourse, etc.), delegated to <code>result.warnings</code>.",
+        "ar": "صفّ (tuple) بتحذيرات جميع المراحل (مثل القيم المُعادة إلى مجال الخطاب)، يُفوَّض إلى <code>result.warnings</code>."
+      },
+      "CommandRanking": {
+        "fr": "Dataclass figée du cas 2 : le poste comparé (<code>None</code> = tous les joueurs), les <code>entries</code> triées du meilleur niveau au plus faible, les joueurs écartés (<code>SkippedPlayer</code> avec motif) et <code>candidates</code>, le nombre de joueurs considérés.",
+        "en": "Frozen dataclass for case 2: the compared position (<code>None</code> = every player), the <code>entries</code> sorted best level first, the skipped players (<code>SkippedPlayer</code> with a reason) and <code>candidates</code>, the number of players considered.",
+        "ar": "صنف بيانات مجمّد خاص بالحالة 2: المركز موضوع المقارنة (<code>None</code> تعني جميع اللاعبين)، والمُدخلات <code>entries</code> مرتّبة من أعلى مستوى إلى أدناه، واللاعبون المستبعدون (<code>SkippedPlayer</code> مع السبب)، و<code>candidates</code> أي عدد اللاعبين الذين أُخذوا في الحسبان."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/errors.py": {
+    "summary": {
+      "fr": "Hiérarchie d'exceptions du domaine de scouting, toutes dérivées de <code>ScoutingError</code> afin que les interfaces puissent les intercepter en un seul endroit.",
+      "en": "Exception hierarchy of the scouting domain, all deriving from <code>ScoutingError</code> so that the interfaces can catch them in a single place.",
+      "ar": "تسلسل الاستثناءات الخاص بنطاق استكشاف المواهب، وكلها مشتقة من <code>ScoutingError</code> حتى تتمكن الواجهات من التقاطها في موضع واحد."
+    },
+    "details": {
+      "fr": "Les messages sont rédigés en français et les exceptions portent des attributs structurés (<code>identifier</code>, <code>code</code>, <code>missing</code>) pour que l'appelant réagisse sans analyser le texte. L'API FastAPI les traduit en codes HTTP : <code>PlayerNotFoundError</code>, <code>PositionNotFoundError</code> et <code>KnowledgeFileNotFoundError</code> -&gt; 404, <code>ReadOnlyKnowledgeError</code> -&gt; 403, <code>InvalidKnowledgePathError</code> -&gt; 400, <code>KnowledgeEditError</code> et <code>MissingAttributesError</code> -&gt; 422, <code>DataSourceError</code> -&gt; 500, toute autre <code>ScoutingError</code> -&gt; 400 ; la CLI affiche « Erreur : ... » et renvoie le code de sortie 1. Elles sont levées par les adaptateurs d'infrastructure (dépôts, catalogue), par <code>evaluate_player</code>, par <code>ScoutCommand</code> et par l'éditeur des bases (<code>EditKnowledge</code>, <code>FileKnowledgeRepository</code>). Les erreurs du moteur (<code>FuzzyEngineError</code>) forment une hiérarchie distincte dans <code>fuzzyengine</code>.",
+      "en": "Messages are written in French and the exceptions carry structured attributes (<code>identifier</code>, <code>code</code>, <code>missing</code>) so callers can react without parsing text. The FastAPI app maps them to HTTP codes: <code>PlayerNotFoundError</code>, <code>PositionNotFoundError</code> and <code>KnowledgeFileNotFoundError</code> -&gt; 404, <code>ReadOnlyKnowledgeError</code> -&gt; 403, <code>InvalidKnowledgePathError</code> -&gt; 400, <code>KnowledgeEditError</code> and <code>MissingAttributesError</code> -&gt; 422, <code>DataSourceError</code> -&gt; 500, any other <code>ScoutingError</code> -&gt; 400; the CLI prints « Erreur : ... » and exits with code 1. They are raised by the infrastructure adapters (repositories, catalogue), by <code>evaluate_player</code>, by <code>ScoutCommand</code> and by the knowledge-base editor (<code>EditKnowledge</code>, <code>FileKnowledgeRepository</code>). Engine errors (<code>FuzzyEngineError</code>) form a separate hierarchy in <code>fuzzyengine</code>.",
+      "ar": "صيغت الرسائل بالفرنسية، وتحمل الاستثناءات سمات منظَّمة (<code>identifier</code> و<code>code</code> و<code>missing</code>) ليتصرّف المستدعي دون تحليل النص. تحوّلها واجهة FastAPI إلى رموز HTTP: <code>PlayerNotFoundError</code> و<code>PositionNotFoundError</code> و<code>KnowledgeFileNotFoundError</code> -&gt; 404، و<code>ReadOnlyKnowledgeError</code> -&gt; 403، و<code>InvalidKnowledgePathError</code> -&gt; 400، و<code>KnowledgeEditError</code> و<code>MissingAttributesError</code> -&gt; 422، و<code>DataSourceError</code> -&gt; 500، وأي <code>ScoutingError</code> أخرى -&gt; 400؛ أما سطر الأوامر فيطبع « Erreur : ... » وينتهي برمز الخروج 1. تُطلقها مُحوِّلات البنية التحتية (المستودعات والفهرس) والدالة <code>evaluate_player</code> والصنف <code>ScoutCommand</code> ومحرّر قواعد المعرفة (<code>EditKnowledge</code> و<code>FileKnowledgeRepository</code>). أما أخطاء المحرك (<code>FuzzyEngineError</code>) فتشكّل تسلسلًا مستقلًا داخل <code>fuzzyengine</code>."
+    },
+    "symbols": {
+      "ScoutingError": {
+        "fr": "Classe de base (sous-classe d'<code>Exception</code>) de toutes les erreurs de scouting, interceptée à la frontière des interfaces (CLI, gestionnaire d'exceptions FastAPI).",
+        "en": "Base class (subclass of <code>Exception</code>) of every scouting error, caught at the interface boundary (CLI, FastAPI exception handler).",
+        "ar": "الصنف الأساسي (صنف فرعي من <code>Exception</code>) لجميع أخطاء استكشاف المواهب، ويُلتقط عند حدود الواجهات (سطر الأوامر ومعالج الاستثناءات في FastAPI)."
+      },
+      "PlayerNotFoundError": {
+        "fr": "Levée quand un identifiant de joueur est absent du <code>PlayerRepository</code> (contrat de la méthode <code>get</code> du port).",
+        "en": "Raised when a player identifier is absent from the <code>PlayerRepository</code> (contract of the port's <code>get</code> method).",
+        "ar": "يُطلق عندما يكون معرّف اللاعب غير موجود في <code>PlayerRepository</code> (وفق عقد الدالة <code>get</code> في المنفذ)."
+      },
+      "PlayerNotFoundError.__init__": {
+        "fr": "Construit le message « Joueur inconnu : '&lt;id&gt;'. » et conserve l'identifiant dans l'attribut <code>identifier</code>.",
+        "en": "Builds the message « Joueur inconnu : '&lt;id&gt;'. » and keeps the identifier in the <code>identifier</code> attribute.",
+        "ar": "يبني الرسالة « Joueur inconnu : '&lt;id&gt;'. » ويحفظ المعرّف في السمة <code>identifier</code>."
+      },
+      "PositionNotFoundError": {
+        "fr": "Levée quand un code de poste est inconnu du <code>PositionCatalog</code>.",
+        "en": "Raised when a position code is unknown to the <code>PositionCatalog</code>.",
+        "ar": "يُطلق عندما يكون رمز المركز مجهولًا لدى <code>PositionCatalog</code>."
+      },
+      "PositionNotFoundError.__init__": {
+        "fr": "Construit le message « Poste inconnu : '&lt;code&gt;'. », suivi, si <code>known</code> est fourni, de la liste des postes connus en guise d'aide ; conserve le code dans l'attribut <code>code</code>.",
+        "en": "Builds the message « Poste inconnu : '&lt;code&gt;'. », followed, when <code>known</code> is given, by the list of known positions as a hint; keeps the code in the <code>code</code> attribute.",
+        "ar": "يبني الرسالة « Poste inconnu : '&lt;code&gt;'. » متبوعةً، إذا أُعطيت <code>known</code>، بقائمة المراكز المعروفة على سبيل الإرشاد؛ ويحفظ الرمز في السمة <code>code</code>."
+      },
+      "MissingAttributesError": {
+        "fr": "Le joueur n'a pas une ou plusieurs entrées requises par un pipeline : erreur fatale pour une évaluation unitaire, simple motif d'exclusion lors d'un classement.",
+        "en": "The player lacks one or more inputs required by a pipeline: fatal for a single evaluation, merely a reason for exclusion during a ranking.",
+        "ar": "يفتقد اللاعب مُدخلًا أو أكثر يتطلبه خط المعالجة: خطأ قاتل في التقييم الفردي، ومجرّد سبب للاستبعاد أثناء الترتيب."
+      },
+      "MissingAttributesError.__init__": {
+        "fr": "Construit un message listant les attributs manquants et conserve <code>player_identifier</code> et <code>missing</code> (tuple des noms), réutilisés par <code>RankPlayers</code> et <code>ScoutCommand.rank</code> pour rédiger le motif d'exclusion.",
+        "en": "Builds a message listing the missing attributes and keeps <code>player_identifier</code> and <code>missing</code> (tuple of names), reused by <code>RankPlayers</code> and <code>ScoutCommand.rank</code> to word the exclusion reason.",
+        "ar": "يبني رسالة تسرد السمات المفقودة ويحفظ <code>player_identifier</code> و<code>missing</code> (صفّ بالأسماء)، ويعيد <code>RankPlayers</code> و<code>ScoutCommand.rank</code> استعمالهما لصياغة سبب الاستبعاد."
+      },
+      "DataSourceError": {
+        "fr": "Un fichier de données (CSV, catalogue TOML) est illisible ou mal formé ; levée par les adaptateurs d'infrastructure, l'API la traduit en erreur 500 (problème côté serveur).",
+        "en": "A data file (CSV, TOML catalogue) is unreadable or malformed; raised by the infrastructure adapters, the API turns it into a 500 error (server-side problem).",
+        "ar": "ملف بيانات (CSV أو فهرس TOML) غير قابل للقراءة أو تالف البنية؛ تُطلقه مُحوِّلات البنية التحتية، وتحوّله الواجهة البرمجية إلى خطأ 500 (مشكلة من جهة الخادم)."
+      },
+      "KnowledgeEditError": {
+        "fr": "Une modification des bases de connaissances a été refusée (chemin incorrect, TOML invalide ou connaissance invalide). Quand elle est levée, rien n'a été écrit : les bases sur disque restent valides ; l'API répond 422, avec le texte candidat quand il se lit.",
+        "en": "A knowledge-base change was rejected (bad path, invalid TOML or invalid knowledge). When it is raised nothing has been written: the bases on disk stay valid; the API answers 422, with the candidate text when it can be read.",
+        "ar": "رُفض تعديل على قواعد المعرفة (مسار خاطئ أو TOML غير صالح أو معرفة غير صالحة). وعند إطلاقه لا يكون قد كُتب أي شيء، فتبقى القواعد على القرص صالحة؛ وتجيب الواجهة البرمجية بالرمز 422 مع النص المرشَّح إن أمكنت قراءته."
+      },
+      "KnowledgeFileNotFoundError": {
+        "fr": "Sous-classe de <code>KnowledgeEditError</code> : aucun fichier de connaissances à ce chemin (levée par <code>FileKnowledgeRepository.read</code>) ; l'API la traduit en 404.",
+        "en": "Subclass of <code>KnowledgeEditError</code>: no knowledge file at that path (raised by <code>FileKnowledgeRepository.read</code>); the API maps it to 404.",
+        "ar": "صنف فرعي من <code>KnowledgeEditError</code>: لا يوجد ملف معرفة في هذا المسار (تُطلقه <code>FileKnowledgeRepository.read</code>)، وتحوّله الواجهة البرمجية إلى 404."
+      },
+      "InvalidKnowledgePathError": {
+        "fr": "Sous-classe de <code>KnowledgeEditError</code> : le chemin ne désigne pas un fichier <code>.toml</code> du répertoire des connaissances (chemin absolu, <code>..</code>, segment caché ou caractère interdit) ; levée par <code>FileKnowledgeRepository.normalise</code>, traduite en 400.",
+        "en": "Subclass of <code>KnowledgeEditError</code>: the path does not designate a <code>.toml</code> file inside the knowledge directory (absolute path, <code>..</code>, hidden segment or forbidden character); raised by <code>FileKnowledgeRepository.normalise</code>, mapped to 400.",
+        "ar": "صنف فرعي من <code>KnowledgeEditError</code>: لا يدلّ المسار على ملف <code>.toml</code> داخل دليل المعرفة (مسار مطلق أو <code>..</code> أو مقطع مخفي أو محرف ممنوع)؛ تُطلقه <code>FileKnowledgeRepository.normalise</code> ويُحوَّل إلى 400."
+      },
+      "ReadOnlyKnowledgeError": {
+        "fr": "Levée par chaque commande d'écriture de <code>EditKnowledge</code> quand les bases sont en lecture seule (<code>FUZZYSCOUT_READ_ONLY</code>). Elle dérive directement de <code>ScoutingError</code>, et non de <code>KnowledgeEditError</code>, si bien que l'API la traduit en 403 et non en 422.",
+        "en": "Raised by every write command of <code>EditKnowledge</code> when the bases are read-only (<code>FUZZYSCOUT_READ_ONLY</code>). It derives directly from <code>ScoutingError</code>, not from <code>KnowledgeEditError</code>, so the API maps it to 403 rather than 422.",
+        "ar": "تُطلقها كل أوامر الكتابة في <code>EditKnowledge</code> حين تكون القواعد للقراءة فقط (<code>FUZZYSCOUT_READ_ONLY</code>). وهي مشتقة مباشرة من <code>ScoutingError</code> لا من <code>KnowledgeEditError</code>، ولذلك تحوّلها الواجهة البرمجية إلى 403 لا إلى 422."
+      },
+      "ReadOnlyKnowledgeError.__init__": {
+        "fr": "Constructeur sans argument : fixe le message « Les bases de connaissances sont en lecture seule (FUZZYSCOUT_READ_ONLY) : aucune modification n'est possible. »",
+        "en": "Argument-less constructor: sets the message « Les bases de connaissances sont en lecture seule (FUZZYSCOUT_READ_ONLY) : aucune modification n'est possible. » (the bases are read-only, no change is possible).",
+        "ar": "مُنشئ بلا وسائط: يضبط الرسالة « Les bases de connaissances sont en lecture seule (FUZZYSCOUT_READ_ONLY) : aucune modification n'est possible. » (القواعد للقراءة فقط ولا يمكن إجراء أي تعديل)."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/evaluation.py": {
+    "summary": {
+      "fr": "Modèles de lecture de l'évaluation classique par poste : le résultat pour un joueur (<code>PlayerEvaluation</code>) et le rapport de classement (<code>RankingReport</code>, avec joueurs classés et écartés).",
+      "en": "Read models of the classic per-position evaluation: the result for one player (<code>PlayerEvaluation</code>) and the ranking report (<code>RankingReport</code>, with ranked and skipped players).",
+      "ar": "نماذج القراءة الخاصة بالتقييم الكلاسيكي حسب المركز: نتيجة لاعب واحد (<code>PlayerEvaluation</code>) وتقرير الترتيب (<code>RankingReport</code> باللاعبين المرتَّبين والمستبعدين)."
+    },
+    "details": {
+      "fr": "Ces dataclasses figées enveloppent le <code>PipelineResult</code> de <code>fuzzyengine</code> sans rien recalculer et en offrent une lecture métier : aptitude, étiquettes, scores intermédiaires et règles les plus actives pour l'explication. Elles sont produites par <code>domain/evaluator.evaluate_player</code> et <code>application/rank_players.RankPlayers</code>, puis consommées par les présentateurs (texte, JSON) et les schémas de l'API. <code>SkippedPlayer</code> est aussi réutilisé par le classement « commande Scout ». <code>RankingReport</code> conserve les filtres appliqués et le nombre de candidats afin qu'un rapport dise clairement qui est classé, qui est exclu et pourquoi.",
+      "en": "These frozen dataclasses wrap the <code>fuzzyengine</code> <code>PipelineResult</code> without recomputing anything and offer a business reading of it: aptitude, labels, intermediate scores and most active rules for the explanation. They are produced by <code>domain/evaluator.evaluate_player</code> and <code>application/rank_players.RankPlayers</code>, then consumed by the presenters (text, JSON) and the API schemas. <code>SkippedPlayer</code> is also reused by the « commande Scout » ranking. <code>RankingReport</code> keeps the applied filters and the number of candidates so that a report clearly states who is ranked, who is excluded and why.",
+      "ar": "تغلّف أصناف البيانات المجمّدة هذه النتيجة <code>PipelineResult</code> الصادرة عن <code>fuzzyengine</code> دون إعادة أي حساب، وتقدّم قراءة عملية لها: درجة الملاءمة، والتسميات، والدرجات الوسيطة، والقواعد الأكثر نشاطًا لأغراض التفسير. تُنتجها <code>domain/evaluator.evaluate_player</code> و<code>application/rank_players.RankPlayers</code>، ثم يستهلكها المُقدِّمون (نص، JSON) ومخططات الواجهة البرمجية. ويُعاد استعمال <code>SkippedPlayer</code> أيضًا في ترتيب « commande Scout ». يحتفظ <code>RankingReport</code> بالمرشّحات المطبّقة وبعدد المرشّحين كي يبيّن التقرير بوضوح من رُتِّب ومن استُبعد ولماذا."
+    },
+    "symbols": {
+      "PlayerEvaluation": {
+        "fr": "Dataclass figée : le joueur, le poste, le <code>PipelineResult</code> et le nom de la sortie finale (par exemple <code>aptitude</code>).",
+        "en": "Frozen dataclass: the player, the position, the <code>PipelineResult</code> and the name of the final output (e.g. <code>aptitude</code>).",
+        "ar": "صنف بيانات مجمّد: اللاعب والمركز والنتيجة <code>PipelineResult</code> واسم المُخرج النهائي (مثل <code>aptitude</code>)."
+      },
+      "PlayerEvaluation.scores": {
+        "fr": "Copie de <code>result.outputs</code> : tous les scores nets, intermédiaires (<code>technique</code>, <code>physique</code>...) et final.",
+        "en": "Copy of <code>result.outputs</code>: every crisp score, intermediate (<code>technique</code>, <code>physique</code>...) and final.",
+        "ar": "نسخة من <code>result.outputs</code>: جميع الدرجات الدقيقة، الوسيطة منها (<code>technique</code> و<code>physique</code>...) والنهائية."
+      },
+      "PlayerEvaluation.labels": {
+        "fr": "Copie de <code>result.labels</code> : le terme linguistique décrivant le mieux chaque sortie.",
+        "en": "Copy of <code>result.labels</code>: the linguistic term best describing each output.",
+        "ar": "نسخة من <code>result.labels</code>: الحدّ اللغوي الذي يصف كل مُخرج على أفضل وجه."
+      },
+      "PlayerEvaluation.aptitude": {
+        "fr": "Valeur nette de la sortie finale (<code>result.outputs[final_output]</code>) ; c'est la clé de tri du classement.",
+        "en": "Crisp value of the final output (<code>result.outputs[final_output]</code>); it is the ranking sort key.",
+        "ar": "القيمة الدقيقة للمُخرج النهائي (<code>result.outputs[final_output]</code>)؛ وهي مفتاح الترتيب."
+      },
+      "PlayerEvaluation.aptitude_label": {
+        "fr": "Étiquette linguistique de l'aptitude finale (<code>result.labels[final_output]</code>).",
+        "en": "Linguistic label of the final aptitude (<code>result.labels[final_output]</code>).",
+        "ar": "التسمية اللغوية لدرجة الملاءمة النهائية (<code>result.labels[final_output]</code>)."
+      },
+      "PlayerEvaluation.warnings": {
+        "fr": "Avertissements collectés par toutes les étapes du pipeline (délégué à <code>result.warnings</code>).",
+        "en": "Warnings collected by every pipeline stage (delegated to <code>result.warnings</code>).",
+        "ar": "التحذيرات التي جمعتها جميع مراحل خط المعالجة (مفوَّضة إلى <code>result.warnings</code>)."
+      },
+      "PlayerEvaluation.strongest_rules": {
+        "fr": "Pour chaque étape (clé <code>system_name</code>), les <code>limit</code> règles les plus actives (défaut 3), issues de <code>fired_rules()</code> : force d'activation &gt; 0, de la plus forte à la plus faible. C'est le cœur de l'explication montrée à l'utilisateur.",
+        "en": "For every stage (key <code>system_name</code>), the <code>limit</code> most active rules (default 3), taken from <code>fired_rules()</code>: firing strength &gt; 0, strongest first. It is the core of the explanation shown to the user.",
+        "ar": "لكل مرحلة (بالمفتاح <code>system_name</code>)، القواعد الأكثر نشاطًا بعدد <code>limit</code> (الافتراضي 3)، مأخوذة من <code>fired_rules()</code>: قوة تفعيل &gt; 0، من الأقوى إلى الأضعف. وهي جوهر التفسير المعروض على المستخدم."
+      },
+      "SkippedPlayer": {
+        "fr": "Dataclass figée associant un joueur à un motif d'exclusion rédigé en français (filtre non satisfait, statistiques manquantes, évaluation impossible).",
+        "en": "Frozen dataclass pairing a player with an exclusion reason written in French (unsatisfied filter, missing statistics, failed evaluation).",
+        "ar": "صنف بيانات مجمّد يقرن لاعبًا بسبب استبعاد مكتوب بالفرنسية (مرشّح غير مستوفى، أو إحصاءات مفقودة، أو تعذّر التقييم)."
+      },
+      "RankingEntry": {
+        "fr": "Dataclass figée : le rang (à partir de 1) et la <code>PlayerEvaluation</code> correspondante.",
+        "en": "Frozen dataclass: the rank (starting at 1) and the matching <code>PlayerEvaluation</code>.",
+        "ar": "صنف بيانات مجمّد: الرتبة (ابتداءً من 1) والتقييم <code>PlayerEvaluation</code> المقابل لها."
+      },
+      "RankingReport": {
+        "fr": "Dataclass figée : le poste, les filtres appliqués, les entrées classées, les joueurs écartés et <code>candidates</code>, le nombre de joueurs considérés avant filtrage.",
+        "en": "Frozen dataclass: the position, the applied filters, the ranked entries, the skipped players and <code>candidates</code>, the number of players considered before filtering.",
+        "ar": "صنف بيانات مجمّد: المركز، والمرشّحات المطبّقة، والمُدخلات المرتّبة، واللاعبون المستبعدون، و<code>candidates</code> أي عدد اللاعبين المأخوذين في الحسبان قبل التصفية."
+      },
+      "RankingReport.ranked": {
+        "fr": "Nombre d'entrées classées (<code>len(entries)</code>), après application éventuelle de la limite.",
+        "en": "Number of ranked entries (<code>len(entries)</code>), after the optional limit is applied.",
+        "ar": "عدد المُدخلات المرتّبة (<code>len(entries)</code>) بعد تطبيق الحدّ الأقصى إن وُجد."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/evaluator.py": {
+    "summary": {
+      "fr": "Service de domaine <code>evaluate_player</code> : exécute le pipeline flou d'un poste sur les attributs d'un joueur et renvoie une <code>PlayerEvaluation</code>.",
+      "en": "Domain service <code>evaluate_player</code>: runs a position's fuzzy pipeline on a player's attributes and returns a <code>PlayerEvaluation</code>.",
+      "ar": "خدمة النطاق <code>evaluate_player</code>: تشغّل خط المعالجة الضبابي الخاص بمركز ما على سمات اللاعب وتعيد <code>PlayerEvaluation</code>."
+    },
+    "details": {
+      "fr": "Fonction pure et sans état, sans I/O : elle reçoit le pipeline déjà construit (par un <code>PipelineProvider</code>), ce qui en fait le point de rencontre entre le domaine et <code>fuzzyengine</code>. Étapes : vérifier les entrées externes requises (<code>pipeline.required_inputs</code>, c'est-à-dire consommées par une étape et non produites par une étape antérieure) et lever <code>MissingAttributesError</code> s'il en manque ; ne retenir que ces valeurs ; appeler <code>pipeline.evaluate</code> ; envelopper le résultat avec la première sortie finale. Les erreurs du moteur (<code>EvaluationError</code>) se propagent. Chaque appelant décide de la gravité : <code>EvaluatePlayer</code> laisse l'erreur remonter (fatale), <code>RankPlayers</code> la convertit en <code>SkippedPlayer</code>.",
+      "en": "Pure, stateless function without I/O: it receives the already-built pipeline (from a <code>PipelineProvider</code>), which makes it the meeting point between the domain and <code>fuzzyengine</code>. Steps: check the required external inputs (<code>pipeline.required_inputs</code>, i.e. consumed by a stage and not produced by an earlier one) and raise <code>MissingAttributesError</code> if any is missing; keep only those values; call <code>pipeline.evaluate</code>; wrap the result with the first final output. Engine errors (<code>EvaluationError</code>) propagate. Each caller decides how serious a failure is: <code>EvaluatePlayer</code> lets it bubble up (fatal), <code>RankPlayers</code> turns it into a <code>SkippedPlayer</code>.",
+      "ar": "دالة خالصة عديمة الحالة ولا تقوم بأي إدخال/إخراج: تتلقى خط المعالجة مبنيًّا مسبقًا (من <code>PipelineProvider</code>)، مما يجعلها نقطة الالتقاء بين النطاق و<code>fuzzyengine</code>. خطواتها: التحقق من المُدخلات الخارجية المطلوبة (<code>pipeline.required_inputs</code>، أي التي تستهلكها مرحلة ولا تُنتجها مرحلة سابقة) وإطلاق <code>MissingAttributesError</code> إذا نقص أيٌّ منها؛ ثم الاحتفاظ بتلك القيم وحدها؛ ثم استدعاء <code>pipeline.evaluate</code>؛ ثم تغليف النتيجة مع أول مُخرج نهائي. أخطاء المحرك (<code>EvaluationError</code>) تنتشر كما هي. ويقرّر كل مستدعٍ مدى خطورة الإخفاق: يتركه <code>EvaluatePlayer</code> يصعد (خطأ قاتل)، بينما يحوّله <code>RankPlayers</code> إلى <code>SkippedPlayer</code>."
+    },
+    "symbols": {
+      "evaluate_player": {
+        "fr": "Vérifie que le joueur possède chaque entrée requise par le pipeline (sinon <code>MissingAttributesError</code> avec les noms manquants), évalue le pipeline sur exactement ces valeurs et renvoie une <code>PlayerEvaluation</code> dont <code>final_output</code> est <code>pipeline.final_outputs[0]</code>. Les attributs superflus sont ignorés.",
+        "en": "Checks that the player has every input the pipeline requires (otherwise <code>MissingAttributesError</code> with the missing names), evaluates the pipeline on exactly those values and returns a <code>PlayerEvaluation</code> whose <code>final_output</code> is <code>pipeline.final_outputs[0]</code>. Extra attributes are ignored.",
+        "ar": "تتحقق من امتلاك اللاعب لكل مُدخل يتطلبه خط المعالجة (وإلا أطلقت <code>MissingAttributesError</code> بالأسماء المفقودة)، ثم تقيّم خط المعالجة على هذه القيم بالضبط وتعيد <code>PlayerEvaluation</code> يكون فيه <code>final_output</code> هو <code>pipeline.final_outputs[0]</code>. وتُهمَل السمات الزائدة."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/filters.py": {
+    "summary": {
+      "fr": "<code>RankingFilters</code> : contraintes dures et nettes (âge, budget, temps de jeu, poste naturel, nationalité) appliquées avant le score flou.",
+      "en": "<code>RankingFilters</code>: crisp hard constraints (age, budget, playing time, natural position, nationality) applied before fuzzy scoring.",
+      "ar": "<code>RankingFilters</code>: قيود صارمة ودقيقة (العمر، الميزانية، وقت اللعب، المركز الطبيعي، الجنسية) تُطبَّق قبل الحساب الضبابي للدرجات."
+    },
+    "details": {
+      "fr": "Choix de conception : les contraintes dures sont des filtres (oui/non), les préférences souples restent l'affaire des règles floues ; un joueur est donc soit classé, soit exclu pour un motif explicite. <code>rejection_reason</code> teste dans un ordre fixe et renvoie le premier motif d'échec : poste naturel, nationalité, âge maximal, budget, minutes minimales. Lorsqu'un filtre numérique est actif et que la valeur du joueur est inconnue, le joueur est exclu (choix prudent). Les comparaisons de poste (<code>casefold</code>) et de nationalité (<code>upper</code>) sont insensibles à la casse. Les filtres sont construits par la CLI et l'API à partir des options, transportés par <code>RankingRequest</code> et utilisés par <code>RankPlayers</code> ; <code>describe</code> sert aux présentateurs pour afficher les filtres actifs. Le classement « commande Scout » ne les utilise pas.",
+      "en": "Design choice: hard constraints are filters (yes/no) while soft preferences are left to the fuzzy rules, so a player is either ranked or excluded for an explicit reason. <code>rejection_reason</code> tests in a fixed order and returns the first failing reason: natural position, nationality, maximum age, budget, minimum minutes. When a numeric filter is active and the player's value is unknown, the player is excluded (conservative choice). Position (<code>casefold</code>) and nationality (<code>upper</code>) comparisons are case-insensitive. Filters are built by the CLI and the API from their options, carried by <code>RankingRequest</code> and applied by <code>RankPlayers</code>; <code>describe</code> lets the presenters display the active filters. The « commande Scout » ranking does not use them.",
+      "ar": "خيار تصميمي: القيود الصارمة مرشّحات (نعم/لا)، أما التفضيلات المرنة فتُترك للقواعد الضبابية؛ لذا يكون اللاعب إما مرتَّبًا وإما مستبعدًا لسبب صريح. تختبر <code>rejection_reason</code> القيود بترتيب ثابت وتعيد أول سبب للإخفاق: المركز الطبيعي، ثم الجنسية، ثم العمر الأقصى، ثم الميزانية، ثم الحدّ الأدنى من الدقائق. وإذا كان مرشّح رقمي مفعّلًا وقيمة اللاعب مجهولة استُبعد اللاعب (خيار حذِر). مقارنتا المركز (<code>casefold</code>) والجنسية (<code>upper</code>) لا تميّزان بين الأحرف الكبيرة والصغيرة. يبني سطر الأوامر والواجهة البرمجية هذه المرشّحات من خياراتهما، وينقلها <code>RankingRequest</code> ويطبّقها <code>RankPlayers</code>؛ وتتيح <code>describe</code> للمُقدِّمين عرض المرشّحات المفعّلة. لا يستعملها ترتيب « commande Scout »."
+    },
+    "symbols": {
+      "RankingFilters": {
+        "fr": "Dataclass figée aux champs <code>max_age</code>, <code>max_market_value</code> (plafond de budget en millions d'euros), <code>min_minutes</code> (temps de jeu minimal sur la saison), <code>natural_position_only</code> (défaut <code>False</code>) et <code>nationality</code> ; tous à <code>None</code>/<code>False</code> par défaut, c'est-à-dire aucun filtre.",
+        "en": "Frozen dataclass with fields <code>max_age</code>, <code>max_market_value</code> (budget ceiling in millions of euros), <code>min_minutes</code> (minimum playing time over the season), <code>natural_position_only</code> (default <code>False</code>) and <code>nationality</code>; all <code>None</code>/<code>False</code> by default, i.e. no filter.",
+        "ar": "صنف بيانات مجمّد بالحقول <code>max_age</code> و<code>max_market_value</code> (سقف الميزانية بملايين اليوروهات) و<code>min_minutes</code> (أدنى وقت لعب خلال الموسم) و<code>natural_position_only</code> (الافتراضي <code>False</code>) و<code>nationality</code>؛ وكلها <code>None</code>/<code>False</code> افتراضيًا، أي دون أي ترشيح."
+      },
+      "RankingFilters.rejection_reason": {
+        "fr": "Renvoie <code>None</code> si toutes les contraintes sont satisfaites, sinon le motif en français de la première contrainte violée (par ex. « âge 31 &gt; 28 », « valeur marchande inconnue (filtre budget actif) »). Une valeur inconnue avec un filtre actif entraîne l'exclusion.",
+        "en": "Returns <code>None</code> when every constraint is satisfied, otherwise the French reason of the first violated constraint (e.g. « âge 31 &gt; 28 », « valeur marchande inconnue (filtre budget actif) »). An unknown value with an active filter leads to exclusion.",
+        "ar": "تعيد <code>None</code> إذا استُوفيت جميع القيود، وإلا أعادت بالفرنسية سبب أول قيد غير مستوفى (مثل « âge 31 &gt; 28 » أو « valeur marchande inconnue (filtre budget actif) »). والقيمة المجهولة مع مرشّح مفعّل تؤدي إلى الاستبعاد."
+      },
+      "RankingFilters.describe": {
+        "fr": "Liste de chaînes françaises décrivant les filtres actifs (par ex. « âge ≤ 28 », « valeur ≤ 50 M€ », « minutes ≥ 900 »), vide si aucun ; utilisée dans l'en-tête des rapports.",
+        "en": "List of French strings describing the active filters (e.g. « âge ≤ 28 », « valeur ≤ 50 M€ », « minutes ≥ 900 »), empty when none; used in report headers.",
+        "ar": "قائمة سلاسل نصية بالفرنسية تصف المرشّحات المفعّلة (مثل « âge ≤ 28 » و« valeur ≤ 50 M€ » و« minutes ≥ 900 »)، وتكون فارغة إذا لم يُفعَّل أي مرشّح؛ تُستعمل في ترويسة التقارير."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/player.py": {
+    "summary": {
+      "fr": "Entité <code>Player</code> : l'identité d'un candidat et un dictionnaire d'attributs mesurés (statistiques) nommés comme les variables linguistiques des bases de connaissances.",
+      "en": "<code>Player</code> entity: a candidate's identity plus a mapping of measured attributes (statistics) named after the linguistic variables of the knowledge bases.",
+      "ar": "الكيان <code>Player</code>: هوية المرشّح وقاموس بالسمات المقيسة (الإحصاءات) المسمّاة بأسماء المتغيرات اللغوية في قواعد المعرفة."
+    },
+    "details": {
+      "fr": "Dataclass figée (<code>frozen</code>, <code>slots</code>) validée dans <code>__post_init__</code> : identifiant et nom non vides, conversion de chaque attribut en <code>float</code>, rejet de <code>NaN</code>/<code>inf</code> (<code>ValueError</code> au message français). Les attributs sont ensuite figés dans un <code>MappingProxyType</code> en lecture seule, ce qui rend l'entité entièrement immuable. Une statistique non mesurée est simplement absente (pas de valeur sentinelle), ce qui permet à <code>missing</code> de la signaler et à <code>evaluate_player</code> de lever <code>MissingAttributesError</code>. Des propriétés de commodité relient les notions métier aux noms d'attributs conventionnels utilisés par les filtres : <code>age</code>, <code>valeur_marche_meur</code>, <code>minutes_jouees</code>. Les joueurs sont créés par <code>CsvPlayerRepository</code>, <code>EvaluatePlayer.from_attributes</code> et <code>ScoutCommand.evaluate_observations</code>.",
+      "en": "Frozen dataclass (<code>frozen</code>, <code>slots</code>) validated in <code>__post_init__</code>: non-blank identifier and name, conversion of every attribute to <code>float</code>, rejection of <code>NaN</code>/<code>inf</code> (<code>ValueError</code> with a French message). The attributes are then frozen into a read-only <code>MappingProxyType</code>, making the entity fully immutable. An unmeasured statistic is simply absent (no sentinel value), which lets <code>missing</code> report it and <code>evaluate_player</code> raise <code>MissingAttributesError</code>. Convenience properties map business notions to the conventional attribute names used by the filters: <code>age</code>, <code>valeur_marche_meur</code>, <code>minutes_jouees</code>. Players are created by <code>CsvPlayerRepository</code>, <code>EvaluatePlayer.from_attributes</code> and <code>ScoutCommand.evaluate_observations</code>.",
+      "ar": "صنف بيانات مجمّد (<code>frozen</code>، <code>slots</code>) يُتحقَّق منه في <code>__post_init__</code>: معرّف واسم غير فارغين، وتحويل كل سمة إلى <code>float</code>، ورفض القيم <code>NaN</code>/<code>inf</code> (بإطلاق <code>ValueError</code> برسالة فرنسية). ثم تُجمَّد السمات في <code>MappingProxyType</code> للقراءة فقط، فيصبح الكيان غير قابل للتعديل كليًا. الإحصاء غير المقيس يكون غائبًا ببساطة (دون قيمة دالّة بديلة)، مما يسمح لـ <code>missing</code> بالإبلاغ عنه ولـ <code>evaluate_player</code> بإطلاق <code>MissingAttributesError</code>. وتربط خصائص مساعدة المفاهيم العملية بأسماء السمات الاصطلاحية التي تستعملها المرشّحات: <code>age</code> و<code>valeur_marche_meur</code> و<code>minutes_jouees</code>. يُنشئ اللاعبين كلٌّ من <code>CsvPlayerRepository</code> و<code>EvaluatePlayer.from_attributes</code> و<code>ScoutCommand.evaluate_observations</code>."
+    },
+    "symbols": {
+      "Player": {
+        "fr": "Dataclass figée : <code>identifier</code>, <code>name</code>, <code>club</code>, <code>nationality</code>, <code>position</code> (code du poste naturel, éventuellement vide) et <code>attributes</code> (nom de statistique -&gt; valeur <code>float</code>).",
+        "en": "Frozen dataclass: <code>identifier</code>, <code>name</code>, <code>club</code>, <code>nationality</code>, <code>position</code> (natural position code, possibly empty) and <code>attributes</code> (statistic name -&gt; <code>float</code> value).",
+        "ar": "صنف بيانات مجمّد: <code>identifier</code> و<code>name</code> و<code>club</code> و<code>nationality</code> و<code>position</code> (رمز المركز الطبيعي، وقد يكون فارغًا) و<code>attributes</code> (اسم الإحصاء -&gt; قيمة <code>float</code>)."
+      },
+      "Player.__post_init__": {
+        "fr": "Lève <code>ValueError</code> si l'identifiant ou le nom est vide, si un attribut n'est pas convertible en <code>float</code> ou n'est pas fini ; remplace ensuite <code>attributes</code> par un <code>MappingProxyType</code> en lecture seule via <code>object.__setattr__</code> (nécessaire puisque la dataclass est figée).",
+        "en": "Raises <code>ValueError</code> when the identifier or name is blank, or when an attribute cannot be converted to <code>float</code> or is not finite; then replaces <code>attributes</code> with a read-only <code>MappingProxyType</code> through <code>object.__setattr__</code> (needed because the dataclass is frozen).",
+        "ar": "يُطلق <code>ValueError</code> إذا كان المعرّف أو الاسم فارغًا، أو إذا تعذّر تحويل سمة إلى <code>float</code> أو لم تكن قيمتها منتهية؛ ثم يستبدل <code>attributes</code> بـ <code>MappingProxyType</code> للقراءة فقط عبر <code>object.__setattr__</code> (وهو أمر لازم لأن صنف البيانات مجمّد)."
+      },
+      "Player.attribute": {
+        "fr": "Renvoie la valeur de la statistique demandée, ou <code>None</code> si elle n'a pas été mesurée.",
+        "en": "Returns the value of the requested statistic, or <code>None</code> when it was not measured.",
+        "ar": "تعيد قيمة الإحصاء المطلوب، أو <code>None</code> إذا لم يُقَس."
+      },
+      "Player.missing": {
+        "fr": "Tuple des noms de <code>required</code> pour lesquels le joueur n'a pas de valeur, dans l'ordre donné ; utilisé par <code>evaluate_player</code>.",
+        "en": "Tuple of the names in <code>required</code> for which the player has no value, in the given order; used by <code>evaluate_player</code>.",
+        "ar": "صفّ بأسماء <code>required</code> التي لا يملك اللاعب قيمة لها، بالترتيب المعطى؛ تستعمله <code>evaluate_player</code>."
+      },
+      "Player.age": {
+        "fr": "Attribut <code>age</code> ou <code>None</code> ; utilisé par le filtre <code>max_age</code>.",
+        "en": "Attribute <code>age</code> or <code>None</code>; used by the <code>max_age</code> filter.",
+        "ar": "السمة <code>age</code> أو <code>None</code>؛ يستعملها المرشّح <code>max_age</code>."
+      },
+      "Player.market_value": {
+        "fr": "Attribut <code>valeur_marche_meur</code> (valeur marchande en millions d'euros) ou <code>None</code> ; utilisé par le filtre de budget.",
+        "en": "Attribute <code>valeur_marche_meur</code> (market value in millions of euros) or <code>None</code>; used by the budget filter.",
+        "ar": "السمة <code>valeur_marche_meur</code> (القيمة السوقية بملايين اليوروهات) أو <code>None</code>؛ يستعملها مرشّح الميزانية."
+      },
+      "Player.minutes_played": {
+        "fr": "Attribut <code>minutes_jouees</code> ou <code>None</code> ; utilisé par le filtre <code>min_minutes</code>.",
+        "en": "Attribute <code>minutes_jouees</code> or <code>None</code>; used by the <code>min_minutes</code> filter.",
+        "ar": "السمة <code>minutes_jouees</code> أو <code>None</code>؛ يستعملها المرشّح <code>min_minutes</code>."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/ports.py": {
+    "summary": {
+      "fr": "Ports de l'architecture hexagonale : les cinq interfaces (<code>typing.Protocol</code>) que le domaine et l'application attendent du monde extérieur (joueurs, postes, pipelines, observations, stockage éditable des bases de connaissances), plus l'objet-valeur <code>KnowledgeFile</code>.",
+      "en": "Ports of the hexagonal architecture: the five interfaces (<code>typing.Protocol</code>) the domain and application expect the outside world to implement (players, positions, pipelines, observations, editable storage of the knowledge bases), plus the <code>KnowledgeFile</code> value object.",
+      "ar": "منافذ البنية السداسية: الواجهات الخمس (<code>typing.Protocol</code>) التي ينتظر النطاق وطبقة التطبيق أن يوفّرها العالم الخارجي (اللاعبون، المراكز، خطوط المعالجة، الملاحظات، التخزين القابل للتعديل لقواعد المعرفة)، إضافة إلى كائن القيمة <code>KnowledgeFile</code>."
+    },
+    "details": {
+      "fr": "Inversion des dépendances : les cas d'utilisation ne dépendent que de ces protocoles ; les adaptateurs concrets vivent dans <code>infrastructure</code> (<code>CsvPlayerRepository</code>, <code>TomlPositionCatalog</code>, <code>TomlPipelineProvider</code>, <code>CsvObservationRepository</code> / <code>NoObservations</code>, <code>FileKnowledgeRepository</code>, plus des adaptateurs en mémoire pour les tests) et sont câblés par <code>bootstrap.py</code>. Le typage est structurel : un adaptateur n'a pas besoin d'hériter, il lui suffit d'exposer les bonnes méthodes. Ségrégation des interfaces : plusieurs petits ports plutôt qu'un dépôt universel. Les contrats sont précisés dans les docstrings : <code>get</code> lève <code>PlayerNotFoundError</code> ou <code>PositionNotFoundError</code>, <code>for_player</code> renvoie un mapping vide en l'absence d'observations. Le module n'importe que <code>fuzzyengine</code> (<code>FuzzyPipeline</code>, <code>Observation</code>) et les entités du domaine. <code>KnowledgeRepository</code> raisonne en <em>change sets</em> (chemin relatif -&gt; nouveau texte, <code>None</code> = suppression) : <code>check</code> valide toute la base telle qu'elle serait après le changement sans rien écrire, puis seulement <code>apply</code> l'écrit.",
+      "en": "Dependency inversion: use cases depend only on these protocols; concrete adapters live in <code>infrastructure</code> (<code>CsvPlayerRepository</code>, <code>TomlPositionCatalog</code>, <code>TomlPipelineProvider</code>, <code>CsvObservationRepository</code> / <code>NoObservations</code>, <code>FileKnowledgeRepository</code>, plus in-memory adapters for tests) and are wired by <code>bootstrap.py</code>. Typing is structural: an adapter need not inherit, it only has to expose the right methods. Interface segregation: several small ports rather than one universal repository. The contracts are stated in the docstrings: <code>get</code> raises <code>PlayerNotFoundError</code> or <code>PositionNotFoundError</code>, <code>for_player</code> returns an empty mapping when there are no observations. The module imports only <code>fuzzyengine</code> (<code>FuzzyPipeline</code>, <code>Observation</code>) and the domain entities. <code>KnowledgeRepository</code> works with <em>change sets</em> (relative path -&gt; new text, <code>None</code> = deletion): <code>check</code> validates the whole base as it would be after the change without writing anything, and only then does <code>apply</code> write it.",
+      "ar": "عكس الاعتماديات: لا تعتمد حالات الاستخدام إلا على هذه البروتوكولات، أما المُحوِّلات الملموسة فتقع في <code>infrastructure</code> (<code>CsvPlayerRepository</code> و<code>TomlPositionCatalog</code> و<code>TomlPipelineProvider</code> و<code>CsvObservationRepository</code> / <code>NoObservations</code> و<code>FileKnowledgeRepository</code>، إضافة إلى مُحوِّلات في الذاكرة للاختبارات) ويربطها <code>bootstrap.py</code>. التنميط هنا بنيوي: لا يحتاج المُحوِّل إلى الوراثة، بل يكفي أن يعرض الدوال المناسبة. فصل الواجهات: عدة منافذ صغيرة بدل مستودع شامل واحد. العقود مبيّنة في سلاسل التوثيق: تُطلق <code>get</code> الخطأ <code>PlayerNotFoundError</code> أو <code>PositionNotFoundError</code>، وتعيد <code>for_player</code> قاموسًا فارغًا عند غياب الملاحظات. لا تستورد الوحدة سوى <code>fuzzyengine</code> (<code>FuzzyPipeline</code> و<code>Observation</code>) وكيانات النطاق. يعمل <code>KnowledgeRepository</code> بـ<em>مجموعات تغييرات</em> (مسار نسبي -&gt; نص جديد، و<code>None</code> للحذف): تتحقق <code>check</code> من القاعدة كلها كما ستكون بعد التغيير دون كتابة أي شيء، وبعد ذلك فقط تكتبها <code>apply</code>."
+    },
+    "symbols": {
+      "PlayerRepository": {
+        "fr": "Protocole d'une source de joueurs (CSV, base de données, API d'un fournisseur...) exposant <code>all()</code> et <code>get()</code>.",
+        "en": "Protocol of a player source (CSV, database, data-provider API...) exposing <code>all()</code> and <code>get()</code>.",
+        "ar": "بروتوكول لمصدر اللاعبين (CSV، قاعدة بيانات، واجهة برمجية لمزوّد بيانات...) يعرض <code>all()</code> و<code>get()</code>."
+      },
+      "PlayerRepository.all": {
+        "fr": "Renvoie tous les joueurs sous forme de séquence.",
+        "en": "Returns every player as a sequence.",
+        "ar": "تعيد جميع اللاعبين في صورة متتالية."
+      },
+      "PlayerRepository.get": {
+        "fr": "Renvoie le joueur d'identifiant donné ou lève <code>PlayerNotFoundError</code>.",
+        "en": "Returns the player with the given identifier or raises <code>PlayerNotFoundError</code>.",
+        "ar": "تعيد اللاعب صاحب المعرّف المعطى أو تُطلق <code>PlayerNotFoundError</code>."
+      },
+      "PositionCatalog": {
+        "fr": "Protocole du catalogue des postes, implémenté par <code>TomlPositionCatalog</code> qui lit <code>positions.toml</code>.",
+        "en": "Protocol of the position catalogue, implemented by <code>TomlPositionCatalog</code>, which reads <code>positions.toml</code>.",
+        "ar": "بروتوكول فهرس المراكز، ينفّذه <code>TomlPositionCatalog</code> الذي يقرأ <code>positions.toml</code>."
+      },
+      "PositionCatalog.all": {
+        "fr": "Renvoie tous les postes connus.",
+        "en": "Returns every known position.",
+        "ar": "تعيد جميع المراكز المعروفة."
+      },
+      "PositionCatalog.get": {
+        "fr": "Renvoie le poste du code donné ou lève <code>PositionNotFoundError</code>.",
+        "en": "Returns the position with the given code or raises <code>PositionNotFoundError</code>.",
+        "ar": "تعيد المركز صاحب الرمز المعطى أو تُطلق <code>PositionNotFoundError</code>."
+      },
+      "PipelineProvider": {
+        "fr": "Protocole qui fournit le pipeline d'inférence floue d'un poste à partir de ses bases de connaissances.",
+        "en": "Protocol supplying a position's fuzzy inference pipeline from its knowledge bases.",
+        "ar": "بروتوكول يوفّر خط معالجة الاستدلال الضبابي الخاص بمركز ما انطلاقًا من قواعد معرفته."
+      },
+      "PipelineProvider.pipeline_for": {
+        "fr": "Construit (ou récupère dans un cache) le <code>FuzzyPipeline</code> qui enchaîne les étapes du poste ; implémenté par <code>TomlPipelineProvider</code>.",
+        "en": "Builds (or fetches from a cache) the <code>FuzzyPipeline</code> chaining the position's stages; implemented by <code>TomlPipelineProvider</code>.",
+        "ar": "تبني (أو تجلب من ذاكرة مؤقتة) خط المعالجة <code>FuzzyPipeline</code> الذي يسلسل مراحل المركز؛ ينفّذها <code>TomlPipelineProvider</code>."
+      },
+      "ObservationRepository": {
+        "fr": "Protocole d'une source d'observations, précises ou imprécises, pour le système « commande Scout ».",
+        "en": "Protocol of a source of observations, precise or imprecise, for the « commande Scout » system.",
+        "ar": "بروتوكول لمصدر الملاحظات، الدقيقة أو غير الدقيقة، الخاصة بنظام « commande Scout »."
+      },
+      "ObservationRepository.for_player": {
+        "fr": "Renvoie le mapping nom d'entrée -&gt; <code>Observation</code> (<code>float</code>, <code>Interval</code>, <code>Category</code> ou <code>Degrees</code>) enregistré pour un joueur, vide s'il n'y en a pas ; implémenté par <code>CsvObservationRepository</code> et <code>NoObservations</code>.",
+        "en": "Returns the mapping input name -&gt; <code>Observation</code> (<code>float</code>, <code>Interval</code>, <code>Category</code> or <code>Degrees</code>) recorded for a player, empty when there is none; implemented by <code>CsvObservationRepository</code> and <code>NoObservations</code>.",
+        "ar": "تعيد القاموس اسم المُدخل -&gt; <code>Observation</code> (<code>float</code> أو <code>Interval</code> أو <code>Category</code> أو <code>Degrees</code>) المسجَّل للاعب، ويكون فارغًا إن لم توجد ملاحظات؛ ينفّذها <code>CsvObservationRepository</code> و<code>NoObservations</code>."
+      },
+      "KnowledgeFile": {
+        "fr": "Dataclass figée décrivant un fichier éditable des bases : <code>path</code> relatif au répertoire des connaissances (séparateurs POSIX, ex. <code>technique/attaquant.toml</code>), <code>kind</code> (<code>bibliotheque</code>, <code>catalogue</code>, <code>etape</code> ou <code>commande</code>) et <code>size</code> en octets.",
+        "en": "Frozen dataclass describing one editable knowledge file: <code>path</code> relative to the knowledge directory (POSIX separators, e.g. <code>technique/attaquant.toml</code>), <code>kind</code> (<code>bibliotheque</code>, <code>catalogue</code>, <code>etape</code> or <code>commande</code>) and <code>size</code> in bytes.",
+        "ar": "صنف بيانات مجمَّد يصف ملفًا قابلًا للتعديل من قواعد المعرفة: <code>path</code> نسبةً إلى دليل المعرفة (بفواصل POSIX، مثل <code>technique/attaquant.toml</code>)، و<code>kind</code> (<code>bibliotheque</code> أو <code>catalogue</code> أو <code>etape</code> أو <code>commande</code>)، و<code>size</code> بالبايت."
+      },
+      "KnowledgeRepository": {
+        "fr": "Protocole du stockage des bases de connaissances utilisé par le cas d'utilisation <code>EditKnowledge</code> : lister, lire, analyser et sérialiser les fichiers, puis vérifier et appliquer un <em>change set</em> (chemin -&gt; nouveau texte, <code>None</code> = suppression). Implémenté par <code>FileKnowledgeRepository</code>.",
+        "en": "Protocol of the knowledge-base storage used by the <code>EditKnowledge</code> use case: list, read, parse and serialise files, then check and apply a <em>change set</em> (path -&gt; new text, <code>None</code> = deletion). Implemented by <code>FileKnowledgeRepository</code>.",
+        "ar": "بروتوكول تخزين قواعد المعرفة الذي تستعمله حالة الاستخدام <code>EditKnowledge</code>: سرد الملفات وقراءتها وتحليلها وتحويلها إلى نص، ثم التحقق من <em>مجموعة تغييرات</em> وتطبيقها (مسار -&gt; نص جديد، و<code>None</code> للحذف). ينفّذه <code>FileKnowledgeRepository</code>."
+      },
+      "KnowledgeRepository.files": {
+        "fr": "Renvoie la séquence des <code>KnowledgeFile</code> éditables.",
+        "en": "Returns the sequence of editable <code>KnowledgeFile</code> entries.",
+        "ar": "تعيد تسلسل ملفات <code>KnowledgeFile</code> القابلة للتعديل."
+      },
+      "KnowledgeRepository.normalise": {
+        "fr": "Renvoie la forme canonique d'un chemin relatif ; lève <code>KnowledgeEditError</code> s'il ne désigne pas un fichier de connaissances du répertoire.",
+        "en": "Returns the canonical form of a relative path; raises <code>KnowledgeEditError</code> if it is not a knowledge file inside the knowledge directory.",
+        "ar": "تعيد الصيغة القانونية لمسار نسبي، وتُطلق <code>KnowledgeEditError</code> إذا لم يدلّ على ملف معرفة داخل الدليل."
+      },
+      "KnowledgeRepository.kind": {
+        "fr": "Renvoie le type du fichier à ce chemin (voir <code>KnowledgeFile.kind</code>).",
+        "en": "Returns the kind of the file at that path (see <code>KnowledgeFile.kind</code>).",
+        "ar": "تعيد نوع الملف الموجود في هذا المسار (انظر <code>KnowledgeFile.kind</code>)."
+      },
+      "KnowledgeRepository.read": {
+        "fr": "Renvoie le texte brut d'un fichier ; lève <code>KnowledgeEditError</code> pour un chemin inconnu.",
+        "en": "Returns the raw text of a file; raises <code>KnowledgeEditError</code> for an unknown path.",
+        "ar": "تعيد النص الخام لملف، وتُطلق <code>KnowledgeEditError</code> لمسار مجهول."
+      },
+      "KnowledgeRepository.parse": {
+        "fr": "Analyse un texte en document (dictionnaire) ; lève <code>KnowledgeEditError</code> si le TOML est invalide.",
+        "en": "Parses a text into a document (dictionary); raises <code>KnowledgeEditError</code> if the TOML is invalid.",
+        "ar": "تحلّل نصًا إلى مستند (قاموس)، وتُطلق <code>KnowledgeEditError</code> إذا كان TOML غير صالح."
+      },
+      "KnowledgeRepository.render": {
+        "fr": "Sérialise un document en texte, en conservant les commentaires d'en-tête du fichier actuel.",
+        "en": "Serialises a document to text, keeping the leading comments of the current file.",
+        "ar": "تحوّل مستندًا إلى نص مع الإبقاء على تعليقات رأس الملف الحالي."
+      },
+      "KnowledgeRepository.check": {
+        "fr": "Valide <strong>toute</strong> la base telle qu'elle serait après le change set, sans rien écrire ; lève <code>KnowledgeEditError</code> avec un message localisé (fichier en cause).",
+        "en": "Validates the <strong>whole</strong> knowledge base as it would be after the change set, without writing anything; raises <code>KnowledgeEditError</code> with a located message (offending file).",
+        "ar": "تتحقق من قاعدة المعرفة <strong>كلها</strong> كما ستكون بعد مجموعة التغييرات دون كتابة أي شيء، وتُطلق <code>KnowledgeEditError</code> برسالة تحدّد موضع الخطأ (الملف المعني)."
+      },
+      "KnowledgeRepository.apply": {
+        "fr": "Écrit le change set ; les versions précédentes sont sauvegardées.",
+        "en": "Writes the change set; previous versions are backed up.",
+        "ar": "تكتب مجموعة التغييرات مع حفظ نسخ احتياطية من الإصدارات السابقة."
+      }
+    }
+  },
+  "src/fuzzyscout/domain/position.py": {
+    "summary": {
+      "fr": "Objet-valeur <code>Position</code> : le code d'un poste, son libellé et la liste ordonnée des fichiers de base de connaissances (étapes) qui l'évaluent.",
+      "en": "<code>Position</code> value object: a playing position's code, its label and the ordered list of knowledge-base files (stages) that evaluate it.",
+      "ar": "كائن القيمة <code>Position</code>: رمز مركز اللعب وتسميته والقائمة المرتّبة لملفات قواعد المعرفة (المراحل) التي تقيّمه."
+    },
+    "details": {
+      "fr": "Dataclass figée chargée depuis <code>positions.toml</code> par <code>TomlPositionCatalog</code>. Les <code>stages</code> sont des chemins relatifs au répertoire de connaissances, enchaînés en pipeline par <code>TomlPipelineProvider</code> (par exemple <code>technique/gardien.toml</code>, <code>physique/gardien.toml</code>, <code>profil/commun.toml</code>, <code>aptitude/commun.toml</code>) ; la dernière étape doit produire l'aptitude finale, ce que le fournisseur vérifie (exactement une sortie finale). Les invariants sont contrôlés dès la création. Le <code>code</code> sert d'identifiant dans la CLI et l'API, et il est comparé sans tenir compte de la casse à <code>Player.position</code> par les filtres et par <code>ScoutCommand.rank</code>.",
+      "en": "Frozen dataclass loaded from <code>positions.toml</code> by <code>TomlPositionCatalog</code>. The <code>stages</code> are paths relative to the knowledge directory, chained into a pipeline by <code>TomlPipelineProvider</code> (for instance <code>technique/gardien.toml</code>, <code>physique/gardien.toml</code>, <code>profil/commun.toml</code>, <code>aptitude/commun.toml</code>); the last stage must produce the final aptitude, which the provider checks (exactly one final output). Invariants are enforced at creation. The <code>code</code> is the identifier used by the CLI and the API, and it is compared case-insensitively with <code>Player.position</code> by the filters and by <code>ScoutCommand.rank</code>.",
+      "ar": "صنف بيانات مجمّد يحمّله <code>TomlPositionCatalog</code> من <code>positions.toml</code>. الحقل <code>stages</code> مسارات نسبية إلى دليل المعرفة يسلسلها <code>TomlPipelineProvider</code> في خط معالجة (مثلًا <code>technique/gardien.toml</code> و<code>physique/gardien.toml</code> و<code>profil/commun.toml</code> و<code>aptitude/commun.toml</code>)؛ ويجب أن تُنتج المرحلة الأخيرة درجة الملاءمة النهائية، وهو ما يتحقق منه المزوّد (مُخرج نهائي واحد بالضبط). تُفحَص الثوابت منذ الإنشاء. يُستعمل <code>code</code> معرّفًا في سطر الأوامر والواجهة البرمجية، ويُقارَن دون تمييز حالة الأحرف مع <code>Player.position</code> في المرشّحات وفي <code>ScoutCommand.rank</code>."
+    },
+    "symbols": {
+      "Position": {
+        "fr": "Dataclass figée : <code>code</code>, <code>label</code>, <code>stages</code> (tuple des fichiers de base de connaissances, dans l'ordre d'enchaînement) et <code>description</code> optionnelle.",
+        "en": "Frozen dataclass: <code>code</code>, <code>label</code>, <code>stages</code> (tuple of knowledge-base files, in chaining order) and an optional <code>description</code>.",
+        "ar": "صنف بيانات مجمّد: <code>code</code> و<code>label</code> و<code>stages</code> (صفّ بملفات قواعد المعرفة بترتيب تسلسلها) و<code>description</code> اختياري."
+      },
+      "Position.__post_init__": {
+        "fr": "Lève <code>ValueError</code> si le code est vide ou si <code>stages</code> est vide (un poste doit déclarer au moins une étape).",
+        "en": "Raises <code>ValueError</code> when the code is blank or <code>stages</code> is empty (a position must declare at least one stage).",
+        "ar": "يُطلق <code>ValueError</code> إذا كان الرمز فارغًا أو كانت <code>stages</code> فارغة (يجب أن يصرّح المركز بمرحلة واحدة على الأقل)."
+      }
+    }
+  },
+  "src/fuzzyscout/application/__init__.py": {
+    "summary": {
+      "fr": "Façade publique de la couche application : réexporte les cas d'utilisation et la façade <code>ScoutingService</code>.",
+      "en": "Public facade of the application layer: re-exports the use cases and the <code>ScoutingService</code> facade.",
+      "ar": "الواجهة العامة لطبقة التطبيق: تعيد تصدير حالات الاستخدام والواجهة <code>ScoutingService</code>."
+    },
+    "details": {
+      "fr": "La couche application orchestre le domaine à travers ses ports sans connaître aucun adaptateur concret : les dépendances lui sont injectées (constructeur ou champs de dataclass). Règle de dépendance : elle n'importe que <code>domain</code> (ainsi que des types et <code>EvaluationError</code> de la bibliothèque pure <code>fuzzyengine</code>), jamais <code>infrastructure</code> ni <code>interfaces</code> ; le câblage revient à <code>bootstrap.py</code>. Le paquet contient <code>EvaluatePlayer</code>, <code>RankPlayers</code> et <code>RankingRequest</code>, <code>ScoutCommand</code>, ainsi que <code>ScoutingService</code> et <code>KnowledgeSummary</code>. Les interfaces (CLI, API) s'appuient sur ces noms.",
+      "en": "The application layer orchestrates the domain through its ports without knowing any concrete adapter: its dependencies are injected (constructor or dataclass fields). Dependency rule: it imports only <code>domain</code> (plus types and <code>EvaluationError</code> from the pure <code>fuzzyengine</code> library), never <code>infrastructure</code> or <code>interfaces</code>; wiring is left to <code>bootstrap.py</code>. The package holds <code>EvaluatePlayer</code>, <code>RankPlayers</code> and <code>RankingRequest</code>, <code>ScoutCommand</code>, plus <code>ScoutingService</code> and <code>KnowledgeSummary</code>. The interfaces (CLI, API) rely on these names.",
+      "ar": "تنسّق طبقة التطبيق عمل النطاق عبر منافذه دون معرفة أي مُحوِّل ملموس: تُحقَن اعتمادياتها (عبر المُنشئ أو حقول أصناف البيانات). قاعدة الاعتماديات: لا تستورد سوى <code>domain</code> (إضافة إلى أنواع و<code>EvaluationError</code> من المكتبة الخالصة <code>fuzzyengine</code>)، ولا تستورد أبدًا <code>infrastructure</code> أو <code>interfaces</code>؛ أما الربط فمن مهمة <code>bootstrap.py</code>. تضم الحزمة <code>EvaluatePlayer</code> و<code>RankPlayers</code> و<code>RankingRequest</code> و<code>ScoutCommand</code>، إضافة إلى <code>ScoutingService</code> و<code>KnowledgeSummary</code>. وتعتمد الواجهات (سطر الأوامر والواجهة البرمجية) على هذه الأسماء."
+    },
+    "symbols": {
+      "__all__": {
+        "fr": "Les six noms publics : <code>EvaluatePlayer</code>, <code>KnowledgeSummary</code>, <code>RankPlayers</code>, <code>RankingRequest</code>, <code>ScoutCommand</code> et <code>ScoutingService</code> (<code>StageSummary</code> n'est pas réexporté).",
+        "en": "The six public names: <code>EvaluatePlayer</code>, <code>KnowledgeSummary</code>, <code>RankPlayers</code>, <code>RankingRequest</code>, <code>ScoutCommand</code> and <code>ScoutingService</code> (<code>StageSummary</code> is not re-exported).",
+        "ar": "الأسماء العامة الستة: <code>EvaluatePlayer</code> و<code>KnowledgeSummary</code> و<code>RankPlayers</code> و<code>RankingRequest</code> و<code>ScoutCommand</code> و<code>ScoutingService</code> (ولا يُعاد تصدير <code>StageSummary</code>)."
+      }
+    }
+  },
+  "src/fuzzyscout/application/evaluate_player.py": {
+    "summary": {
+      "fr": "Cas d'utilisation <code>EvaluatePlayer</code> : évaluer un seul candidat pour un poste, qu'il s'agisse d'un joueur du dépôt ou d'un joueur ad hoc décrit par ses seuls attributs (analyse « et si »).",
+      "en": "<code>EvaluatePlayer</code> use case: evaluate a single candidate for a position, either a player from the repository or an ad hoc player described only by its attributes (what-if analysis).",
+      "ar": "حالة الاستخدام <code>EvaluatePlayer</code>: تقييم مرشّح واحد لمركز ما، سواء أكان لاعبًا من المستودع أم لاعبًا مؤقتًا موصوفًا بسماته فقط (تحليل « ماذا لو »)."
+    },
+    "details": {
+      "fr": "Dataclass figée qui reçoit trois ports par injection (<code>PlayerRepository</code>, <code>PositionCatalog</code>, <code>PipelineProvider</code>). Les deux méthodes résolvent le poste via le catalogue (<code>PositionNotFoundError</code> s'il est inconnu), obtiennent le pipeline auprès du fournisseur (mis en cache côté infrastructure) puis délèguent au service de domaine <code>evaluate_player</code>. Aucune erreur n'est interceptée : <code>PlayerNotFoundError</code>, <code>MissingAttributesError</code>, <code>ValueError</code> (attributs invalides d'un joueur ad hoc) et <code>EvaluationError</code> du moteur remontent jusqu'à l'interface, qui les traduit en message ou en code HTTP. Le cas d'utilisation est exposé par <code>ScoutingService.evaluate</code> et <code>evaluate_attributes</code> (commande <code>evaluate</code> de la CLI, points d'accès de l'API).",
+      "en": "Frozen dataclass receiving three injected ports (<code>PlayerRepository</code>, <code>PositionCatalog</code>, <code>PipelineProvider</code>). Both methods resolve the position through the catalogue (<code>PositionNotFoundError</code> when unknown), get the pipeline from the provider (cached on the infrastructure side) and delegate to the <code>evaluate_player</code> domain service. No error is caught: <code>PlayerNotFoundError</code>, <code>MissingAttributesError</code>, <code>ValueError</code> (invalid attributes of an ad hoc player) and the engine's <code>EvaluationError</code> bubble up to the interface, which turns them into a message or an HTTP code. The use case is exposed through <code>ScoutingService.evaluate</code> and <code>evaluate_attributes</code> (CLI <code>evaluate</code> command, API endpoints).",
+      "ar": "صنف بيانات مجمّد يتلقى ثلاثة منافذ بالحقن (<code>PlayerRepository</code> و<code>PositionCatalog</code> و<code>PipelineProvider</code>). تحدّد الدالتان المركز عبر الفهرس (مع <code>PositionNotFoundError</code> إذا كان مجهولًا)، وتحصلان على خط المعالجة من المزوّد (المخزَّن مؤقتًا في جهة البنية التحتية)، ثم تفوّضان العمل إلى خدمة النطاق <code>evaluate_player</code>. لا يُلتقط أي خطأ: تصعد <code>PlayerNotFoundError</code> و<code>MissingAttributesError</code> و<code>ValueError</code> (سمات غير صالحة للاعب مؤقت) و<code>EvaluationError</code> الخاصة بالمحرك حتى الواجهة التي تحوّلها إلى رسالة أو رمز HTTP. تُعرَض حالة الاستخدام هذه عبر <code>ScoutingService.evaluate</code> و<code>evaluate_attributes</code> (الأمر <code>evaluate</code> في سطر الأوامر، ونقاط النهاية في الواجهة البرمجية)."
+    },
+    "symbols": {
+      "EvaluatePlayer": {
+        "fr": "Cas d'utilisation sous forme de dataclass figée (<code>slots</code>) contenant les trois ports <code>players</code>, <code>positions</code> et <code>pipelines</code> ; sans autre état.",
+        "en": "Use case as a frozen dataclass (<code>slots</code>) holding the three ports <code>players</code>, <code>positions</code> and <code>pipelines</code>; no other state.",
+        "ar": "حالة استخدام في صورة صنف بيانات مجمّد (<code>slots</code>) يحمل المنافذ الثلاثة <code>players</code> و<code>positions</code> و<code>pipelines</code>، دون أي حالة أخرى."
+      },
+      "EvaluatePlayer.by_identifier": {
+        "fr": "Récupère le poste (en premier) puis le joueur dans le dépôt et l'évalue ; peut lever <code>PositionNotFoundError</code>, <code>PlayerNotFoundError</code> ou <code>MissingAttributesError</code>.",
+        "en": "Fetches the position (first) then the player from the repository and evaluates it; may raise <code>PositionNotFoundError</code>, <code>PlayerNotFoundError</code> or <code>MissingAttributesError</code>.",
+        "ar": "تجلب المركز (أولًا) ثم اللاعب من المستودع وتقيّمه؛ وقد تُطلق <code>PositionNotFoundError</code> أو <code>PlayerNotFoundError</code> أو <code>MissingAttributesError</code>."
+      },
+      "EvaluatePlayer.from_attributes": {
+        "fr": "Construit un <code>Player</code> transitoire (défauts : nom « Candidat ad hoc », identifiant <code>adhoc</code>, sans club, nationalité ni poste) portant uniquement les attributs fournis, puis l'évalue ; la validation de <code>Player</code> peut lever <code>ValueError</code> (valeur non numérique ou non finie).",
+        "en": "Builds a transient <code>Player</code> (defaults: name « Candidat ad hoc », identifier <code>adhoc</code>, no club, nationality or position) carrying only the given attributes, then evaluates it; <code>Player</code> validation may raise <code>ValueError</code> (non-numeric or non-finite value).",
+        "ar": "تبني <code>Player</code> مؤقتًا (القيم الافتراضية: الاسم « Candidat ad hoc » والمعرّف <code>adhoc</code>، دون نادٍ أو جنسية أو مركز) لا يحمل إلا السمات المعطاة، ثم تقيّمه؛ وقد يُطلق التحقق في <code>Player</code> الخطأ <code>ValueError</code> (قيمة غير رقمية أو غير منتهية)."
+      }
+    }
+  },
+  "src/fuzzyscout/application/rank_players.py": {
+    "summary": {
+      "fr": "Cas d'utilisation <code>RankPlayers</code> : classer tous les candidats éligibles d'un poste par aptitude floue, après filtres nets, et produire un <code>RankingReport</code>.",
+      "en": "<code>RankPlayers</code> use case: rank every eligible candidate for a position by fuzzy aptitude, after crisp filters, and produce a <code>RankingReport</code>.",
+      "ar": "حالة الاستخدام <code>RankPlayers</code>: ترتيب جميع المرشّحين المؤهّلين لمركز ما حسب درجة الملاءمة الضبابية، بعد تطبيق المرشّحات الدقيقة، وإنتاج <code>RankingReport</code>."
+    },
+    "details": {
+      "fr": "Algorithme de <code>execute</code> :<ul><li>résoudre le poste et son pipeline une seule fois ;</li><li>pour chaque joueur du dépôt : si <code>filters.rejection_reason</code> renvoie un motif, l'écarter (<code>SkippedPlayer</code>) ; sinon appeler <code>evaluate_player</code> ;</li><li><code>MissingAttributesError</code> devient « statistiques manquantes : ... » et <code>EvaluationError</code> devient « évaluation impossible : ... » : un mauvais candidat n'interrompt jamais tout le rapport ;</li><li>trier par aptitude décroissante puis par nom (départage déterministe), tronquer à <code>limit</code>, numéroter les rangs à partir de 1.</li></ul>Le rapport indique aussi <code>candidates</code>, le nombre total de joueurs avant filtrage ; les joueurs coupés par la limite ne figurent pas parmi les écartés. <code>RankingRequest</code> valide la limite. Ce cas d'utilisation est exposé par <code>ScoutingService.rank</code> (commande <code>rank</code> de la CLI, classement de l'API).",
+      "en": "Algorithm of <code>execute</code>:<ul><li>resolve the position and its pipeline once;</li><li>for every player in the repository: if <code>filters.rejection_reason</code> returns a reason, skip it (<code>SkippedPlayer</code>); otherwise call <code>evaluate_player</code>;</li><li><code>MissingAttributesError</code> becomes « statistiques manquantes : ... » and <code>EvaluationError</code> becomes « évaluation impossible : ... »: one bad candidate never aborts the whole report;</li><li>sort by decreasing aptitude then by name (deterministic tie-break), truncate to <code>limit</code>, number the ranks from 1.</li></ul>The report also states <code>candidates</code>, the total number of players before filtering; players cut by the limit are not listed as skipped. <code>RankingRequest</code> validates the limit. This use case is exposed through <code>ScoutingService.rank</code> (CLI <code>rank</code> command, API ranking).",
+      "ar": "خوارزمية <code>execute</code>:<ul><li>تحديد المركز وخط معالجته مرة واحدة؛</li><li>لكل لاعب في المستودع: إذا أعادت <code>filters.rejection_reason</code> سببًا يُستبعد اللاعب (<code>SkippedPlayer</code>)، وإلا تُستدعى <code>evaluate_player</code>؛</li><li>يتحوّل <code>MissingAttributesError</code> إلى « statistiques manquantes : ... » و<code>EvaluationError</code> إلى « évaluation impossible : ... »: فلا يُفسد مرشّح سيّئ التقرير بأكمله؛</li><li>الترتيب تنازليًا حسب درجة الملاءمة ثم حسب الاسم (فضّ تعادل حتمي)، ثم القصّ إلى <code>limit</code>، ثم ترقيم الرتب ابتداءً من 1.</li></ul>يذكر التقرير أيضًا <code>candidates</code>، أي العدد الإجمالي للاعبين قبل التصفية؛ أما اللاعبون الذين أقصاهم الحدّ الأقصى فلا يظهرون ضمن المستبعدين. يتحقق <code>RankingRequest</code> من صحة الحدّ. تُعرَض حالة الاستخدام هذه عبر <code>ScoutingService.rank</code> (الأمر <code>rank</code> في سطر الأوامر، والترتيب في الواجهة البرمجية)."
+    },
+    "symbols": {
+      "RankingRequest": {
+        "fr": "Dataclass figée décrivant une demande de classement : <code>position_code</code>, <code>filters</code> (par défaut un <code>RankingFilters</code> vide, donc aucune contrainte) et <code>limit</code> (<code>None</code> = tous les joueurs).",
+        "en": "Frozen dataclass describing a ranking request: <code>position_code</code>, <code>filters</code> (by default an empty <code>RankingFilters</code>, i.e. no constraint) and <code>limit</code> (<code>None</code> = every player).",
+        "ar": "صنف بيانات مجمّد يصف طلب ترتيب: <code>position_code</code> و<code>filters</code> (افتراضيًا <code>RankingFilters</code> فارغ، أي دون قيود) و<code>limit</code> (<code>None</code> تعني جميع اللاعبين)."
+      },
+      "RankingRequest.__post_init__": {
+        "fr": "Lève <code>ValueError</code> (« La limite du classement doit être &gt;= 1. ») si une limite est fournie et qu'elle est inférieure à 1.",
+        "en": "Raises <code>ValueError</code> (« La limite du classement doit être &gt;= 1. ») when a limit is given and is lower than 1.",
+        "ar": "يُطلق <code>ValueError</code> (« La limite du classement doit être &gt;= 1. ») إذا أُعطي حدّ أقصى أقل من 1."
+      },
+      "RankPlayers": {
+        "fr": "Cas d'utilisation sous forme de dataclass figée contenant les trois ports <code>players</code>, <code>positions</code> et <code>pipelines</code>.",
+        "en": "Use case as a frozen dataclass holding the three ports <code>players</code>, <code>positions</code> and <code>pipelines</code>.",
+        "ar": "حالة استخدام في صورة صنف بيانات مجمّد يحمل المنافذ الثلاثة <code>players</code> و<code>positions</code> و<code>pipelines</code>."
+      },
+      "RankPlayers.execute": {
+        "fr": "Exécute le classement décrit ci-dessus et renvoie un <code>RankingReport</code> (poste, filtres, entrées classées, écartés, nombre de candidats) ; lève <code>PositionNotFoundError</code> si le code est inconnu, et les erreurs de base de connaissances survenues à la construction du pipeline se propagent.",
+        "en": "Runs the ranking described above and returns a <code>RankingReport</code> (position, filters, ranked entries, skipped players, number of candidates); raises <code>PositionNotFoundError</code> for an unknown code, and knowledge-base errors raised while building the pipeline propagate.",
+        "ar": "تنفّذ الترتيب الموصوف أعلاه وتعيد <code>RankingReport</code> (المركز، المرشّحات، المُدخلات المرتّبة، المستبعدون، عدد المرشّحين)؛ وتُطلق <code>PositionNotFoundError</code> إذا كان الرمز مجهولًا، كما تنتشر أخطاء قاعدة المعرفة التي تقع أثناء بناء خط المعالجة."
+      }
+    }
+  },
+  "src/fuzzyscout/application/scout_command.py": {
+    "summary": {
+      "fr": "Cas d'utilisation du système « commande Scout » : calculer le niveau d'un joueur, de 1 à 6, à partir d'observations précises ou imprécises (intervalles, catégories, degrés), pour un joueur (cas 1) ou pour un ensemble de joueurs d'un même poste (cas 2).",
+      "en": "Use cases of the « commande Scout » system: compute a player's level, from 1 to 6, from precise or imprecise observations (intervals, categories, degrees), for one player (case 1) or for a set of players of the same position (case 2).",
+      "ar": "حالات استخدام نظام « commande Scout »: حساب مستوى اللاعب من 1 إلى 6 انطلاقًا من ملاحظات دقيقة أو غير دقيقة (مجالات، فئات، درجات)، للاعب واحد (الحالة 1) أو لمجموعة لاعبين من المركز نفسه (الحالة 2)."
+    },
+    "details": {
+      "fr": "<code>ScoutCommand</code> dépend de trois ports (<code>PlayerRepository</code>, <code>PositionCatalog</code>, <code>ObservationRepository</code>) et d'un callable sans argument qui renvoie le <code>FuzzyPipeline</code> ; <code>bootstrap</code> y injecte <code>TomlPipelineProvider.command_pipeline</code>, qui charge les quatre étapes <code>vitesse</code>, <code>acceleration</code>, <code>tacle</code> et <code>niveau</code> en chaînage flou et les met en cache. Ce qu'on sait d'un joueur = ses attributs mesurés, écrasés par les observations enregistrées. Seules les entrées requises par le pipeline sont retenues ; une entrée absente lève <code>MissingAttributesError</code>.<ul><li>Cas 1 : <code>evaluate_observations</code> (saisie libre, joueur ad hoc) et <code>evaluate_player</code> (joueur du jeu de données).</li><li>Cas 2 : <code>rank</code> filtre par poste naturel (insensible à la casse), écarte les joueurs aux observations manquantes ou en erreur moteur, trie par <code>level_value</code> décroissant puis par nom et tronque à <code>limit</code>.</li></ul>Contrairement à <code>RankPlayers</code>, il n'applique pas de <code>RankingFilters</code> et le poste est optionnel. Il est exposé via l'attribut <code>ScoutingService.command</code> (<code>None</code> si les bases <code>commande/</code> sont absentes), utilisé par la commande CLI <code>level</code> et par l'API.",
+      "en": "<code>ScoutCommand</code> depends on three ports (<code>PlayerRepository</code>, <code>PositionCatalog</code>, <code>ObservationRepository</code>) and on a zero-argument callable returning the <code>FuzzyPipeline</code>; <code>bootstrap</code> injects <code>TomlPipelineProvider.command_pipeline</code>, which loads the four stages <code>vitesse</code>, <code>acceleration</code>, <code>tacle</code> and <code>niveau</code> with fuzzy chaining and caches them. What is known about a player = its measured attributes, overridden by the recorded observations. Only the inputs required by the pipeline are kept; a missing one raises <code>MissingAttributesError</code>.<ul><li>Case 1: <code>evaluate_observations</code> (free input, ad hoc player) and <code>evaluate_player</code> (player of the dataset).</li><li>Case 2: <code>rank</code> filters by natural position (case-insensitive), skips players with missing observations or engine errors, sorts by decreasing <code>level_value</code> then by name and truncates to <code>limit</code>.</li></ul>Unlike <code>RankPlayers</code>, it applies no <code>RankingFilters</code> and the position is optional. It is exposed through the <code>ScoutingService.command</code> attribute (<code>None</code> when the <code>commande/</code> knowledge bases are absent), used by the CLI <code>level</code> command and by the API.",
+      "ar": "يعتمد <code>ScoutCommand</code> على ثلاثة منافذ (<code>PlayerRepository</code> و<code>PositionCatalog</code> و<code>ObservationRepository</code>) وعلى دالة قابلة للاستدعاء بلا وسائط تعيد <code>FuzzyPipeline</code>؛ ويحقن فيها <code>bootstrap</code> الدالة <code>TomlPipelineProvider.command_pipeline</code> التي تحمّل المراحل الأربع <code>vitesse</code> و<code>acceleration</code> و<code>tacle</code> و<code>niveau</code> بتسلسل ضبابي وتخزّنها مؤقتًا. ما يُعرف عن اللاعب = سماته المقيسة، تعلوها الملاحظات المسجّلة. لا يُحتفظ إلا بالمُدخلات التي يتطلبها خط المعالجة، وغياب أحدها يُطلق <code>MissingAttributesError</code>.<ul><li>الحالة 1: <code>evaluate_observations</code> (إدخال حرّ للاعب مؤقت) و<code>evaluate_player</code> (لاعب من مجموعة البيانات).</li><li>الحالة 2: تصفّي <code>rank</code> حسب المركز الطبيعي (دون تمييز حالة الأحرف)، وتستبعد اللاعبين ذوي الملاحظات الناقصة أو أخطاء المحرك، وترتّب تنازليًا حسب <code>level_value</code> ثم حسب الاسم، وتقصّ النتيجة إلى <code>limit</code>.</li></ul>وعلى خلاف <code>RankPlayers</code>، لا يطبّق أي <code>RankingFilters</code> والمركز فيه اختياري. يُعرض عبر السمة <code>ScoutingService.command</code> (وقيمتها <code>None</code> إذا غابت قواعد <code>commande/</code>)، ويستعمله الأمر <code>level</code> في سطر الأوامر والواجهة البرمجية."
+    },
+    "symbols": {
+      "ScoutCommand": {
+        "fr": "Service applicatif (classe ordinaire, pas une dataclass) regroupant les cas d'utilisation « commande Scout » ; il détient les ports et le chargeur paresseux du pipeline.",
+        "en": "Application service (plain class, not a dataclass) grouping the « commande Scout » use cases; it holds the ports and the lazy pipeline loader.",
+        "ar": "خدمة تطبيقية (صنف عادي وليس صنف بيانات) تجمع حالات استخدام « commande Scout »؛ وتحتفظ بالمنافذ وبالمُحمِّل الكسول لخط المعالجة."
+      },
+      "ScoutCommand.__init__": {
+        "fr": "Mémorise les ports <code>players</code>, <code>positions</code>, <code>observations</code> et le callable <code>pipeline_loader</code> ; rien n'est chargé à la construction (chargement paresseux).",
+        "en": "Stores the <code>players</code>, <code>positions</code> and <code>observations</code> ports and the <code>pipeline_loader</code> callable; nothing is loaded at construction time (lazy loading).",
+        "ar": "يحفظ المنافذ <code>players</code> و<code>positions</code> و<code>observations</code> والدالة <code>pipeline_loader</code>؛ ولا يُحمَّل شيء عند الإنشاء (تحميل كسول)."
+      },
+      "ScoutCommand.pipeline": {
+        "fr": "Propriété qui appelle le chargeur à chaque accès ; le chargement et la validation au premier usage puis la mise en cache annoncés par la docstring sont assurés par le chargeur injecté (<code>TomlPipelineProvider</code>), pas par <code>ScoutCommand</code> lui-même.",
+        "en": "Property calling the loader on every access; the load-and-validate-on-first-use and caching promised by the docstring are provided by the injected loader (<code>TomlPipelineProvider</code>), not by <code>ScoutCommand</code> itself.",
+        "ar": "خاصية تستدعي المُحمِّل عند كل وصول؛ أما التحميل والتحقق عند أول استعمال ثم التخزين المؤقت، كما تعد سلسلة التوثيق، فيتكفّل بها المُحمِّل المحقون (<code>TomlPipelineProvider</code>) لا <code>ScoutCommand</code> نفسه."
+      },
+      "ScoutCommand.observations_of": {
+        "fr": "Construit un dictionnaire à partir des attributs mesurés du joueur (valeurs précises), puis le met à jour avec <code>ObservationRepository.for_player</code> : les observations, éventuellement imprécises, l'emportent sur les statistiques.",
+        "en": "Builds a dictionary from the player's measured attributes (precise values), then updates it with <code>ObservationRepository.for_player</code>: the possibly imprecise observations take precedence over the statistics.",
+        "ar": "تبني قاموسًا من سمات اللاعب المقيسة (قيم دقيقة)، ثم تحدّثه بما تعيده <code>ObservationRepository.for_player</code>: فتكون الأولوية للملاحظات، ولو كانت غير دقيقة، على الإحصاءات."
+      },
+      "ScoutCommand._evaluate": {
+        "fr": "Méthode interne : vérifie que chaque entrée requise par le pipeline est connue (sinon <code>MissingAttributesError</code>), ne garde que ces entrées, évalue le pipeline et enveloppe le résultat dans un <code>CommandEvaluation</code> avec la sortie finale (<code>niveau</code>).",
+        "en": "Internal method: checks that every input required by the pipeline is known (otherwise <code>MissingAttributesError</code>), keeps only those inputs, evaluates the pipeline and wraps the result in a <code>CommandEvaluation</code> with the final output (<code>niveau</code>).",
+        "ar": "دالة داخلية: تتحقق من أن كل مُدخل يتطلبه خط المعالجة معروف (وإلا أطلقت <code>MissingAttributesError</code>)، وتحتفظ بهذه المُدخلات وحدها، وتقيّم خط المعالجة، ثم تغلّف النتيجة في <code>CommandEvaluation</code> مع المُخرج النهائي (<code>niveau</code>)."
+      },
+      "ScoutCommand.evaluate_observations": {
+        "fr": "Cas 1, saisie libre : crée un joueur ad hoc (identifiant <code>adhoc</code>, nom par défaut « Joueur observé », sans attribut) et l'évalue sur les observations fournies.",
+        "en": "Case 1, free input: creates an ad hoc player (identifier <code>adhoc</code>, default name « Joueur observé », no attributes) and evaluates it on the given observations.",
+        "ar": "الحالة 1، إدخال حرّ: تنشئ لاعبًا مؤقتًا (المعرّف <code>adhoc</code> والاسم الافتراضي « Joueur observé »، دون سمات) وتقيّمه على الملاحظات المعطاة."
+      },
+      "ScoutCommand.evaluate_player": {
+        "fr": "Cas 1, jeu de données : récupère le joueur (<code>PlayerNotFoundError</code> s'il est inconnu) et l'évalue sur <code>observations_of(player)</code>.",
+        "en": "Case 1, dataset: fetches the player (<code>PlayerNotFoundError</code> when unknown) and evaluates it on <code>observations_of(player)</code>.",
+        "ar": "الحالة 1، مجموعة البيانات: تجلب اللاعب (مع <code>PlayerNotFoundError</code> إذا كان مجهولًا) وتقيّمه على <code>observations_of(player)</code>."
+      },
+      "ScoutCommand.rank": {
+        "fr": "Cas 2 : lève <code>ValueError</code> si <code>limit</code> &lt; 1, résout le poste s'il est donné (<code>PositionNotFoundError</code>), garde les joueurs dont le poste naturel correspond (ou tous), évalue chacun en collectant les écartés avec un motif en français, trie par <code>-level_value</code> puis par nom, tronque et renvoie un <code>CommandRanking</code>.",
+        "en": "Case 2: raises <code>ValueError</code> when <code>limit</code> &lt; 1, resolves the position when given (<code>PositionNotFoundError</code>), keeps the players whose natural position matches (or everyone), evaluates each one while collecting the skipped ones with a French reason, sorts by <code>-level_value</code> then by name, truncates and returns a <code>CommandRanking</code>.",
+        "ar": "الحالة 2: تُطلق <code>ValueError</code> إذا كان <code>limit</code> &lt; 1، وتحدّد المركز إذا أُعطي (مع <code>PositionNotFoundError</code>)، وتحتفظ باللاعبين الذين يطابق مركزهم الطبيعي ذلك المركز (أو بالجميع)، وتقيّم كلًّا منهم مع جمع المستبعدين وسبب استبعادهم بالفرنسية، ثم ترتّب حسب <code>-level_value</code> ثم حسب الاسم، وتقصّ النتيجة وتعيد <code>CommandRanking</code>."
+      }
+    }
+  },
+  "src/fuzzyscout/application/scouting_service.py": {
+    "summary": {
+      "fr": "Façade <code>ScoutingService</code> : point d'entrée unique de la couche application pour les interfaces (CLI, API HTTP), qui expose les requêtes, les cas d'utilisation et l'introspection des bases de connaissances.",
+      "en": "<code>ScoutingService</code> facade: the single entry point of the application layer for the interfaces (CLI, HTTP API), exposing queries, use cases and knowledge-base introspection.",
+      "ar": "الواجهة <code>ScoutingService</code>: نقطة الدخول الوحيدة إلى طبقة التطبيق بالنسبة إلى الواجهات (سطر الأوامر وواجهة HTTP)، تعرض الاستعلامات وحالات الاستخدام وفحص قواعد المعرفة."
+    },
+    "details": {
+      "fr": "Patron façade : le constructeur reçoit les ports (et, en option, un <code>ScoutCommand</code> et un éditeur <code>EditKnowledge</code>) et compose des instances d'<code>EvaluatePlayer</code> et de <code>RankPlayers</code> partageant ces ports ; les méthodes se contentent de déléguer.<ul><li>Requêtes : <code>positions</code>, <code>players</code>, <code>player</code>.</li><li>Cas d'utilisation : <code>evaluate</code>, <code>evaluate_attributes</code>, <code>rank</code>.</li><li>Introspection : <code>pipeline</code> (poste + pipeline pour la page des connaissances), <code>variables</code> (toutes les variables linguistiques, dédoublonnées) et <code>validate_knowledge</code> (charge chaque pipeline et le résume en <code>StageSummary</code> / <code>KnowledgeSummary</code>, en levant l'erreur de la première base invalide), appelée au démarrage de l'API et par la commande CLI <code>validate</code>.</li></ul>Le système « commande Scout » et l'éditeur des bases sont exposés par les attributs publics <code>command</code> et <code>editor</code>, qui valent <code>None</code> s'ils sont indisponibles (l'API répond alors 404). <code>variables</code> et <code>validate_knowledge</code> ne couvrent que les pipelines des postes, pas celui de la commande. Le service est construit par <code>bootstrap.build_service</code>.",
+      "en": "Facade pattern: the constructor receives the ports (and, optionally, a <code>ScoutCommand</code> and an <code>EditKnowledge</code> editor) and composes <code>EvaluatePlayer</code> and <code>RankPlayers</code> instances sharing those ports; the methods merely delegate.<ul><li>Queries: <code>positions</code>, <code>players</code>, <code>player</code>.</li><li>Use cases: <code>evaluate</code>, <code>evaluate_attributes</code>, <code>rank</code>.</li><li>Introspection: <code>pipeline</code> (position + pipeline for the knowledge page), <code>variables</code> (every linguistic variable, de-duplicated) and <code>validate_knowledge</code> (loads every pipeline and summarises it as <code>StageSummary</code> / <code>KnowledgeSummary</code>, raising the error of the first invalid base), called at API start-up and by the CLI <code>validate</code> command.</li></ul>The « commande Scout » system and the knowledge-base editor are exposed through the public <code>command</code> and <code>editor</code> attributes, which are <code>None</code> when unavailable (the API then answers 404). <code>variables</code> and <code>validate_knowledge</code> only cover the position pipelines, not the command one. The service is built by <code>bootstrap.build_service</code>.",
+      "ar": "نمط الواجهة (facade): يتلقى المُنشئ المنافذ (و<code>ScoutCommand</code> ومحرّر <code>EditKnowledge</code> اختياريًا) ويركّب نسختين من <code>EvaluatePlayer</code> و<code>RankPlayers</code> تتشاركان هذه المنافذ؛ وتكتفي الدوال بالتفويض.<ul><li>الاستعلامات: <code>positions</code> و<code>players</code> و<code>player</code>.</li><li>حالات الاستخدام: <code>evaluate</code> و<code>evaluate_attributes</code> و<code>rank</code>.</li><li>الفحص: <code>pipeline</code> (المركز وخط معالجته لصفحة المعرفة)، و<code>variables</code> (جميع المتغيرات اللغوية دون تكرار)، و<code>validate_knowledge</code> (تحمّل كل خط معالجة وتلخّصه في <code>StageSummary</code> / <code>KnowledgeSummary</code>، مُطلقةً خطأ أول قاعدة غير صالحة)، وتُستدعى عند إقلاع الواجهة البرمجية وفي الأمر <code>validate</code> بسطر الأوامر.</li></ul>يُعرض نظام « commande Scout » ومحرّر قواعد المعرفة عبر السمتين العامتين <code>command</code> و<code>editor</code> اللتين تساويان <code>None</code> عند عدم توفّرهما (فتجيب الواجهة البرمجية حينها بالرمز 404). لا تشمل <code>variables</code> و<code>validate_knowledge</code> إلا خطوط معالجة المراكز دون خط معالجة الأمر. تبني الدالة <code>bootstrap.build_service</code> هذه الخدمة."
+    },
+    "symbols": {
+      "StageSummary": {
+        "fr": "Dataclass figée résumant une étape : son nom, les noms de ses entrées et de ses sorties, et son nombre de règles.",
+        "en": "Frozen dataclass summarising one stage: its name, the names of its inputs and outputs, and its number of rules.",
+        "ar": "صنف بيانات مجمّد يلخّص مرحلة واحدة: اسمها، وأسماء مُدخلاتها ومُخرجاتها، وعدد قواعدها."
+      },
+      "KnowledgeSummary": {
+        "fr": "Dataclass figée décrivant les bases de connaissances d'un poste une fois chargées et validées : le poste, les entrées externes requises par son pipeline et le résumé de chaque étape.",
+        "en": "Frozen dataclass describing a position's knowledge bases once loaded and validated: the position, the external inputs its pipeline requires and the summary of every stage.",
+        "ar": "صنف بيانات مجمّد يصف قواعد معرفة مركز ما بعد تحميلها والتحقق منها: المركز، والمُدخلات الخارجية التي يتطلبها خط معالجته، وملخّص كل مرحلة."
+      },
+      "KnowledgeSummary.rules": {
+        "fr": "Nombre total de règles du poste, somme des règles de toutes ses étapes.",
+        "en": "Total number of rules of the position, the sum of the rules of all its stages.",
+        "ar": "العدد الإجمالي لقواعد المركز، وهو مجموع قواعد جميع مراحله."
+      },
+      "ScoutingService": {
+        "fr": "Classe façade unique utilisée par la CLI et l'API ; elle masque les cas d'utilisation et les ports derrière une interface simple.",
+        "en": "Single facade class used by the CLI and the API; it hides the use cases and the ports behind a simple interface.",
+        "ar": "صنف الواجهة الوحيد الذي يستعمله سطر الأوامر والواجهة البرمجية؛ يُخفي حالات الاستخدام والمنافذ خلف واجهة بسيطة."
+      },
+      "ScoutingService.__init__": {
+        "fr": "Mémorise les trois ports et les attributs publics <code>command</code> (système « commande Scout » ou <code>None</code>) et <code>editor</code> (éditeur des bases <code>EditKnowledge</code> ou <code>None</code>), puis construit <code>EvaluatePlayer</code> et <code>RankPlayers</code> sur les mêmes ports.",
+        "en": "Stores the three ports and the public <code>command</code> (« commande Scout » system or <code>None</code>) and <code>editor</code> (<code>EditKnowledge</code> knowledge-base editor or <code>None</code>) attributes, then builds <code>EvaluatePlayer</code> and <code>RankPlayers</code> on the same ports.",
+        "ar": "يحفظ المنافذ الثلاثة والسمتين العامتين <code>command</code> (نظام « commande Scout » أو <code>None</code>) و<code>editor</code> (محرّر قواعد المعرفة <code>EditKnowledge</code> أو <code>None</code>)، ثم يبني <code>EvaluatePlayer</code> و<code>RankPlayers</code> على المنافذ نفسها."
+      },
+      "ScoutingService.positions": {
+        "fr": "Renvoie tous les postes du catalogue.",
+        "en": "Returns every position of the catalogue.",
+        "ar": "تعيد جميع المراكز الموجودة في الفهرس."
+      },
+      "ScoutingService.players": {
+        "fr": "Renvoie tous les joueurs du dépôt.",
+        "en": "Returns every player of the repository.",
+        "ar": "تعيد جميع اللاعبين الموجودين في المستودع."
+      },
+      "ScoutingService.player": {
+        "fr": "Renvoie un joueur par identifiant, ou lève <code>PlayerNotFoundError</code>.",
+        "en": "Returns one player by identifier, or raises <code>PlayerNotFoundError</code>.",
+        "ar": "تعيد لاعبًا واحدًا حسب معرّفه، أو تُطلق <code>PlayerNotFoundError</code>."
+      },
+      "ScoutingService.evaluate": {
+        "fr": "Délègue à <code>EvaluatePlayer.by_identifier</code> : évalue un joueur du dépôt pour un poste.",
+        "en": "Delegates to <code>EvaluatePlayer.by_identifier</code>: evaluates a stored player for a position.",
+        "ar": "تفوّض إلى <code>EvaluatePlayer.by_identifier</code>: تقيّم لاعبًا من المستودع لمركز ما."
+      },
+      "ScoutingService.evaluate_attributes": {
+        "fr": "Délègue à <code>EvaluatePlayer.from_attributes</code> (nom par défaut « Candidat ad hoc », identifiant <code>adhoc</code>) : évalue un candidat décrit par ses seuls attributs.",
+        "en": "Delegates to <code>EvaluatePlayer.from_attributes</code> (default name « Candidat ad hoc », identifier <code>adhoc</code>): evaluates a candidate described only by its attributes.",
+        "ar": "تفوّض إلى <code>EvaluatePlayer.from_attributes</code> (الاسم الافتراضي « Candidat ad hoc » والمعرّف <code>adhoc</code>): تقيّم مرشّحًا موصوفًا بسماته فقط."
+      },
+      "ScoutingService.rank": {
+        "fr": "Délègue à <code>RankPlayers.execute</code> et renvoie le <code>RankingReport</code>.",
+        "en": "Delegates to <code>RankPlayers.execute</code> and returns the <code>RankingReport</code>.",
+        "ar": "تفوّض إلى <code>RankPlayers.execute</code> وتعيد <code>RankingReport</code>."
+      },
+      "ScoutingService.pipeline": {
+        "fr": "Renvoie le couple (<code>Position</code>, <code>FuzzyPipeline</code>) d'un poste, avec ses règles et variables chargées ; lève <code>PositionNotFoundError</code> si le code est inconnu. Utilisée par le point d'accès de détail des connaissances de l'API.",
+        "en": "Returns the (<code>Position</code>, <code>FuzzyPipeline</code>) pair of a position, with its rules and variables loaded; raises <code>PositionNotFoundError</code> for an unknown code. Used by the API's knowledge-detail endpoint.",
+        "ar": "تعيد الزوج (<code>Position</code>، <code>FuzzyPipeline</code>) الخاص بمركز ما مع قواعده ومتغيراته المحمّلة؛ وتُطلق <code>PositionNotFoundError</code> إذا كان الرمز مجهولًا. تستعملها نقطة نهاية تفاصيل المعرفة في الواجهة البرمجية."
+      },
+      "ScoutingService.variables": {
+        "fr": "Parcourt les postes et leurs étapes, fusionne entrées et sorties et conserve la première occurrence de chaque nom (<code>setdefault</code>) ; renvoie la liste des variables linguistiques dans l'ordre de première utilisation.",
+        "en": "Walks through the positions and their stages, merges inputs and outputs and keeps the first occurrence of each name (<code>setdefault</code>); returns the list of linguistic variables in first-use order.",
+        "ar": "تمرّ على المراكز ومراحلها، وتدمج المُدخلات والمُخرجات، وتحتفظ بأول ظهور لكل اسم (<code>setdefault</code>)؛ ثم تعيد قائمة المتغيرات اللغوية بترتيب أول استعمال."
+      },
+      "ScoutingService.validate_knowledge": {
+        "fr": "Charge le pipeline de chaque poste (et lève l'erreur de la première base de connaissances invalide) puis renvoie une liste de <code>KnowledgeSummary</code> : entrées requises, puis nom, entrées, sorties et nombre de règles de chaque étape.",
+        "en": "Loads the pipeline of every position (raising the error of the first invalid knowledge base) and returns a list of <code>KnowledgeSummary</code>: required inputs, then name, inputs, outputs and rule count of every stage.",
+        "ar": "تحمّل خط معالجة كل مركز (مُطلقةً خطأ أول قاعدة معرفة غير صالحة) ثم تعيد قائمة من <code>KnowledgeSummary</code>: المُدخلات المطلوبة، ثم اسم كل مرحلة ومُدخلاتها ومُخرجاتها وعدد قواعدها."
+      }
+    }
+  }
+}

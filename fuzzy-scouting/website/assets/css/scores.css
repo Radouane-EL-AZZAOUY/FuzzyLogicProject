@@ -1,0 +1,120 @@
+/* "Scores explained" page: anatomy steps, clipping animation, balance beam, range bars, cards, sweep. */
+.btn.small { padding: .32em .75em; font-size: .82rem; border-radius: 9px; box-shadow: none; }
+.sa-ctrl label { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; color: var(--muted); }
+.sa-ctrl select { max-width: min(100%, 360px); }
+.sa-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; padding: 10px 12px; margin: 6px 0 4px; border-radius: var(--radius-s); background: var(--accent-soft); font-size: .9rem; }
+.sa-res { margin-inline-start: auto; font-size: 1.02rem; }
+.sa-res b { color: var(--accent); font-size: 1.2rem; }
+.mm-step.live { animation: stepIn .6s ease both; }
+@keyframes stepIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* step 2: rules with their strength formula */
+.sc-rules li { grid-template-columns: 46px minmax(0, 1fr) 130px; align-items: start; animation: popIn .45s calc(var(--k) * 180ms + .2s) both; }
+.sc-rules .fx { display: inline-block; margin-top: 4px; font: 600 .78rem var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.sc-rules .fx b { color: var(--accent); }
+.sc-terms { list-style: none; padding: 0; margin: 0 0 8px; font-size: .9rem; }
+.sc-terms li { margin: 4px 0; }
+
+/* step 3: clipping animation */
+svg.agg-anim, svg.seesaw, svg.sweep { width: 100%; height: auto; display: block; overflow: visible; }
+.agg-anim .grid, .seesaw .grid, .sweep .grid { stroke: var(--line); }
+.agg-anim .axis, .seesaw .axis, .sweep .axis { fill: var(--muted); font: 10px var(--mono); }
+.agg-anim .curve, .seesaw .curve { fill: none; stroke-width: 1.6; opacity: .45; }
+.agg-anim .t0, .seesaw .t0 { stroke: var(--t0); } .agg-anim .t1, .seesaw .t1 { stroke: var(--t1); } .agg-anim .t2, .seesaw .t2 { stroke: var(--t2); }
+.agg-anim .t3, .seesaw .t3 { stroke: var(--t3); } .agg-anim .t4, .seesaw .t4 { stroke: var(--t4); } .agg-anim .t5, .seesaw .t5 { stroke: var(--t5); }
+.agg-anim .tl { font: 700 11px var(--font); stroke: none; }
+.agg-anim .tl.t0 { fill: var(--t0); } .agg-anim .tl.t1 { fill: var(--t1); } .agg-anim .tl.t2 { fill: var(--t2); }
+.agg-anim .tl.t3 { fill: var(--t3); } .agg-anim .tl.t4 { fill: var(--t4); } .agg-anim .tl.t5 { fill: var(--t5); }
+.clipshape { stroke: none; opacity: 0; transform-box: fill-box; transform-origin: bottom; animation: scRise .8s calc(var(--k) * .7s + .3s) cubic-bezier(.2, .8, .2, 1) forwards; }
+.clipshape.t0 { fill: var(--t0); } .clipshape.t1 { fill: var(--t1); } .clipshape.t2 { fill: var(--t2); }
+.clipshape.t3 { fill: var(--t3); } .clipshape.t4 { fill: var(--t4); } .clipshape.t5 { fill: var(--t5); }
+@keyframes scRise { from { opacity: 0; transform: scaleY(0); } to { opacity: .32; transform: none; } }
+.cutline { opacity: 0; animation: scFade .4s calc(var(--k) * .7s + .1s) forwards; }
+.cutline line { stroke: var(--ko); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.cutline text { fill: var(--ko); font: 700 11px var(--mono); }
+@keyframes scFade { to { opacity: 1; } }
+.envelope { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawCurve 1.2s calc(var(--k) * .7s + .5s) ease forwards; }
+
+/* step 4: pieces, table and balance beam */
+.pieces td, .pieces th { text-align: center; font-variant-numeric: tabular-nums; }
+.pieces td:first-child, .pieces th:first-child { text-align: start; }
+.pieces tr.tot td { font-weight: 800; border-top: 2px solid var(--line2); }
+.sw.pc0 { background: var(--t0); } .sw.pc1 { background: var(--t1); } .sw.pc2 { background: var(--t2); } .sw.pc3 { background: var(--t4); }
+.piece.pc0 { fill: var(--t0); } .piece.pc1 { fill: var(--t1); } .piece.pc2 { fill: var(--t2); } .piece.pc3 { fill: var(--t4); }
+.piece { opacity: 0; stroke: var(--panel); stroke-width: 1.5; animation: scPiece .6s calc(var(--k) * .35s + .2s) forwards; }
+@keyframes scPiece { to { opacity: .5; } }
+.pl { opacity: 0; animation: scFade .4s calc(var(--k) * .35s + .7s) forwards; }
+.pl text { font: 700 11px var(--mono); fill: var(--ink); }
+.pl text.sub { font-weight: 500; fill: var(--muted); }
+.pl circle { fill: var(--ink); }
+.beam rect { fill: var(--ink2); }
+.beam { transform-box: view-box; animation: scBalance 1.6s 1.4s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes scBalance { from { transform: rotate(var(--tilt)); } to { transform: rotate(0deg); } }
+.pivot path { fill: var(--accent); }
+.pivot { animation: scSlide 1.4s .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes scSlide { from { transform: translateX(var(--dx)); } to { transform: none; } }
+.cg { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.cg-l { fill: var(--accent); font: 800 12px var(--mono); }
+.eq { font: 600 .9rem var(--mono); background: var(--code-bg); border-radius: 8px; padding: 8px 12px; overflow-x: auto; text-align: left; }
+.eq b { color: var(--accent); font-size: 1.05rem; }
+.eq2 { margin-top: 10px; }
+.eq2 > div { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.eq2 span { color: var(--muted); font-size: .85rem; }
+.eq2 b { font: 800 1.2rem var(--mono); color: var(--accent); }
+
+/* range bars */
+.rbar { margin: 20px 0 8px; }
+.rb-track { position: relative; height: 16px; border-radius: 8px; background: var(--bg2); }
+.rb-track > i { position: absolute; top: 0; bottom: 0; }
+.rb-track .dead { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ko) 22%, transparent) 0 5px, transparent 5px 10px); border-radius: 8px; }
+.rb-track .live { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), color-mix(in srgb, var(--accent2) 35%, transparent)); animation: grow 1s ease both; transform-origin: left; }
+.rb-track .dot { position: absolute; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ink2); border: 1.5px solid var(--panel); opacity: .75; animation: popIn .4s calc(var(--k) * 25ms + .3s) both; }
+.rb-mark { position: absolute; top: -10px; bottom: -10px; width: 3px; margin-left: -1.5px; background: var(--ko); border-radius: 2px; animation: popIn .5s .6s both; }
+.rb-mark em { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font: 800 .78rem var(--mono); color: var(--ko); font-style: normal; white-space: nowrap; }
+.rb-scale { position: relative; height: 18px; font: .7rem var(--mono); color: var(--muted); }
+.rb-scale span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.rb-scale span:first-child { transform: none; }
+.rb-scale span:last-child { transform: translateX(-100%); }
+.rb-scale .fl, .rb-scale .ce { color: var(--accent); font-weight: 700; }
+
+/* floor / ceiling table */
+table.ranges td, table.ranges th { vertical-align: middle; }
+table.ranges tr[data-v] { cursor: pointer; transition: background .2s; }
+table.ranges tr[data-v]:hover, table.ranges tr.on { background: var(--accent-soft); }
+table.ranges .num { font: 600 .84rem var(--mono); white-space: nowrap; }
+table.ranges .rcell { min-width: 220px; }
+table.ranges .rbar { margin: 4px 0 0; }
+
+/* one card per score */
+.score-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-bottom: 1.4em; }
+.scard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; animation: popIn .5s calc(var(--i) * 60ms) both; min-width: 0; }
+.scard-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.scard-h b { font: 800 .95rem var(--mono); }
+.scard-h a { margin-inline-start: auto; font-family: var(--mono); }
+.grp { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; color: #fff; }
+.g-technique { background: var(--t0); } .g-physique { background: var(--t1); } .g-profil { background: var(--t2); }
+.g-aptitude { background: var(--t3); } .g-commande { background: var(--t4); }
+.scard-b { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* defuzzifier sweep */
+.sweep .deadband { fill: color-mix(in srgb, var(--ko) 10%, transparent); }
+.sw-c { fill: none; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawCurve 1.6s ease forwards; }
+.sw-c.sw0 { stroke: var(--accent); }
+.sw-c.sw1 { stroke: var(--t1); stroke-width: 2; animation-delay: .3s; }
+.sw-c.sw2 { stroke: var(--t2); stroke-width: 2; animation-delay: .6s; }
+.sw-dot { fill: var(--ko); stroke: var(--panel); stroke-width: 2; }
+.lg.sw0::before { color: var(--accent); } .lg.sw1::before { color: var(--t1); } .lg.sw2::before { color: var(--t2); }
+.lg.dead::before { color: color-mix(in srgb, var(--ko) 40%, transparent); }
+
+@media (max-width: 700px) {
+  .sc-rules li { grid-template-columns: 38px minmax(0, 1fr); }
+  .sa-res { margin-inline-start: 0; }
+}
+
+/* fixes: wider input cards for the formulas, strength bars, legends */
+.sa-body .mm-inputs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.mm-in .pw { font-size: .7rem; }
+.rules.static.sc-rules li { grid-template-columns: 46px minmax(0, 1fr) 130px; }
+.lg.mk1::before { color: var(--ko); } .lg.mk2::before { color: var(--t4); } .lg.mk3::before { color: var(--t5); }
+.seesaw .pl circle { stroke: var(--panel); stroke-width: 1.5; }
+@media (max-width: 700px) { .rules.static.sc-rules li { grid-template-columns: 38px minmax(0, 1fr); } }
