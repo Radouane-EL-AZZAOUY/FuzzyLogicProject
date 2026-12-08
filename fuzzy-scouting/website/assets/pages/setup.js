@@ -628,7 +628,7 @@
               },
               {
                 cmd: "python -m pytest",
-                out: "........................................................................ [ 25%]\n........................................................................ [ 50%]\n........................................................................ [ 75%]\n.......................................................................  [100%]\n288 passed, 1 warning in 20.43s",
+                out: "........................................................................ [ 24%]\n........................................................................ [ 49%]\n........................................................................ [ 74%]\n........................................................................ [ 99%]\n.                                                                        [100%]\n289 passed, 1 warning in 20.43s",
               },
             ],
             title: "fuzzy-scouting",
@@ -664,9 +664,9 @@
                 [
                   "<code>python -m pytest</code>",
                   T(
-                    "Les 288 tests (moteur, scouting, irrigation, commande Scout, éditeur des bases) passent, en 10 à 20 secondes selon la machine, sans réseau.",
-                    "The 288 tests (engine, scouting, irrigation, commande Scout, knowledge-base editor) pass in 10 to 20 seconds depending on the machine, with no network.",
-                    "أن الاختبارات الـ288 (المحرك، والاستكشاف، والري، وcommande Scout، ومحرّر قاعدة المعرفة) تنجح في 10 إلى 20 ثانية بحسب الجهاز ودون شبكة."
+                    "Les 289 tests (moteur, scouting, irrigation, commande Scout, éditeur des bases) passent, en 10 à 20 secondes selon la machine, sans réseau.",
+                    "The 289 tests (engine, scouting, irrigation, commande Scout, knowledge-base editor) pass in 10 to 20 seconds depending on the machine, with no network.",
+                    "أن الاختبارات الـ289 (المحرك، والاستكشاف، والري، وcommande Scout، ومحرّر قاعدة المعرفة) تنجح في 10 إلى 20 ثانية بحسب الجهاز ودون شبكة."
                   ),
                 ],
                 [
@@ -730,9 +730,9 @@
                 [
                   "<code>tests/</code>",
                   T(
-                    "288 tests : <code>engine/</code>, <code>scouting/</code> (dont l'éditeur des bases), <code>irrigation/</code> (+ <code>conftest.py</code>).",
-                    "288 tests: <code>engine/</code>, <code>scouting/</code> (including the knowledge-base editor), <code>irrigation/</code> (+ <code>conftest.py</code>).",
-                    "288 اختبارًا: <code>engine/</code> و<code>scouting/</code> (ومنها اختبارات محرّر قاعدة المعرفة) و<code>irrigation/</code> (مع <code>conftest.py</code>)."
+                    "289 tests : <code>engine/</code>, <code>scouting/</code> (dont l'éditeur des bases), <code>irrigation/</code> (+ <code>conftest.py</code>).",
+                    "289 tests: <code>engine/</code>, <code>scouting/</code> (including the knowledge-base editor), <code>irrigation/</code> (+ <code>conftest.py</code>).",
+                    "289 اختبارًا: <code>engine/</code> و<code>scouting/</code> (ومنها اختبارات محرّر قاعدة المعرفة) و<code>irrigation/</code> (مع <code>conftest.py</code>)."
                   ),
                 ],
                 [

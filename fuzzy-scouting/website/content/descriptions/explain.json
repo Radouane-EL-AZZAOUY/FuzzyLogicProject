@@ -1,0 +1,454 @@
+{
+  "src/fuzzyscout/interfaces/web/explain.js": {
+    "summary": {
+      "fr": "Couche d'explication de l'interface web, sans dépendance ni étape de build : une infobulle riche sur chaque valeur affichée (ce qu'elle est, son calcul avec les vrais nombres et les opérateurs réellement utilisés, son échelle et son libellé), les boutons « ? » d'un glossaire de notions, et la page « Comment ça marche » (<code>#/guide</code>) qui suit un vrai joueur de ses statistiques jusqu'à son rang.",
+      "en": "Explanation layer of the web interface, dependency-free and build-free: a rich tooltip on every displayed value (what it is, how it was computed with the real numbers and the operators actually used, its scale and its label), the « ? » buttons of a glossary of notions, and the « Comment ça marche » page (<code>#/guide</code>) that follows a real player from their statistics to their rank.",
+      "ar": "طبقة الشرح في واجهة الويب، دون تبعيات ولا مرحلة بناء: تلميح غنيّ على كل قيمة معروضة (ماهيتها، وكيفية حسابها بالأرقام الفعلية وبالعوامل المستعملة حقًّا، وسُلَّمها، وتسميتها اللغوية)، وأزرار « ? » لمسرد من المفاهيم، وصفحة « Comment ça marche » (<code>#/guide</code>) التي تتتبّع لاعبًا حقيقيًا من إحصاءاته إلى رتبته."
+    },
+    "details": {
+      "fr": "Script classique chargé <em>avant</em> <code>app.js</code> (<code>defer</code>, même portée globale) : ses constantes et fonctions (<code>HELP</code>, <code>HEDGES</code>, <code>helpBtn</code>, <code>tipAttr</code>, <code>tipScore</code>, <code>stageFor</code>, <code>hideTip</code>, <code>renderGuide</code>, <code>guideInPlace</code>…) sont utilisées par <code>app.js</code>, et l'état et les utilitaires d'<code>app.js</code> (<code>S</code>, <code>esc</code>, <code>nf</code>, <code>num</code>, <code>api</code>, <code>mfChart</code>, <code>interp</code>, <code>degreeCalc</code>…) ne sont appelés qu'au moment de l'usage, une fois toute la page chargée. Aucune inférence n'est refaite : tous les nombres viennent des réponses de l'API. Sections :<ul><li><strong>glossaire</strong> <code>HELP</code> : 41 notions (titre, explication avec sa formule, section du guide), affichées par <code>helpHtml</code> et les boutons « ? » (<code>helpBtn</code>) et reprises par le glossaire du guide ;</li><li><strong>opérateurs réellement utilisés</strong> : <code>methodsOf</code> lit le champ <code>methodes</code> de chaque étape de la trace (valeurs par défaut du moteur sinon), et <code>AND_OPS</code> / <code>OR_OPS</code> donnent le nom, la formule et le calcul chiffré de chaque t-norme et t-conorme, si bien que les formules affichées suivent la base (ET = min, OU = max, NON = 1 − x, implication par coupe min, agrégation max, centre de gravité Σ x·μ(x) / Σ μ(x) sur 501 points) ;</li><li><strong>formules</strong> : condition d'une règle réécrite avec les degrés à la place des propositions (<code>conditionCalc</code>), formule par morceaux d'une forme d'appartenance (<code>shapeFormulaHtml</code>), degrés d'une valeur sur chaque terme et choix du libellé (<code>termDegreesText</code>, <code>labelReadingHtml</code>), défuzzification en une ligne (<code>defuzzLine</code>) ;</li><li><strong>explications des valeurs</strong> : un constructeur par sorte de valeur (<code>tipScore</code>, <code>tipRank</code>, <code>tipRaw</code>, <code>tipInput</code>, <code>tipDegree</code>, <code>tipAtom</code>, <code>tipForce</code>, <code>tipCut</code>, <code>tipDefuzz</code>, <code>tipLabel</code>, <code>tipChain</code>, <code>tipLevel</code>, <code>tipDeduced</code>, <code>tipVar</code>), tous mis en forme par <code>xt</code> : ce qu'est la valeur, comment elle a été calculée, par rapport à quoi (univers, échelle) et son libellé ;</li><li><strong>infobulle</strong> <code>#xtip</code> : trois attributs — <code>data-help</code> (une notion), <code>data-tip</code> (calcul préparé au rendu avec <code>tipAttr</code>) et <code>data-tipfn</code> (calcul construit au survol par <code>TIP_FNS</code>, pour les grands tableaux marqués <code>data-src</code>) ; le survol ou le focus l'affichent, un clic sur « ? » ou sur une valeur qui ne fait rien d'autre l'épingle avec un lien vers l'étape du guide, <code>Échap</code> la ferme ; dans la fiche joueur modale, elle est déplacée dans le <code>&lt;dialog&gt;</code> (<code>overlayHost</code>) pour s'afficher au-dessus ;</li><li><strong>page « Comment ça marche »</strong> (<code>#/guide</code>, section facultative <code>#/guide/&lt;section&gt;</code>) : <code>renderGuide</code> et <code>guideLoad</code> font évaluer par l'API un vrai joueur du poste choisi, puis les sections <code>guide*</code> suivent ses nombres en neuf étapes numérotées — données, contraintes strictes, fuzzification, règles et force d'activation, implication et agrégation, défuzzification, libellé, chaînage des quatre étapes jusqu'à l'aptitude, classement — complétées par la commande Scout (intervalles Π = sup μ, catégories, chaînage flou, niveau = ⌊v + 0,5⌋), le catalogue des formes, le tableau de toutes les formules et le glossaire.</li></ul>",
+      "en": "Classic script loaded <em>before</em> <code>app.js</code> (<code>defer</code>, same global scope): its constants and functions (<code>HELP</code>, <code>HEDGES</code>, <code>helpBtn</code>, <code>tipAttr</code>, <code>tipScore</code>, <code>stageFor</code>, <code>hideTip</code>, <code>renderGuide</code>, <code>guideInPlace</code>…) are used by <code>app.js</code>, while the state and helpers of <code>app.js</code> (<code>S</code>, <code>esc</code>, <code>nf</code>, <code>num</code>, <code>api</code>, <code>mfChart</code>, <code>interp</code>, <code>degreeCalc</code>…) are only called at use time, once the whole page has loaded. No inference is redone: every number comes from the API responses. Sections:<ul><li><strong>glossary</strong> <code>HELP</code>: 41 notions (title, explanation with its formula, guide section), shown by <code>helpHtml</code> and the « ? » buttons (<code>helpBtn</code>) and reused by the guide's glossary;</li><li><strong>operators actually used</strong>: <code>methodsOf</code> reads the <code>methodes</code> field of every trace stage (the engine defaults otherwise), and <code>AND_OPS</code> / <code>OR_OPS</code> give the name, formula and numeric computation of each t-norm and t-conorm, so the displayed formulas follow the knowledge base (ET = min, OU = max, NON = 1 − x, min-cut implication, max aggregation, centre of gravity Σ x·μ(x) / Σ μ(x) on 501 points);</li><li><strong>formulas</strong>: a rule's condition rewritten with the degrees in place of the propositions (<code>conditionCalc</code>), piecewise formula of a membership shape (<code>shapeFormulaHtml</code>), a value's degrees on every term and the choice of the label (<code>termDegreesText</code>, <code>labelReadingHtml</code>), one-line defuzzification (<code>defuzzLine</code>);</li><li><strong>value explanations</strong>: one builder per kind of value (<code>tipScore</code>, <code>tipRank</code>, <code>tipRaw</code>, <code>tipInput</code>, <code>tipDegree</code>, <code>tipAtom</code>, <code>tipForce</code>, <code>tipCut</code>, <code>tipDefuzz</code>, <code>tipLabel</code>, <code>tipChain</code>, <code>tipLevel</code>, <code>tipDeduced</code>, <code>tipVar</code>), all laid out by <code>xt</code>: what the value is, how it was computed, relative to what (universe, scale) and its label;</li><li><strong>tooltip</strong> <code>#xtip</code>: three attributes — <code>data-help</code> (a notion), <code>data-tip</code> (computation prepared at render time with <code>tipAttr</code>) and <code>data-tipfn</code> (computation built on hover by <code>TIP_FNS</code>, for big tables marked with <code>data-src</code>); hover or focus shows it, a click on « ? » or on a value that does nothing else pins it with a link to the guide step, <code>Esc</code> closes it; inside the modal player sheet it is moved into the <code>&lt;dialog&gt;</code> (<code>overlayHost</code>) so that it shows above it;</li><li><strong>« Comment ça marche » page</strong> (<code>#/guide</code>, optional section <code>#/guide/&lt;section&gt;</code>): <code>renderGuide</code> and <code>guideLoad</code> have the API evaluate a real player of the chosen position, then the <code>guide*</code> sections follow their numbers through nine numbered steps — data, crisp constraints, fuzzification, rules and firing strength, implication and aggregation, defuzzification, label, chaining of the four stages up to the aptitude, ranking — completed by the Scout command (intervals Π = sup μ, categories, fuzzy chaining, level = ⌊v + 0.5⌋), the catalogue of shapes, the table of all formulas and the glossary.</li></ul>",
+      "ar": "سكربت تقليدي يُحمَّل <em>قبل</em> <code>app.js</code> (بالسمة <code>defer</code>، وفي النطاق العام نفسه): يستعمل <code>app.js</code> ثوابته ودواله (<code>HELP</code> و<code>HEDGES</code> و<code>helpBtn</code> و<code>tipAttr</code> و<code>tipScore</code> و<code>stageFor</code> و<code>hideTip</code> و<code>renderGuide</code> و<code>guideInPlace</code>…)، أما حالة <code>app.js</code> وأدواته (<code>S</code> و<code>esc</code> و<code>nf</code> و<code>num</code> و<code>api</code> و<code>mfChart</code> و<code>interp</code> و<code>degreeCalc</code>…) فلا تُستدعى إلا لحظة الاستعمال، بعد تحميل الصفحة كلها. ولا يُعاد أي استدلال: فكل الأرقام تأتي من استجابات الواجهة البرمجية. الأقسام:<ul><li><strong>المسرد</strong> <code>HELP</code>: ‏41 مفهومًا (العنوان، والشرح مع صيغته، وقسم الدليل)، تعرضها <code>helpHtml</code> وأزرار « ? » (<code>helpBtn</code>)، ويعيد مسرد الدليل استعمالها؛</li><li><strong>العوامل المستعملة فعلًا</strong>: تقرأ <code>methodsOf</code> الحقل <code>methodes</code> لكل مرحلة من الأثر (وإلا فالقيم الافتراضية للمحرك)، وتعطي <code>AND_OPS</code> / <code>OR_OPS</code> اسم كل معيار مثلثي (t-norm) ومعيار مثلثي مرافق (t-conorm) وصيغته وحسابه بالأرقام، فتتبع الصيغ المعروضة قاعدةَ المعرفة (ET = min، وOU = max، وNON = 1 − x، والاستلزام بالقصّ min، والتجميع max، ومركز الثقل Σ x·μ(x) / Σ μ(x) على 501 نقطة)؛</li><li><strong>الصيغ</strong>: شرط القاعدة مكتوبًا بالدرجات مكان القضايا (<code>conditionCalc</code>)، والصيغة المتعددة القطع لشكل انتماء (<code>shapeFormulaHtml</code>)، ودرجات قيمة على كل حدّ واختيار التسمية (<code>termDegreesText</code> و<code>labelReadingHtml</code>)، وإزالة التضبيب في سطر واحد (<code>defuzzLine</code>)؛</li><li><strong>شروح القيم</strong>: دالة بناء لكل نوع من القيم (<code>tipScore</code> و<code>tipRank</code> و<code>tipRaw</code> و<code>tipInput</code> و<code>tipDegree</code> و<code>tipAtom</code> و<code>tipForce</code> و<code>tipCut</code> و<code>tipDefuzz</code> و<code>tipLabel</code> و<code>tipChain</code> و<code>tipLevel</code> و<code>tipDeduced</code> و<code>tipVar</code>)، تنسّقها كلها <code>xt</code>: ما القيمة، وكيف حُسبت، وبالنسبة إلى ماذا (مجال الخطاب، السُّلَّم)، وتسميتها؛</li><li><strong>التلميح</strong> <code>#xtip</code>: ثلاث سمات — <code>data-help</code> (مفهوم)، و<code>data-tip</code> (حساب يُعَدّ عند العرض بـ <code>tipAttr</code>)، و<code>data-tipfn</code> (حساب يُبنى عند التمرير بـ <code>TIP_FNS</code>، للجداول الكبيرة الموسومة بـ <code>data-src</code>)؛ يظهر عند التمرير أو التركيز، ويثبّته النقر على « ? » أو على قيمة لا تفعل شيئًا آخر مع رابط إلى خطوة الدليل، ويغلقه <code>Échap</code>؛ وداخل بطاقة اللاعب المشروطة يُنقل إلى <code>&lt;dialog&gt;</code> (<code>overlayHost</code>) ليظهر فوقها؛</li><li><strong>صفحة « Comment ça marche »</strong> (<code>#/guide</code>، مع قسم اختياري <code>#/guide/&lt;section&gt;</code>): تطلب <code>renderGuide</code> و<code>guideLoad</code> من الواجهة البرمجية تقييم لاعب حقيقي من المركز المختار، ثم تتتبّع أقسام <code>guide*</code> أرقامه عبر تسع خطوات مرقّمة — البيانات، والقيود الصارمة، والتضبيب، والقواعد وقوة التفعيل، والاستلزام والتجميع، وإزالة التضبيب، والتسمية، وتسلسل المراحل الأربع حتى الملاءمة، والترتيب — وتكمّلها commande Scout (المجالات Π = sup μ، والفئات، والتسلسل الضبابي، والمستوى = ⌊v + 0,5⌋)، وفهرس الأشكال، وجدول كل الصيغ، والمسرد.</li></ul>"
+    },
+    "symbols": {
+      "HELP": {
+        "fr": "Glossaire des notions, 41 entrées (logique floue, univers, terme, degré, fuzzification, règle, ET / OU / NON, modificateurs, poids, force, implication, coupe, agrégation, défuzzification, centre de gravité, libellé, notes technique / physique / profil / aptitude, chaînage, contraintes et filtres de la recherche, rang, exclusion, niveau de la commande Scout…) : chacune a un titre <code>t</code>, une explication HTML <code>d</code> avec sa formule et souvent un exemple chiffré, et la section du guide <code>g</code> où elle est détaillée.",
+        "en": "Glossary of notions, 41 entries (fuzzy logic, universe, term, degree, fuzzification, rule, ET / OU / NON, hedges, weight, strength, implication, cut, aggregation, defuzzification, centre of gravity, label, technique / physique / profil / aptitude scores, chaining, search constraints and filters, rank, exclusion, Scout command level…): each has a title <code>t</code>, an HTML explanation <code>d</code> with its formula and often a numeric example, and the guide section <code>g</code> where it is detailed.",
+        "ar": "مسرد المفاهيم في 41 مدخلًا (المنطق الضبابي، ومجال الخطاب، والحدّ، والدرجة، والتضبيب، والقاعدة، وET / OU / NON، والمُعدِّلات اللغوية، والوزن، والقوة، والاستلزام، والقصّ، والتجميع، وإزالة التضبيب، ومركز الثقل، والتسمية، ودرجات technique / physique / profil / aptitude، والتسلسل، وقيود البحث ومرشّحاته، والرتبة، والاستبعاد، ومستوى commande Scout…): لكل مدخل عنوان <code>t</code>، وشرح HTML في <code>d</code> مع صيغته وغالبًا مثال بالأرقام، وقسم الدليل <code>g</code> الذي يفصّله."
+      },
+      "helpHtml": {
+        "fr": "Contenu de l'infobulle d'une notion de <code>HELP</code> : titre, explication et lien vers sa section du guide (<code>guideLink</code>) ; chaîne vide pour une clé inconnue.",
+        "en": "Tooltip content of a <code>HELP</code> notion: title, explanation and link to its guide section (<code>guideLink</code>); empty string for an unknown key.",
+        "ar": "محتوى تلميح مفهوم من <code>HELP</code>: العنوان والشرح ورابط إلى قسمه في الدليل (<code>guideLink</code>)؛ وسلسلة فارغة لمفتاح مجهول."
+      },
+      "guideLink": {
+        "fr": "Lien « Voir cette étape dans « Comment ça marche » → » vers <code>#/guide/&lt;section&gt;</code> (rien sans section) ; la feuille de style ne l'affiche que dans une infobulle épinglée.",
+        "en": "Link « Voir cette étape dans « Comment ça marche » → » to <code>#/guide/&lt;section&gt;</code> (nothing without a section); the stylesheet only shows it in a pinned tooltip.",
+        "ar": "رابط « Voir cette étape dans « Comment ça marche » → » نحو <code>#/guide/&lt;section&gt;</code> (ولا شيء دون قسم)؛ ولا تُظهره ورقة الأنماط إلا في تلميح مثبَّت."
+      },
+      "helpBtn": {
+        "fr": "Bouton « ? » d'une notion : un <code>&lt;span class=\"help\" role=\"button\" tabindex=\"0\"&gt;</code> portant <code>data-help</code> et l'étiquette accessible « Explication : … ». Un <code>span</code> plutôt qu'un <code>button</code> : posé dans un <code>&lt;label&gt;</code>, un bouton deviendrait le contrôle étiqueté à la place du curseur. Rien pour une clé inconnue.",
+        "en": "« ? » button of a notion: a <code>&lt;span class=\"help\" role=\"button\" tabindex=\"0\"&gt;</code> carrying <code>data-help</code> and the accessible label « Explication : … ». A <code>span</code> rather than a <code>button</code>: inside a <code>&lt;label&gt;</code>, a button would become the labelled control instead of the slider. Nothing for an unknown key.",
+        "ar": "زر « ? » لمفهوم: عنصر <code>&lt;span class=\"help\" role=\"button\" tabindex=\"0\"&gt;</code> يحمل <code>data-help</code> وتسمية في متناول قارئات الشاشة « Explication : … ». وهو <code>span</code> لا <code>button</code>: فالزر الموضوع داخل <code>&lt;label&gt;</code> يصبح هو العنصر الموسوم بدل المنزلق. ولا شيء لمفتاح مجهول."
+      },
+      "tipAttr": {
+        "fr": "Attribut <code>data-tip</code> portant une explication préparée au rendu, échappée par <code>esc</code> ; chaîne vide si l'explication est vide.",
+        "en": "<code>data-tip</code> attribute carrying an explanation prepared at render time, escaped with <code>esc</code>; empty string when the explanation is empty.",
+        "ar": "السمة <code>data-tip</code> الحاملة لشرح يُعَدّ عند العرض، بعد تهريبه بـ <code>esc</code>؛ وسلسلة فارغة إذا كان الشرح فارغًا."
+      },
+      "xt": {
+        "fr": "Gabarit commun des explications : en-tête (titre et valeur en gras), phrase « ce que c'est », sections nommées (« Calcul », « Par rapport à », « Libellé »…) d'une ou plusieurs lignes — les sections et lignes vides sont omises — puis lien vers l'étape du guide.",
+        "en": "Common template of the explanations: header (title and value in bold), a « what it is » sentence, named sections (« Calcul », « Par rapport à », « Libellé »…) of one or more lines — empty sections and lines are dropped — then a link to the guide step.",
+        "ar": "القالب المشترك للشروح: ترويسة (العنوان والقيمة بخط عريض)، وجملة « ما هي »، وأقسام مسمّاة (« Calcul » و« Par rapport à » و« Libellé »…) من سطر أو أكثر — مع إسقاط الأقسام والأسطر الفارغة — ثم رابط إلى خطوة الدليل."
+      },
+      "DEFAULT_METHODS": {
+        "fr": "Opérateurs par défaut du moteur, utilisés quand l'API n'en annonce pas : famille <code>zadeh</code>, ET <code>min</code>, OU <code>max</code>, NON <code>standard</code>, implication <code>min</code>, agrégation <code>max</code>, défuzzification <code>centroid</code> sur 501 points.",
+        "en": "The engine's default operators, used when the API reports none: family <code>zadeh</code>, ET <code>min</code>, OU <code>max</code>, NON <code>standard</code>, implication <code>min</code>, aggregation <code>max</code>, <code>centroid</code> defuzzification on 501 points.",
+        "ar": "العوامل الافتراضية للمحرك، تُستعمل حين لا تعلن الواجهة البرمجية أيًّا منها: العائلة <code>zadeh</code>، و<code>min</code> لـ ET، و<code>max</code> لـ OU، و<code>standard</code> لـ NON، و<code>min</code> للاستلزام، و<code>max</code> للتجميع، و<code>centroid</code> لإزالة التضبيب على 501 نقطة."
+      },
+      "methodsOf": {
+        "fr": "Opérateurs d'une étape : les valeurs non vides du champ <code>methodes</code> renvoyé par l'API (<code>methods_to_dict</code>) par-dessus <code>DEFAULT_METHODS</code> ; sans étape (classements sans trace), les valeurs par défaut.",
+        "en": "Operators of a stage: the non-empty values of the <code>methodes</code> field returned by the API (<code>methods_to_dict</code>) over <code>DEFAULT_METHODS</code>; without a stage (rankings without trace), the defaults.",
+        "ar": "عوامل مرحلة ما: القيم غير الفارغة في الحقل <code>methodes</code> الذي تعيده الواجهة البرمجية (<code>methods_to_dict</code>) فوق <code>DEFAULT_METHODS</code>؛ ودون مرحلة (ترتيبات بلا أثر) تُعتمد القيم الافتراضية."
+      },
+      "FAMILIES": {
+        "fr": "Nom français de chaque famille d'opérateurs : <code>zadeh</code> → Zadeh, <code>probabilistic</code> → probabiliste, <code>lukasiewicz</code> → Łukasiewicz ; cité dans la section « Règles » du guide.",
+        "en": "French name of each operator family: <code>zadeh</code> → Zadeh, <code>probabilistic</code> → probabiliste, <code>lukasiewicz</code> → Łukasiewicz; quoted in the guide's « Règles » section.",
+        "ar": "الاسم الفرنسي لكل عائلة من العوامل: <code>zadeh</code> ← Zadeh، و<code>probabilistic</code> ← probabiliste، و<code>lukasiewicz</code> ← Łukasiewicz؛ ويُذكر في قسم « Règles » من الدليل."
+      },
+      "AND_OPS": {
+        "fr": "Les t-normes possibles pour ET : <code>min</code> (min(a ; b)), <code>product</code> (« produit », a × b) et <code>lukasiewicz</code> (max(0 ; a + b − 1)) ; chacune avec son nom, sa formule, une fonction <code>calc</code> qui écrit le calcul avec les degrés donnés et sa valeur pour a = 0,8 ; b = 0,3 (0,3 · 0,24 · 0,1), reprise par le tableau des opérateurs du guide.",
+        "en": "The possible t-norms for ET: <code>min</code> (min(a ; b)), <code>product</code> (« produit », a × b) and <code>lukasiewicz</code> (max(0 ; a + b − 1)); each with its name, its formula, a <code>calc</code> function that writes the computation with the given degrees, and its value for a = 0.8, b = 0.3 (0.3 · 0.24 · 0.1), shown in the guide's operator table.",
+        "ar": "المعايير المثلثية (t-norm) الممكنة لـ ET: ‏<code>min</code> (min(a ; b))، و<code>product</code> (« produit »، a × b)، و<code>lukasiewicz</code> (max(0 ; a + b − 1))؛ ولكل منها اسمه وصيغته ودالة <code>calc</code> تكتب الحساب بالدرجات المعطاة، وقيمته عند a = 0,8 وb = 0,3 ‏(0,3 · 0,24 · 0,1)، كما يعرضها جدول العوامل في الدليل."
+      },
+      "OR_OPS": {
+        "fr": "Les t-conormes possibles pour OU et pour l'agrégation : <code>max</code> (max(a ; b)), <code>probabilistic_sum</code> (« somme probabiliste », a + b − a × b, écrite 1 − (1 − a) × (1 − b) dans le calcul) et <code>bounded_sum</code> (« somme bornée », min(1 ; a + b)) ; avec nom, formule, <code>calc</code> et valeur pour a = 0,8 ; b = 0,3 (0,8 · 0,86 · 1).",
+        "en": "The possible t-conorms for OU and for aggregation: <code>max</code> (max(a ; b)), <code>probabilistic_sum</code> (« somme probabiliste », a + b − a × b, written 1 − (1 − a) × (1 − b) in the computation) and <code>bounded_sum</code> (« somme bornée », min(1 ; a + b)); with name, formula, <code>calc</code> and value for a = 0.8, b = 0.3 (0.8 · 0.86 · 1).",
+        "ar": "المعايير المثلثية المرافقة (t-conorm) الممكنة لـ OU وللتجميع: ‏<code>max</code> (max(a ; b))، و<code>probabilistic_sum</code> (« somme probabiliste »، a + b − a × b، وتُكتب في الحساب 1 − (1 − a) × (1 − b))، و<code>bounded_sum</code> (« somme bornée »، min(1 ; a + b))؛ مع الاسم والصيغة والدالة <code>calc</code> والقيمة عند a = 0,8 وb = 0,3 ‏(0,8 · 0,86 · 1)."
+      },
+      "opAnd": {
+        "fr": "Entrée de <code>AND_OPS</code> correspondant à l'opérateur ET des méthodes <code>m</code> (min à défaut).",
+        "en": "The <code>AND_OPS</code> entry matching the ET operator of the methods <code>m</code> (min by default).",
+        "ar": "مدخل <code>AND_OPS</code> الموافق لعامل ET في الطرائق <code>m</code> (وmin افتراضيًا)."
+      },
+      "opOr": {
+        "fr": "Entrée de <code>OR_OPS</code> correspondant à l'opérateur OU des méthodes <code>m</code> (max à défaut).",
+        "en": "The <code>OR_OPS</code> entry matching the OU operator of the methods <code>m</code> (max by default).",
+        "ar": "مدخل <code>OR_OPS</code> الموافق لعامل OU في الطرائق <code>m</code> (وmax افتراضيًا)."
+      },
+      "opAgg": {
+        "fr": "Entrée de <code>OR_OPS</code> correspondant à l'agrégation des méthodes <code>m</code> (max à défaut) : elle donne la hauteur de coupe d'un terme et la forme agrégée.",
+        "en": "The <code>OR_OPS</code> entry matching the aggregation of the methods <code>m</code> (max by default): it gives a term's cut height and the aggregated shape.",
+        "ar": "مدخل <code>OR_OPS</code> الموافق للتجميع في الطرائق <code>m</code> (وmax افتراضيًا): به يُحسب ارتفاع قصّ الحدّ والشكل المجمَّع."
+      },
+      "isClip": {
+        "fr": "Vrai sauf si l'implication est <code>product</code> : la conclusion d'une règle est alors <em>coupée</em> à sa force (min, Mamdani) plutôt que <em>multipliée</em> par elle (Larsen) ; choisit les mots et les formules des explications.",
+        "en": "True unless the implication is <code>product</code>: a rule's conclusion is then <em>cut</em> at its strength (min, Mamdani) rather than <em>multiplied</em> by it (Larsen); chooses the words and formulas of the explanations.",
+        "ar": "صحيحة ما لم يكن الاستلزام <code>product</code>: فعندئذ <em>تُقصّ</em> نتيجة القاعدة عند قوتها (min، ماماداني) بدل أن <em>تُضرب</em> فيها (لارسن)؛ وبها تُختار كلمات الشروح وصيغها."
+      },
+      "DEFUZZ_NAMES": {
+        "fr": "Nom français des méthodes de défuzzification : <code>centroid</code> → centre de gravité, <code>bisector</code> → bissectrice, <code>mom</code> → moyenne des maxima.",
+        "en": "French name of the defuzzification methods: <code>centroid</code> → centre de gravité, <code>bisector</code> → bissectrice, <code>mom</code> → moyenne des maxima.",
+        "ar": "الاسم الفرنسي لطرائق إزالة التضبيب: <code>centroid</code> ← centre de gravité (مركز الثقل)، و<code>bisector</code> ← bissectrice (المنصِّف)، و<code>mom</code> ← moyenne des maxima (متوسط القيم العظمى)."
+      },
+      "HEDGES": {
+        "fr": "Les modificateurs reconnus dans une règle, en français (avec ou sans accents) et en anglais : très / tres / very, assez / plutôt / plutot / somewhat, extrêmement / extremement / extremely. <code>conditionCalc</code> les saute et <code>fmtRule</code> (<code>app.js</code>) les met en italique avec l'infobulle de la notion « modificateur ».",
+        "en": "The hedges recognised in a rule, in French (with or without accents) and in English: très / tres / very, assez / plutôt / plutot / somewhat, extrêmement / extremement / extremely. <code>conditionCalc</code> skips them and <code>fmtRule</code> (<code>app.js</code>) puts them in italics with the tooltip of the « modificateur » notion.",
+        "ar": "المُعدِّلات اللغوية المعروفة في القاعدة، بالفرنسية (بالتشكيل الفرنسي أو بدونه) وبالإنجليزية: très / tres / very، وassez / plutôt / plutot / somewhat، وextrêmement / extremement / extremely. تتخطّاها <code>conditionCalc</code>، وتكتبها <code>fmtRule</code> (<code>app.js</code>) بخط مائل مع تلميح المفهوم « modificateur »."
+      },
+      "HEDGE_FX": {
+        "fr": "Effet de chaque modificateur, texte de la formule et fonction : très / tres / very → μ², extrêmement / extremement / extremely → μ³, assez / plutôt / plutot / somewhat → √μ ; <code>tipAtom</code> en écrit le calcul (ex. 0,8² = 0,64).",
+        "en": "Effect of each hedge, formula text and function: très / tres / very → μ², extrêmement / extremement / extremely → μ³, assez / plutôt / plutot / somewhat → √μ; <code>tipAtom</code> writes out the computation (e.g. 0.8² = 0.64).",
+        "ar": "أثر كل مُعدِّل لغوي، نصًّا للصيغة ودالةً: très / tres / very ← μ²، وextrêmement / extremement / extremely ← μ³، وassez / plutôt / plutot / somewhat ← √μ؛ وتكتب <code>tipAtom</code> حسابه (مثل 0,8² = 0,64)."
+      },
+      "pctTxt": {
+        "fr": "Un degré écrit en pourcentage arrondi : 0,57 → « 57 % ».",
+        "en": "A degree written as a rounded percentage: 0.57 → « 57 % ».",
+        "ar": "درجة مكتوبة نسبةً مئوية مقرَّبة: 0,57 ← « 57 % »."
+      },
+      "conditionCalc": {
+        "fr": "Réécrit la condition d'une règle (entre <code>SI</code> et <code>ALORS</code>) avec les degrés de ses propositions (<code>r.atomes</code>, dans l'ordre) à leur place, « 1 − d » pour « n'est pas », modificateurs sautés : pour une suite d'un seul connecteur, « ET = min(1 ; 1 − 0,57) » (préfixé du nom de l'opérateur s'il n'est ni min ni max) ; sinon l'expression complète, parenthèses et <code>NON</code> compris, suivie de « (ET = min, OU = max, NON = 1 − x) ». Renvoie <code>null</code> si la règle ne se lit pas ainsi (jeton inattendu, nombre de propositions différent).",
+        "en": "Rewrites a rule's condition (between <code>SI</code> and <code>ALORS</code>) with the degrees of its propositions (<code>r.atomes</code>, in order) in their place, « 1 − d » for « n'est pas », hedges skipped: for a chain of a single connective, « ET = min(1 ; 1 − 0,57) » (prefixed with the operator's name when it is neither min nor max); otherwise the full expression, parentheses and <code>NON</code> included, followed by « (ET = min, OU = max, NON = 1 − x) ». Returns <code>null</code> when the rule cannot be read that way (unexpected token, different number of propositions).",
+        "ar": "تعيد كتابة شرط القاعدة (بين <code>SI</code> و<code>ALORS</code>) بدرجات قضاياه (<code>r.atomes</code>، بالترتيب) مكانها، و« 1 − d » لـ « n'est pas »، مع تخطّي المُعدِّلات: لسلسلة من أداة ربط واحدة « ET = min(1 ; 1 − 0,57) » (مسبوقة باسم العامل إن لم يكن min ولا max)؛ وإلا فالعبارة كاملة بأقواسها و<code>NON</code>، متبوعةً بـ « (ET = min, OU = max, NON = 1 − x) ». وتعيد <code>null</code> إذا تعذّرت قراءة القاعدة بهذه الطريقة (رمز غير متوقَّع، أو عدد قضايا مختلف)."
+      },
+      "shapeFormulaHtml": {
+        "fr": "Formule par morceaux d'un terme, en petit tableau <code>.xt-pw</code> (« μ<sub>T</sub>(x) = … si … ») pour le triangle, le trapèze, les rampes montante et descendante, la gaussienne et le singleton, avec ses paramètres ou, si <code>symbolic</code>, les lettres a, b, c, d ; les pentes verticales (paramètres égaux) sont omises ; chaîne vide pour une forme inconnue.",
+        "en": "Piecewise formula of a term, as a small <code>.xt-pw</code> table (« μ<sub>T</sub>(x) = … si … ») for the triangle, trapezoid, rising and falling ramps, gaussian and singleton, with its parameters or, when <code>symbolic</code>, the letters a, b, c, d; vertical slopes (equal parameters) are omitted; empty string for an unknown shape.",
+        "ar": "الصيغة المتعددة القطع لحدّ ما، في جدول صغير <code>.xt-pw</code> (« μ<sub>T</sub>(x) = … si … ») للمثلث وشبه المنحرف والمنحدرين الصاعد والنازل والشكل الغاوسي والمفرد، بمعاملاته أو، مع <code>symbolic</code>، بالحروف a وb وc وd؛ وتُحذف المنحدرات العمودية (عند تساوي المعاملات)؛ وسلسلة فارغة لشكل مجهول."
+      },
+      "termDegreesText": {
+        "fr": "Degrés de chaque terme d'une variable pour la valeur nette <code>x</code>, lus sur les courbes échantillonnées par le serveur (<code>interp</code>) : « faible 0,00 · moyenne 0,29 · bonne 0,71 », le plus haut (ou le terme <code>chosen</code>) en gras.",
+        "en": "Degrees of every term of a variable for the crisp value <code>x</code>, read on the curves sampled by the server (<code>interp</code>): « faible 0,00 · moyenne 0,29 · bonne 0,71 », the highest one (or the <code>chosen</code> term) in bold.",
+        "ar": "درجات كل حدود متغير ما للقيمة الدقيقة <code>x</code>، مقروءة على المنحنيات التي عاينها الخادم (<code>interp</code>): « faible 0,00 · moyenne 0,29 · bonne 0,71 »، والأعلى منها (أو الحدّ <code>chosen</code>) بخط عريض."
+      },
+      "labelReadingHtml": {
+        "fr": "Comment le libellé d'une note est choisi : ses degrés sur les termes de sa variable, puis « → « terme », le terme de plus haut degré » ; le libellé renvoyé par l'API, s'il est donné, fait foi.",
+        "en": "How a score's label is chosen: its degrees on the terms of its variable, then « → « term », le terme de plus haut degré »; the label returned by the API, when given, is authoritative.",
+        "ar": "كيف تُختار تسمية الدرجة: درجاتها على حدود متغيرها، ثم « → « terme », le terme de plus haut degré »؛ والمرجع هو التسمية التي تعيدها الواجهة البرمجية إن أُعطيت."
+      },
+      "stageFor": {
+        "fr": "L'étape de la trace d'une évaluation (<code>ev.etapes</code>) qui produit la sortie <code>out</code>, ou <code>null</code>.",
+        "en": "The stage of an evaluation's trace (<code>ev.etapes</code>) that produces the output <code>out</code>, or <code>null</code>.",
+        "ar": "المرحلة من أثر التقييم (<code>ev.etapes</code>) التي تُنتج المُخرَج <code>out</code>، أو <code>null</code>."
+      },
+      "defuzzLine": {
+        "fr": "Le calcul en une ligne d'une défuzzification, d'après le champ <code>calcul</code> de l'API : « Σ x·μ(x) / Σ μ(x) = 8 396,7 / 104,12 = 80,6 » pour le centre de gravité, l'aire partagée en deux moitiés pour la bissectrice, le milieu des points de plus grande hauteur pour la moyenne des maxima et, sans règle déclenchée, la note par défaut (milieu de l'univers).",
+        "en": "The one-line computation of a defuzzification, from the API's <code>calcul</code> field: « Σ x·μ(x) / Σ μ(x) = 8 396,7 / 104,12 = 80,6 » for the centre of gravity, the area split into two halves for the bisector, the middle of the highest points for the mean of maxima and, with no fired rule, the default score (middle of the universe).",
+        "ar": "حساب إزالة التضبيب في سطر واحد، انطلاقًا من الحقل <code>calcul</code> في الواجهة البرمجية: « Σ x·μ(x) / Σ μ(x) = 8 396,7 / 104,12 = 80,6 » لمركز الثقل، والمساحة المقسومة نصفين للمنصِّف، ومنتصف النقاط الأعلى لمتوسط القيم العظمى، وعند غياب أي قاعدة مُفعَّلة الدرجة الافتراضية (منتصف مجال الخطاب)."
+      },
+      "tipScore": {
+        "fr": "Explication d'une note d'étape (technique, physique, profil, aptitude ou variable déduite) : valeur sur le maximum de l'univers, définition de la notion, puis « Calcul » — entrées de l'étape et leurs valeurs, ① fuzzification, ② nombre de règles (et de règles déclenchées), ③ conclusion agrégée, ④ défuzzification chiffrée (<code>defuzzLine</code>) —, « Par rapport à » (l'univers : le pire et le meilleur au regard des règles du poste, ni un pourcentage ni une comparaison avec les autres joueurs) et « Libellé ». Avec l'étape <code>st</code> de la trace, tous les nombres ; sinon d'après la base du poste (<code>S.knowledge</code>) et les <code>values</code>, en invitant à ouvrir la fiche.",
+        "en": "Explanation of a stage score (technique, physique, profil, aptitude or a deduced variable): value over the universe maximum, definition of the notion, then « Calcul » — the stage's inputs and their values, ① fuzzification, ② number of rules (and of fired rules), ③ aggregated conclusion, ④ defuzzification with its numbers (<code>defuzzLine</code>) —, « Par rapport à » (the universe: worst and best with respect to the position's rules, neither a percentage nor a comparison with the other players) and « Libellé ». With the trace stage <code>st</code>, every number; otherwise from the position's knowledge base (<code>S.knowledge</code>) and the <code>values</code>, inviting the user to open the sheet.",
+        "ar": "شرح درجة مرحلة (technique أو physique أو profil أو aptitude أو متغير مستنتَج): القيمة على الحدّ الأعلى لمجال الخطاب، وتعريف المفهوم، ثم « Calcul » — مدخلات المرحلة وقيمها، ① التضبيب، ② عدد القواعد (والمُفعَّلة منها)، ③ النتيجة المجمَّعة، ④ إزالة التضبيب بالأرقام (<code>defuzzLine</code>) —، و« Par rapport à » (مجال الخطاب: الأسوأ والأفضل بمقتضى قواعد المركز، فليست نسبة مئوية ولا مقارنة باللاعبين الآخرين)، و« Libellé ». مع المرحلة <code>st</code> من الأثر تظهر كل الأرقام؛ وإلا فانطلاقًا من قاعدة معرفة المركز (<code>S.knowledge</code>) ومن <code>values</code>، مع دعوة إلى فتح البطاقة."
+      },
+      "tipScoreEntry": {
+        "fr": "Explication d'une note d'une ligne de classement (sans trace) : l'aptitude ou la note <code>out</code> de l'entrée et son libellé, avec les attributs du joueur et ses notes comme valeurs d'entrée ; chaîne vide si la note manque.",
+        "en": "Explanation of a score in a ranking row (no trace): the entry's aptitude or <code>out</code> score and its label, with the player's attributes and scores as input values; empty string when the score is missing.",
+        "ar": "شرح درجة في سطر من الترتيب (دون أثر): الملاءمة أو الدرجة <code>out</code> للمدخل وتسميتها، مع سمات اللاعب ودرجاته قيمًا للإدخال؛ وسلسلة فارغة إذا غابت الدرجة."
+      },
+      "tipRank": {
+        "fr": "Explication d'un rang : « rang / nombre de classés », candidats et exclus, puis le tri par aptitude décroissante montré avec les voisins (« précédent ≥ joueur ≥ suivant ») et l'ordre alphabétique à égalité ; rappelle que le rang dépend des autres candidats et des contraintes, l'aptitude non.",
+        "en": "Explanation of a rank: « rank / number ranked », candidates and excluded players, then the sort by decreasing aptitude shown with the neighbours (« previous ≥ player ≥ next ») and alphabetical order on ties; recalls that the rank depends on the other candidates and the constraints, the aptitude does not.",
+        "ar": "شرح الرتبة: « الرتبة / عدد المرتَّبين »، والمرشّحون والمستبعَدون، ثم الفرز حسب الملاءمة تنازليًا مع الجارين (« السابق ≥ اللاعب ≥ اللاحق »)، والترتيب الأبجدي عند التساوي؛ ويذكّر بأن الرتبة تتوقف على المرشّحين الآخرين وعلى القيود، أما الملاءمة فلا."
+      },
+      "FILTER_USE": {
+        "fr": "Données brutes testées par une contrainte stricte de la recherche : <code>age</code> (« Âge maximum »), <code>valeur_marche_meur</code> (« Budget maximum »), <code>minutes_jouees</code> (« Temps de jeu minimum ») ; citées dans la section « Utilisée par » de <code>tipRaw</code>.",
+        "en": "Raw data tested by a crisp search constraint: <code>age</code> (« Âge maximum »), <code>valeur_marche_meur</code> (« Budget maximum »), <code>minutes_jouees</code> (« Temps de jeu minimum »); quoted in the « Utilisée par » section of <code>tipRaw</code>.",
+        "ar": "البيانات الخام التي يختبرها قيد صارم من قيود البحث: <code>age</code> (« Âge maximum »)، و<code>valeur_marche_meur</code> (« Budget maximum »)، و<code>minutes_jouees</code> (« Temps de jeu minimum »)؛ وتُذكر في قسم « Utilisée par » من <code>tipRaw</code>."
+      },
+      "tipRaw": {
+        "fr": "Explication d'une donnée brute d'un joueur : valeur et unité (ou « manquant », le joueur n'étant alors pas évaluable au poste), origine (fichier des joueurs, ou curseur du simulateur si <code>simulated</code>), « Lecture floue » (degrés sur chaque terme, valeur ramenée dans l'univers), univers, et « Utilisée par » (étapes du poste qui la lisent et contrainte de <code>FILTER_USE</code> ; <code>contrat_mois_restants</code> n'est qu'affiché).",
+        "en": "Explanation of a player's raw data: value and unit (or « manquant », the player then not being evaluable at the position), origin (player file, or simulator slider when <code>simulated</code>), « Lecture floue » (degrees on every term, value clamped into the universe), universe, and « Utilisée par » (the position's stages that read it and the <code>FILTER_USE</code> constraint; <code>contrat_mois_restants</code> is only displayed).",
+        "ar": "شرح معطًى خام للاعب: القيمة والوحدة (أو « manquant »، فلا يكون اللاعب عندئذ قابلًا للتقييم في المركز)، والمصدر (ملف اللاعبين، أو منزلق المحاكي مع <code>simulated</code>)، و« Lecture floue » (الدرجات على كل حدّ، بعد ردّ القيمة إلى مجال الخطاب)، ومجال الخطاب، و« Utilisée par » (مراحل المركز التي تقرؤه والقيد من <code>FILTER_USE</code>؛ أما <code>contrat_mois_restants</code> فيُعرض فقط)."
+      },
+      "tipInput": {
+        "fr": "Explication d'une entrée d'étape : si une autre étape de la trace la produit, c'est une note transmise comme un nombre (chaînage) puis fuzzifiée à nouveau, montrée avec ses degrés ; sinon une donnée brute (<code>tipRaw</code>).",
+        "en": "Explanation of a stage input: when another trace stage produces it, it is a score passed on as a number (chaining) then fuzzified again, shown with its degrees; otherwise raw data (<code>tipRaw</code>).",
+        "ar": "شرح مُدخل مرحلة: إذا كانت مرحلة أخرى من الأثر تُنتجه فهو درجة منقولة عددًا (التسلسل) ثم مُضبَّبة من جديد، وتُعرض مع درجاتها؛ وإلا فهو معطًى خام (<code>tipRaw</code>)."
+      },
+      "tipDegree": {
+        "fr": "Explication du degré d'un terme pour une observation : valeur précise → μ<sub>T</sub>(x) et son calcul (<code>degreeCalc</code>) ; intervalle → Π(T) = sup { μ<sub>T</sub>(x) : x ∈ [a ; b] } (possibilité) ; catégorie → 1 pour le terme observé, 0 pour les autres ; sans observation → la lecture de la courbe. Ajoute la formule par morceaux du terme (<code>shapeFormulaHtml</code>) et l'échelle de 0 à 1 sur l'univers.",
+        "en": "Explanation of a term's degree for an observation: precise value → μ<sub>T</sub>(x) and its computation (<code>degreeCalc</code>); interval → Π(T) = sup { μ<sub>T</sub>(x) : x ∈ [a ; b] } (possibility); category → 1 for the observed term, 0 for the others; no observation → the reading of the curve. Adds the term's piecewise formula (<code>shapeFormulaHtml</code>) and the 0-to-1 scale over the universe.",
+        "ar": "شرح درجة حدّ لملاحظة ما: قيمة دقيقة ← μ<sub>T</sub>(x) وحسابها (<code>degreeCalc</code>)؛ ومجال ← Π(T) = sup { μ<sub>T</sub>(x) : x ∈ [a ; b] } (الإمكان)؛ وفئة ← 1 للحدّ الملاحَظ و0 للبقية؛ ودون ملاحظة ← قراءة المنحنى. وتضيف الصيغة المتعددة القطع للحدّ (<code>shapeFormulaHtml</code>) والسُّلَّم من 0 إلى 1 على مجال الخطاب."
+      },
+      "tipAtom": {
+        "fr": "Explication d'une proposition « variable est [modificateur] terme » d'une règle : d'où vient son degré — degrés transmis par une étape précédente (chaînage flou de la commande), meilleur degré sur un intervalle, catégorie observée ou μ<sub>T</sub>(x) avec son calcul — puis l'effet du modificateur (« très » : μ² = 0,8² = 0,64).",
+        "en": "Explanation of a rule proposition « variable est [hedge] term »: where its degree comes from — degrees passed on by a previous stage (the command's fuzzy chaining), best degree over an interval, observed category or μ<sub>T</sub>(x) with its computation — then the hedge's effect (« très »: μ² = 0.8² = 0.64).",
+        "ar": "شرح قضية « variable est [مُعدِّل] terme » في قاعدة: مصدر درجتها — درجات منقولة من مرحلة سابقة (التسلسل الضبابي في commande)، أو أفضل درجة على مجال، أو فئة ملاحَظة، أو μ<sub>T</sub>(x) مع حسابها — ثم أثر المُعدِّل (« très »: μ² = 0,8² = 0,64)."
+      },
+      "tipForce": {
+        "fr": "Explication de la force d'une règle : vérité de la condition réécrite avec les degrés (<code>conditionCalc</code>), puis α = poids × vérité ; dit à quelle hauteur sa conclusion comptera (0 = non déclenchée, 1 = pleinement applicable).",
+        "en": "Explanation of a rule's strength: truth of the condition rewritten with the degrees (<code>conditionCalc</code>), then α = weight × truth; says at what height its conclusion will count (0 = not fired, 1 = fully applicable).",
+        "ar": "شرح قوة قاعدة: صدق الشرط مكتوبًا بالدرجات (<code>conditionCalc</code>)، ثم α = الوزن × الصدق؛ ويبيّن الارتفاع الذي ستُحتسب به نتيجتها (0 = غير مُفعَّلة، 1 = منطبقة تمامًا)."
+      },
+      "tipCut": {
+        "fr": "Explication de la hauteur de coupe d'un terme de sortie, d'après les <code>contributions</code> de l'API : h = max des forces des règles qui le concluent (ou l'agrégation de la base), une seule règle, ou aucune (h = 0, le terme ne compte pas) ; la courbe coupée μ'(x) = min(h ; μ<sub>T</sub>(x)), ou multipliée par h avec l'implication produit ; et la formule du terme. <code>rename</code> donne le nom affiché du terme.",
+        "en": "Explanation of an output term's cut height, from the API's <code>contributions</code>: h = max of the strengths of the rules concluding it (or the base's aggregation), a single rule, or none (h = 0, the term does not count); the clipped curve μ'(x) = min(h ; μ<sub>T</sub>(x)), or multiplied by h with product implication; and the term's formula. <code>rename</code> gives the term's displayed name.",
+        "ar": "شرح ارتفاع قصّ حدّ إخراج، انطلاقًا من <code>contributions</code> في الواجهة البرمجية: h = أكبر قوى القواعد التي تستنتجه (أو تجميع القاعدة)، أو قاعدة واحدة، أو لا شيء (h = 0، فلا يُحتسب الحدّ)؛ والمنحنى المقصوص μ'(x) = min(h ; μ<sub>T</sub>(x))، أو المضروب في h مع استلزام الجداء؛ وصيغة الحدّ. وتعطي <code>rename</code> الاسم المعروض للحدّ."
+      },
+      "tipDefuzz": {
+        "fr": "Explication des nombres de la défuzzification : la grille (n abscisses régulières de l'univers et leur pas), Σ μ(x) (la surface), Σ x·μ(x) (chaque abscisse pondérée par sa hauteur) et leur rapport, la note, point d'équilibre de la zone ; pour la bissectrice ou la moyenne des maxima, la ligne de <code>defuzzLine</code>.",
+        "en": "Explanation of the defuzzification numbers: the grid (n regular abscissas of the universe and their step), Σ μ(x) (the area), Σ x·μ(x) (each abscissa weighted by its height) and their ratio, the score, balance point of the area; for the bisector or the mean of maxima, the <code>defuzzLine</code> line.",
+        "ar": "شرح أرقام إزالة التضبيب: الشبكة (n إحداثيًا سينيًا منتظمًا من مجال الخطاب وخطوتها)، وΣ μ(x) (المساحة)، وΣ x·μ(x) (كل إحداثي مرجَّح بارتفاعه)، ونسبتهما أي الدرجة، نقطة توازن المنطقة؛ وللمنصِّف أو لمتوسط القيم العظمى سطر <code>defuzzLine</code>."
+      },
+      "tipLabel": {
+        "fr": "Explication du libellé d'une note : la définition de la notion et le choix du terme de plus haut degré (<code>labelReadingHtml</code>).",
+        "en": "Explanation of a score's label: the notion's definition and the choice of the highest-degree term (<code>labelReadingHtml</code>).",
+        "ar": "شرح تسمية الدرجة: تعريف المفهوم واختيار الحدّ ذي الدرجة الأعلى (<code>labelReadingHtml</code>)."
+      },
+      "tipChain": {
+        "fr": "Explication de la flèche « notes transmises » du pipeline : le chaînage des étapes, puis, pour chaque note reçue par la dernière étape, sa valeur et ses degrés sur ses termes.",
+        "en": "Explanation of the pipeline's « notes transmises » arrow: the chaining of the stages, then, for every score received by the last stage, its value and its degrees on its terms.",
+        "ar": "شرح سهم « notes transmises » في خط المعالجة: تسلسل المراحل، ثم لكل درجة تتلقاها المرحلة الأخيرة قيمتها ودرجاتها على حدودها."
+      },
+      "tipLevel": {
+        "fr": "Explication du niveau de la commande Scout : v, centre de gravité de la conclusion de l'étape finale, puis niveau = ⌊v + 0,5⌋ (borné), par rapport aux niveaux 1 à N (des triangles centrés sur chaque valeur ; seul fort-fort-fort mène au niveau maximal), avec la lecture floue de v ; vide tant que le système n'est pas chargé.",
+        "en": "Explanation of the Scout command level: v, centre of gravity of the final stage's conclusion, then level = ⌊v + 0.5⌋ (clamped), relative to levels 1 to N (triangles centred on each value; only fort-fort-fort leads to the top level), with the fuzzy reading of v; empty while the system is not loaded.",
+        "ar": "شرح مستوى commande Scout: ‏v، مركز ثقل نتيجة المرحلة النهائية، ثم المستوى = ⌊v + 0,5⌋ (مع الحصر)، بالنسبة إلى المستويات من 1 إلى N (مثلثات متمركزة على كل قيمة؛ ولا يقود إلى المستوى الأعلى إلا fort-fort-fort)، مع القراءة الضبابية لـ v؛ ويكون فارغًا ما دام النظام غير محمَّل."
+      },
+      "tipDeduced": {
+        "fr": "Explication d'une variable déduite de la commande Scout (vitesse, accélération, tacle) : déduite de ses mesures par ses règles et transmise à la décision finale sous forme de degrés (chaînage flou) ; montre sa conclusion floue (degrés non nuls), le nombre défuzzifié « pour l'affichage » et son libellé.",
+        "en": "Explanation of a variable deduced by the Scout command (speed, acceleration, tackle): deduced from its measures by its rules and passed on to the final decision as degrees (fuzzy chaining); shows its fuzzy conclusion (non-zero degrees), the defuzzified number « pour l'affichage » (for display only) and its label.",
+        "ar": "شرح متغير مستنتَج في commande Scout (السرعة، التسارع، الافتكاك): يُستنتج من قياساته بقواعده، ويُنقل إلى القرار النهائي في صورة درجات (التسلسل الضبابي)؛ ويعرض نتيجته الضبابية (الدرجات غير المعدومة)، والعدد بعد إزالة التضبيب « pour l'affichage » (للعرض فقط)، وتسميته."
+      },
+      "tipVar": {
+        "fr": "Fiche d'une variable, au survol de son nom dans une règle : description, unité, nom de code, univers et chaque terme avec sa forme et ses paramètres (<code>shapeText</code>).",
+        "en": "Card of a variable, on hover of its name in a rule: description, unit, code name, universe and every term with its shape and parameters (<code>shapeText</code>).",
+        "ar": "بطاقة متغير عند التمرير فوق اسمه في قاعدة: الوصف، والوحدة، والاسم البرمجي، ومجال الخطاب، وكل حدّ مع شكله ومعاملاته (<code>shapeText</code>)."
+      },
+      "rowEntry": {
+        "fr": "Pour les infobulles construites au survol : retrouve, à partir de l'élément, sa ligne (<code>data-id</code>) et son tableau (<code>data-src</code>), puis l'entrée correspondante — classement de la recherche (<code>search</code>, avec le poste et le rapport), sélection (<code>short</code>, évaluation réussie au poste de la ligne) ou classement de la commande (<code>cmd</code>) ; <code>null</code> sinon.",
+        "en": "For the tooltips built on hover: finds, from the element, its row (<code>data-id</code>) and its table (<code>data-src</code>), then the matching entry — search ranking (<code>search</code>, with the position and the report), shortlist (<code>short</code>, a successful evaluation at the row's position) or command ranking (<code>cmd</code>); <code>null</code> otherwise.",
+        "ar": "للتلميحات المبنية عند التمرير: تجد انطلاقًا من العنصر سطره (<code>data-id</code>) وجدوله (<code>data-src</code>)، ثم المدخل الموافق — ترتيب البحث (<code>search</code>، مع المركز والتقرير)، أو القائمة المختارة (<code>short</code>، تقييم ناجح في مركز السطر)، أو ترتيب commande (<code>cmd</code>)؛ وإلا <code>null</code>."
+      },
+      "TIP_FNS": {
+        "fr": "Constructeurs des attributs <code>data-tipfn</code>, appelés au survol plutôt qu'au rendu pour ne pas alourdir les grands tableaux : <code>rank</code> (<code>tipRank</code>), <code>score</code> (<code>tipScoreEntry</code>, note <code>data-k</code>), <code>raw</code> (<code>tipRaw</code>, donnée <code>data-name</code>), <code>cmdlevel</code> (<code>tipLevel</code>), <code>cmdded</code> (<code>tipDeduced</code>) et <code>var</code> (<code>tipVar</code>).",
+        "en": "Builders of the <code>data-tipfn</code> attributes, called on hover rather than at render time so as not to weigh down big tables: <code>rank</code> (<code>tipRank</code>), <code>score</code> (<code>tipScoreEntry</code>, score <code>data-k</code>), <code>raw</code> (<code>tipRaw</code>, data <code>data-name</code>), <code>cmdlevel</code> (<code>tipLevel</code>), <code>cmdded</code> (<code>tipDeduced</code>) and <code>var</code> (<code>tipVar</code>).",
+        "ar": "دوال بناء السمات <code>data-tipfn</code>، تُستدعى عند التمرير لا عند العرض كي لا تُثقل الجداول الكبيرة: <code>rank</code> (<code>tipRank</code>)، و<code>score</code> (<code>tipScoreEntry</code>، الدرجة <code>data-k</code>)، و<code>raw</code> (<code>tipRaw</code>، المعطى <code>data-name</code>)، و<code>cmdlevel</code> (<code>tipLevel</code>)، و<code>cmdded</code> (<code>tipDeduced</code>)، و<code>var</code> (<code>tipVar</code>)."
+      },
+      "XT": {
+        "fr": "État de l'infobulle : l'élément ancré (<code>anchor</code>), la temporisation d'affichage en attente (<code>timer</code>) et l'indicateur <code>pinned</code> (infobulle épinglée par un clic).",
+        "en": "Tooltip state: the anchored element (<code>anchor</code>), the pending display timer (<code>timer</code>) and the <code>pinned</code> flag (tooltip pinned by a click).",
+        "ar": "حالة التلميح: العنصر المرتبط (<code>anchor</code>)، ومؤقّت العرض المنتظِر (<code>timer</code>)، والعلامة <code>pinned</code> (تلميح مثبَّت بنقرة)."
+      },
+      "TIP_SEL": {
+        "fr": "Sélecteur des éléments qui ont une infobulle : <code>[data-tip]</code>, <code>[data-help]</code>, <code>[data-tipfn]</code>.",
+        "en": "Selector of the elements that have a tooltip: <code>[data-tip]</code>, <code>[data-help]</code>, <code>[data-tipfn]</code>.",
+        "ar": "محدِّد العناصر التي لها تلميح: <code>[data-tip]</code> و<code>[data-help]</code> و<code>[data-tipfn]</code>."
+      },
+      "BUSY_SEL": {
+        "fr": "Éléments dont le clic fait déjà autre chose (<code>[data-act]</code>, liens, boutons, <code>summary</code>, <code>label</code>, listes et champs de saisie) : un clic dans l'un d'eux n'épingle pas l'infobulle, sauf sur un « ? ».",
+        "en": "Elements whose click already does something else (<code>[data-act]</code>, links, buttons, <code>summary</code>, <code>label</code>, selects and input fields): a click inside one of them does not pin the tooltip, except on a « ? ».",
+        "ar": "العناصر التي يؤدي النقر عليها عملًا آخر أصلًا (<code>[data-act]</code>، والروابط، والأزرار، و<code>summary</code>، و<code>label</code>، والقوائم وحقول الإدخال): فالنقر داخل أحدها لا يثبّت التلميح، إلا على « ? »."
+      },
+      "overlayEl": {
+        "fr": "Renvoie l'élément flottant <code>id</code>, ou le recrée s'il a disparu avec un contenu remplacé : une <code>div</code> masquée ajoutée au <code>body</code>, avec <code>role=\"tooltip\"</code> pour <code>#xtip</code>.",
+        "en": "Returns the floating element <code>id</code>, or recreates it when it vanished with replaced content: a hidden <code>div</code> appended to the <code>body</code>, with <code>role=\"tooltip\"</code> for <code>#xtip</code>.",
+        "ar": "تعيد العنصر العائم <code>id</code>، أو تعيد إنشاءه إذا اختفى مع محتوى استُبدل: عنصر <code>div</code> مخفي يُضاف إلى <code>body</code>، مع <code>role=\"tooltip\"</code> لـ <code>#xtip</code>."
+      },
+      "overlayHost": {
+        "fr": "Conteneur où placer l'infobulle : le <code>&lt;dialog open&gt;</code> qui contient l'élément — la fiche joueur modale passe au-dessus de toute la page, l'infobulle doit donc être dans la boîte elle-même — sinon <code>document.body</code>.",
+        "en": "Container in which to place the tooltip: the <code>&lt;dialog open&gt;</code> containing the element — the modal player sheet sits above the whole page, so the tooltip must be inside the dialog itself — otherwise <code>document.body</code>.",
+        "ar": "الحاوية التي يوضع فيها التلميح: عنصر <code>&lt;dialog open&gt;</code> الذي يحتوي العنصر — فبطاقة اللاعب المشروطة تعلو الصفحة كلها، ولذا يجب أن يكون التلميح داخلها — وإلا <code>document.body</code>."
+      },
+      "tipContent": {
+        "fr": "HTML de l'infobulle d'un élément : <code>TIP_FNS[data-tipfn]</code> s'il en a un, sinon <code>data-tip</code> tel quel, sinon la notion <code>data-help</code> (<code>helpHtml</code>).",
+        "en": "Tooltip HTML of an element: <code>TIP_FNS[data-tipfn]</code> when it has one, otherwise <code>data-tip</code> as is, otherwise the <code>data-help</code> notion (<code>helpHtml</code>).",
+        "ar": "HTML تلميح عنصر ما: <code>TIP_FNS[data-tipfn]</code> إن وُجدت، وإلا <code>data-tip</code> كما هي، وإلا مفهوم <code>data-help</code> (<code>helpHtml</code>)."
+      },
+      "showTip": {
+        "fr": "Affiche l'infobulle d'un élément : annule un survol en attente, construit le contenu (une erreur est journalisée ; rien n'est affiché si le contenu est vide), déplace <code>#xtip</code> dans son hôte (<code>overlayHost</code>), ajoute le bouton ✕ si elle est épinglée ou l'invitation « Clic : garder l'explication ouverte » si elle peut l'être, relie l'élément par <code>aria-describedby</code> et la positionne (<code>placeTip</code>).",
+        "en": "Shows an element's tooltip: cancels a pending hover, builds the content (an error is logged; nothing is shown when the content is empty), moves <code>#xtip</code> into its host (<code>overlayHost</code>), adds the ✕ button when pinned or the hint « Clic : garder l'explication ouverte » when it can be, links the element through <code>aria-describedby</code> and positions it (<code>placeTip</code>).",
+        "ar": "تعرض تلميح عنصر ما: تلغي تمريرًا منتظِرًا، وتبني المحتوى (يُسجَّل أي خطأ، ولا يُعرض شيء إذا كان المحتوى فارغًا)، وتنقل <code>#xtip</code> إلى حاويته (<code>overlayHost</code>)، وتضيف الزر ✕ إذا كان مثبَّتًا أو الدعوة « Clic : garder l'explication ouverte » إذا أمكن تثبيته، وتربط العنصر به عبر <code>aria-describedby</code>، ثم تحدّد موضعه (<code>placeTip</code>)."
+      },
+      "hideTip": {
+        "fr": "Masque l'infobulle — une infobulle épinglée seulement si <code>force</code> — et retire <code>aria-describedby</code> de l'élément ; <code>route()</code> l'appelle aussi à chaque changement d'écran.",
+        "en": "Hides the tooltip — a pinned one only when <code>force</code> — and removes <code>aria-describedby</code> from the element; <code>route()</code> also calls it on every screen change.",
+        "ar": "تخفي التلميح — والمثبَّت منه لا يُخفى إلا مع <code>force</code> — وتزيل <code>aria-describedby</code> من العنصر؛ وتستدعيها <code>route()</code> أيضًا عند كل تغيير للشاشة."
+      },
+      "placeTip": {
+        "fr": "Place l'infobulle sous l'élément, centrée et à 8 px au moins des bords de la fenêtre, ou au-dessus s'il n'y a pas la place. Le bloc qui la suit installe les écouteurs globaux : <code>mouseover</code> (affichage après 160 ms, immédiat si une infobulle est déjà ouverte), <code>mouseout</code>, <code>focusin</code> / <code>focusout</code>, <code>click</code> (✕ ; liens « suivre ce joueur pas à pas » <code>data-guide-player</code> qui ouvrent le guide sur ce joueur ; « ? » qui épingle ou libère l'infobulle sans plier un <code>summary</code> ni cocher un <code>label</code> ; valeur sans autre action, qui s'épingle ; clic ailleurs, qui libère) et <code>keydown</code> (<code>Échap</code> ferme, <code>Entrée</code> ou <code>Espace</code> sur un « ? » l'épingle).",
+        "en": "Places the tooltip under the element, centred and at least 8 px from the window edges, or above it when there is no room. The block after it installs the global listeners: <code>mouseover</code> (shown after 160 ms, at once when a tooltip is already open), <code>mouseout</code>, <code>focusin</code> / <code>focusout</code>, <code>click</code> (✕; « suivre ce joueur pas à pas » links <code>data-guide-player</code> that open the guide on that player; « ? » that pins or releases the tooltip without folding a <code>summary</code> or ticking a <code>label</code>; a value with no other action, which gets pinned; a click elsewhere, which releases it) and <code>keydown</code> (<code>Esc</code> closes, <code>Enter</code> or <code>Space</code> on a « ? » pins).",
+        "ar": "تضع التلميح تحت العنصر في الوسط وعلى بُعد 8 px على الأقل من حواف النافذة، أو فوقه إذا ضاق المكان. ويُثبّت المقطع الذي يليها المستمعين العامّين: <code>mouseover</code> (العرض بعد 160 ms، وفورًا إذا كان تلميح مفتوحًا)، و<code>mouseout</code>، و<code>focusin</code> / <code>focusout</code>، و<code>click</code> (الزر ✕؛ وروابط « suivre ce joueur pas à pas » ‏<code>data-guide-player</code> التي تفتح الدليل على ذلك اللاعب؛ و« ? » الذي يثبّت التلميح أو يحرّره دون طيّ <code>summary</code> ولا تأشير <code>label</code>؛ وقيمة بلا عمل آخر تُثبَّت؛ ونقرة في مكان آخر تحرّره)، و<code>keydown</code> (<code>Échap</code> يغلق، و<code>Entrée</code> أو <code>Espace</code> على « ? » يثبّت)."
+      },
+      "followTip": {
+        "fr": "Au défilement (écouté en capture) et au redimensionnement : une infobulle épinglée suit son élément ; une infobulle simple, ou dont l'élément a disparu, est fermée.",
+        "en": "On scroll (listened to in the capture phase) and on resize: a pinned tooltip follows its element; a plain tooltip, or one whose element has vanished, is closed.",
+        "ar": "عند التمرير (مع الاستماع في طور الالتقاط) وعند تغيير الحجم: يتبع التلميحُ المثبَّت عنصرَه، ويُغلق التلميح العادي أو الذي اختفى عنصره."
+      },
+      "GUIDE_TOC": {
+        "fr": "Sommaire de la page « Comment ça marche » : 14 sections et leur titre — <code>vue</code>, ① <code>donnees</code>, ② <code>contraintes</code>, ③ <code>fuzzification</code>, ④ <code>regles</code>, ⑤ <code>implication</code>, ⑥ <code>defuzzification</code>, ⑦ <code>libelle</code>, ⑧ <code>chainage</code>, ⑨ <code>classement</code>, <code>commande</code>, <code>formes</code>, <code>formules</code>, <code>glossaire</code> ; chaque lien vise <code>#/guide/&lt;section&gt;</code>.",
+        "en": "Table of contents of the « Comment ça marche » page: 14 sections and their titles — <code>vue</code>, ① <code>donnees</code>, ② <code>contraintes</code>, ③ <code>fuzzification</code>, ④ <code>regles</code>, ⑤ <code>implication</code>, ⑥ <code>defuzzification</code>, ⑦ <code>libelle</code>, ⑧ <code>chainage</code>, ⑨ <code>classement</code>, <code>commande</code>, <code>formes</code>, <code>formules</code>, <code>glossaire</code>; every link targets <code>#/guide/&lt;section&gt;</code>.",
+        "ar": "فهرس صفحة « Comment ça marche »: ‏14 قسمًا وعناوينها — <code>vue</code>، و① <code>donnees</code>، و② <code>contraintes</code>، و③ <code>fuzzification</code>، و④ <code>regles</code>، و⑤ <code>implication</code>، و⑥ <code>defuzzification</code>، و⑦ <code>libelle</code>، و⑧ <code>chainage</code>، و⑨ <code>classement</code>، و<code>commande</code>، و<code>formes</code>، و<code>formules</code>، و<code>glossaire</code>؛ وكل رابط يستهدف <code>#/guide/&lt;section&gt;</code>."
+      },
+      "guideSection": {
+        "fr": "Section du guide visée par l'adresse : <code>#/guide/regles</code> → <code>regles</code> (chaîne vide sans section).",
+        "en": "Guide section targeted by the address: <code>#/guide/regles</code> → <code>regles</code> (empty string without a section).",
+        "ar": "قسم الدليل الذي يستهدفه العنوان: <code>#/guide/regles</code> ← <code>regles</code> (وسلسلة فارغة دون قسم)."
+      },
+      "guideScroll": {
+        "fr": "Fait défiler jusqu'à la section visée (<code>#g-&lt;section&gt;</code>), ou en haut de page.",
+        "en": "Scrolls to the targeted section (<code>#g-&lt;section&gt;</code>), or to the top of the page.",
+        "ar": "تمرّر الصفحة حتى القسم المستهدَف (<code>#g-&lt;section&gt;</code>)، أو إلى أعلاها."
+      },
+      "guideInPlace": {
+        "fr": "Si le guide est déjà affiché et calculé (<code>#g-body</code> marqué prêt), se contente de défiler vers la section et renvoie vrai : <code>route()</code> évite ainsi de tout recalculer quand seule la section change.",
+        "en": "When the guide is already displayed and computed (<code>#g-body</code> marked ready), only scrolls to the section and returns true: <code>route()</code> thus avoids recomputing everything when only the section changes.",
+        "ar": "إذا كان الدليل معروضًا ومحسوبًا أصلًا (<code>#g-body</code> موسوم بالجاهزية) تكتفي بالتمرير إلى القسم وتعيد قيمة صحيحة: وبذلك تتجنب <code>route()</code> إعادة حساب كل شيء حين لا يتغير إلا القسم."
+      },
+      "renderGuide": {
+        "fr": "Rendu de la page « Comment ça marche » : en-tête (le chemin d'un joueur, et comment lire les infobulles et les « ? »), choix du poste (celui de la recherche par défaut) et du joueur de l'exemple, rappel que tous les nombres sont calculés par le serveur avec les bases actuelles, sommaire <code>GUIDE_TOC</code>, puis <code>guideLoad</code>. L'état est gardé dans <code>S.guide</code> (<code>pos</code>, <code>id</code>, <code>input</code>).",
+        "en": "Renders the « Comment ça marche » page: header (a player's path, and how to read the tooltips and « ? » buttons), choice of the example's position (the search one by default) and player, a reminder that every number is computed by the server with the current knowledge bases, the <code>GUIDE_TOC</code> table of contents, then <code>guideLoad</code>. The state is kept in <code>S.guide</code> (<code>pos</code>, <code>id</code>, <code>input</code>).",
+        "ar": "تعرض صفحة « Comment ça marche »: الترويسة (مسار لاعب، وكيفية قراءة التلميحات وأزرار « ? »)، واختيار مركز المثال (مركز البحث افتراضيًا) ولاعبه، والتذكير بأن الخادم يحسب كل الأرقام بقواعد المعرفة الحالية، والفهرس <code>GUIDE_TOC</code>، ثم <code>guideLoad</code>. وتُحفظ الحالة في <code>S.guide</code> (<code>pos</code> و<code>id</code> و<code>input</code>)."
+      },
+      "guideSeq": {
+        "fr": "Compteur de séquence de <code>guideLoad</code> : une réponse arrivée après une demande plus récente est ignorée.",
+        "en": "Sequence counter of <code>guideLoad</code>: a response arriving after a more recent request is ignored.",
+        "ar": "عدّاد تسلسل <code>guideLoad</code>: تُهمَل الاستجابة التي تصل بعد طلب أحدث."
+      },
+      "guideLoad": {
+        "fr": "Calcule l'exemple : <code>POST /rankings</code> pour le poste (sans contrainte), le joueur demandé ou à défaut le premier classé, <code>POST /evaluations</code> avec <code>trace</code>, et le système de commande (<code>cmdEnsure</code>, erreur ignorée) ; remplit la liste des joueurs (« #rang nom — aptitude »), rend toutes les sections (<code>guideSectionsHtml</code>) ou « Aucun joueur évaluable à ce poste », marque le corps prêt et défile vers la section demandée ; en cas d'erreur, le message s'affiche à la place.",
+        "en": "Computes the example: <code>POST /rankings</code> for the position (no constraint), the requested player or else the first ranked one, <code>POST /evaluations</code> with <code>trace</code>, and the command system (<code>cmdEnsure</code>, error ignored); fills the player list (« #rank name — aptitude »), renders every section (<code>guideSectionsHtml</code>) or « Aucun joueur évaluable à ce poste », marks the body ready and scrolls to the requested section; on error, the message is shown instead.",
+        "ar": "تحسب المثال: <code>POST /rankings</code> للمركز (دون قيود)، واللاعب المطلوب وإلا فالأول في الترتيب، و<code>POST /evaluations</code> مع <code>trace</code>، ونظام commande (<code>cmdEnsure</code>، مع إهمال الخطأ)؛ وتملأ قائمة اللاعبين (« #الرتبة الاسم — الملاءمة »)، وتعرض كل الأقسام (<code>guideSectionsHtml</code>) أو « Aucun joueur évaluable à ce poste »، وتَسِم الجسم بالجاهزية وتمرّر إلى القسم المطلوب؛ وعند الخطأ تُعرض رسالته مكانها."
+      },
+      "G_NUM": {
+        "fr": "Numéro (1 à 9) de chacune des neuf étapes du parcours, affiché dans une pastille ronde.",
+        "en": "Number (1 to 9) of each of the nine steps of the path, shown in a round badge.",
+        "ar": "رقم (من 1 إلى 9) كل خطوة من خطوات المسار التسع، يُعرض في شارة مستديرة."
+      },
+      "gSec": {
+        "fr": "Une section du guide (<code>#g-&lt;key&gt;</code>) : titre numéroté et sous-titre, explication générale à gauche et, s'il y en a un, l'exemple chiffré du joueur à droite (« Exemple — nom ») ; une seule colonne sinon.",
+        "en": "A guide section (<code>#g-&lt;key&gt;</code>): numbered title and subtitle, general explanation on the left and, when there is one, the player's numeric example on the right (« Exemple — name »); a single column otherwise.",
+        "ar": "قسم من الدليل (<code>#g-&lt;key&gt;</code>): عنوان مرقَّم وعنوان فرعي، والشرح العام في جهة والمثال المرقَّم للاعب في الجهة الأخرى إن وُجد (« Exemple — الاسم »)؛ وإلا فعمود واحد."
+      },
+      "fbox": {
+        "fr": "Encadré de formule (<code>.g-formula</code>), avec une note facultative en petit.",
+        "en": "Formula box (<code>.g-formula</code>), with an optional small note.",
+        "ar": "إطار صيغة (<code>.g-formula</code>)، مع ملاحظة اختيارية بخط صغير."
+      },
+      "guideSectionsHtml": {
+        "fr": "Assemble toutes les sections dans l'ordre du sommaire ; la première étape de la trace (technique) et sa sortie servent d'exemple aux étapes ③ à ⑦.",
+        "en": "Assembles every section in the order of the table of contents; the trace's first stage (technique) and its output serve as the example for steps ③ to ⑦.",
+        "ar": "تجمع كل الأقسام بترتيب الفهرس؛ وتكون المرحلة الأولى من الأثر (technique) ومُخرَجها مثالًا للخطوات من ③ إلى ⑦."
+      },
+      "guideOverview": {
+        "fr": "Vue d'ensemble : ce qu'est un système expert flou, puis le parcours en neuf cases cliquables, chacune avec la valeur du joueur (première statistique, degré le plus fort, règle la plus forte et sa force, nombre de termes coupés, note, libellé, aptitude, rang), et la comparaison <code>guideWhyFuzzy</code>.",
+        "en": "Overview: what a fuzzy expert system is, then the path as nine clickable boxes, each with the player's value (first statistic, strongest degree, strongest rule and its strength, number of cut terms, score, label, aptitude, rank), and the <code>guideWhyFuzzy</code> comparison.",
+        "ar": "نظرة عامة: ما النظام الخبير الضبابي، ثم المسار في تسع خانات قابلة للنقر، لكل منها قيمة اللاعب (الإحصاءة الأولى، وأقوى درجة، وأقوى قاعدة وقوتها، وعدد الحدود المقصوصة، والدرجة، والتسمية، والملاءمة، والرتبة)، والمقارنة <code>guideWhyFuzzy</code>."
+      },
+      "guideWhyFuzzy": {
+        "fr": "Logique classique contre logique floue sur l'âge « jeune » : un seuil net placé là où μ<sub>jeune</sub> passe 0,5 (arrondi à la demi-année) face à la courbe floue, deux graphiques avec l'âge du joueur et deux âges à ±0,5 an du seuil (1 puis 0 d'un côté, transition progressive de l'autre).",
+        "en": "Classical versus fuzzy logic on the age « jeune »: a crisp threshold placed where μ<sub>jeune</sub> crosses 0.5 (rounded to the half year) against the fuzzy curve, two charts with the player's age and two ages ±0.5 year from the threshold (1 then 0 on one side, a gradual transition on the other).",
+        "ar": "المنطق الكلاسيكي مقابل المنطق الضبابي على العمر « jeune »: عتبة حادّة توضع حيث تعبر μ<sub>jeune</sub> القيمة 0,5 (مقرَّبة إلى نصف سنة) مقابل المنحنى الضبابي، في رسمين يبيّنان عمر اللاعب وعمرين على بُعد ±0,5 سنة من العتبة (1 ثم 0 في جهة، وانتقال تدريجي في الأخرى)."
+      },
+      "guideData": {
+        "fr": "Étape ① : d'où viennent les données (ligne du fichier des joueurs, statistiques ramenées à 90 minutes, toutes requises par le poste ; variable linguistique, univers et termes) et tableau des statistiques du poste avec la valeur du joueur (infobulle <code>tipRaw</code>), l'univers et les étapes qui l'utilisent.",
+        "en": "Step ①: where the data comes from (a row of the player file, statistics per 90 minutes, all required by the position; linguistic variable, universe and terms) and a table of the position's statistics with the player's value (<code>tipRaw</code> tooltip), the universe and the stages that use it.",
+        "ar": "الخطوة ①: مصدر البيانات (سطر من ملف اللاعبين، وإحصاءات محسوبة لكل 90 دقيقة، يحتاج المركز إليها كلها؛ والمتغير اللغوي ومجال الخطاب والحدود)، وجدول إحصاءات المركز مع قيمة اللاعب (تلميح <code>tipRaw</code>) ومجال الخطاب والمراحل التي تستعملها."
+      },
+      "guideConstraints": {
+        "fr": "Étape ② : les contraintes strictes (budget, âge, temps de jeu, nationalité, poste naturel) sont des tests vrai / faux appliqués avant la logique floue ; montre les faits du joueur et, si l'onglet Recherche a un classement pour ce poste, s'il y est classé (rang) ou exclu (raison).",
+        "en": "Step ②: the crisp constraints (budget, age, playing time, nationality, natural position) are true / false tests applied before fuzzy logic; shows the player's facts and, when the Recherche tab has a ranking for this position, whether the player is ranked there (rank) or excluded (reason).",
+        "ar": "الخطوة ②: القيود الصارمة (الميزانية، والعمر، ووقت اللعب، والجنسية، والمركز الأصلي) اختبارات صواب / خطأ تُطبَّق قبل المنطق الضبابي؛ وتعرض معطيات اللاعب، وإذا كان لتبويب Recherche ترتيب لهذا المركز فهل اللاعب مرتَّب فيه (رتبته) أم مستبعَد (السبب)."
+      },
+      "guideRawInputs": {
+        "fr": "Statistiques brutes de toutes les étapes de la trace (sans les notes transmises d'une étape à l'autre), sans doublon, chacune avec la première étape qui la lit.",
+        "en": "Raw statistics of every trace stage (without the scores passed from one stage to another), deduplicated, each with the first stage that reads it.",
+        "ar": "الإحصاءات الخام لكل مراحل الأثر (دون الدرجات المنقولة من مرحلة إلى أخرى)، بلا تكرار، كلٌّ مع أول مرحلة تقرؤها."
+      },
+      "guideFuzzExample": {
+        "fr": "Exemple de fuzzification : liste de choix des statistiques brutes (<code>#g-input</code>), puis la courbe de la statistique choisie avec la valeur du joueur et la liste de ses degrés (<code>mfChart</code>, <code>mfValuesHtml</code>).",
+        "en": "Fuzzification example: a select of the raw statistics (<code>#g-input</code>), then the chosen statistic's curves with the player's value and the list of its degrees (<code>mfChart</code>, <code>mfValuesHtml</code>).",
+        "ar": "مثال التضبيب: قائمة اختيار بالإحصاءات الخام (<code>#g-input</code>)، ثم منحنيات الإحصاءة المختارة مع قيمة اللاعب وقائمة درجاتها (<code>mfChart</code> و<code>mfValuesHtml</code>)."
+      },
+      "guideFuzz": {
+        "fr": "Étape ③ : le degré d'appartenance, degré(« x est T ») = μ<sub>T</sub>(x), les courbes faites de segments de droite, le chevauchement des termes (la somme des degrés ne vaut pas forcément 1) et les observations imprécises ; exemple <code>guideFuzzExample</code>.",
+        "en": "Step ③: the membership degree, degree(« x est T ») = μ<sub>T</sub>(x), curves made of straight segments, overlapping terms (the degrees do not necessarily add up to 1) and imprecise observations; <code>guideFuzzExample</code> example.",
+        "ar": "الخطوة ③: درجة الانتماء، degré(« x est T ») = μ<sub>T</sub>(x)، والمنحنيات المؤلفة من قطع مستقيمة، وتداخل الحدود (فلا يساوي مجموع الدرجات 1 بالضرورة)، والملاحظات غير الدقيقة؛ مع المثال <code>guideFuzzExample</code>."
+      },
+      "guideOpsTable": {
+        "fr": "Tableau des connecteurs : pour ET et OU, chaque opérateur possible avec sa formule et sa valeur pour a = 0,8 ; b = 0,3, celui de la base surligné « ✓ utilisé », puis NON (1 − a) et les modificateurs (a² · √a · a³).",
+        "en": "Table of connectives: for ET and OU, every possible operator with its formula and its value for a = 0.8, b = 0.3, the base's one highlighted « ✓ utilisé », then NON (1 − a) and the hedges (a² · √a · a³).",
+        "ar": "جدول أدوات الربط: لكل من ET وOU كل عامل ممكن مع صيغته وقيمته عند a = 0,8 وb = 0,3، والمستعمل في القاعدة مُبرَز بـ « ✓ utilisé »، ثم NON ‏(1 − a) والمُعدِّلات (a² · √a · a³)."
+      },
+      "ruleBlock": {
+        "fr": "Une règle mise en forme comme dans la fiche : force (infobulle <code>tipForce</code>) et jauge, identifiant, texte (<code>fmtRule</code>), description et calcul de la force (<code>ruleCalcHtml</code>).",
+        "en": "A rule laid out as in the sheet: strength (<code>tipForce</code> tooltip) and gauge, identifier, text (<code>fmtRule</code>), description and strength computation (<code>ruleCalcHtml</code>).",
+        "ar": "قاعدة منسّقة كما في البطاقة: القوة (تلميح <code>tipForce</code>) والمقياس، والمعرِّف، والنص (<code>fmtRule</code>)، والوصف، وحساب القوة (<code>ruleCalcHtml</code>)."
+      },
+      "guideRules": {
+        "fr": "Étape ④ : syntaxe d'une règle, tableau des opérateurs (<code>guideOpsTable</code>), force α = poids × vérité(condition) et modus ponens généralisé ; exemple : la règle déclenchée la plus forte de la première étape, détaillée en trois temps (degrés des propositions, condition, force), plus une règle avec négation s'il en est une de déclenchée.",
+        "en": "Step ④: rule syntax, operator table (<code>guideOpsTable</code>), strength α = weight × truth(condition) and generalised modus ponens; example: the first stage's strongest fired rule, detailed in three steps (proposition degrees, condition, strength), plus a rule with a negation when one has fired.",
+        "ar": "الخطوة ④: صياغة القاعدة، وجدول العوامل (<code>guideOpsTable</code>)، والقوة α = الوزن × الصدق(الشرط)، والإثبات بالوضع المعمَّم؛ والمثال: أقوى قاعدة مُفعَّلة في المرحلة الأولى، مفصَّلة في ثلاث خطوات (درجات القضايا، والشرط، والقوة)، مع قاعدة فيها نفي إن فُعِّلت إحداها."
+      },
+      "guideImplication": {
+        "fr": "Étape ⑤ : implication (coupe min de Mamdani, ou mise à l'échelle de Larsen selon la base), hauteur h<sub>T</sub> de chaque terme et agrégation en une zone ; exemple : tableau des règles qui concluent et de leur force (<code>contributions</code>), hauteur de chaque terme et graphique de la sortie (<code>outputExplainHtml</code>).",
+        "en": "Step ⑤: implication (Mamdani min cut, or Larsen scaling depending on the base), height h<sub>T</sub> of every term and aggregation into one area; example: table of the concluding rules and their strength (<code>contributions</code>), every term's height and the output chart (<code>outputExplainHtml</code>).",
+        "ar": "الخطوة ⑤: الاستلزام (القصّ min عند ماماداني، أو التحجيم عند لارسن بحسب القاعدة)، والارتفاع h<sub>T</sub> لكل حدّ، والتجميع في منطقة واحدة؛ والمثال: جدول القواعد المستنتِجة وقواها (<code>contributions</code>)، وارتفاع كل حدّ، ورسم المُخرَج (<code>outputExplainHtml</code>)."
+      },
+      "guideDefuzz": {
+        "fr": "Étape ⑥ : centre de gravité Σ x·μ(x) / Σ μ(x) sur les n points de l'univers, autres méthodes et note par défaut ; exemple : extrait de la grille (x, μ(x), x · μ(x) sur 11 points), formule avec les deux sommes de l'API et balance (<code>balanceSvg</code>).",
+        "en": "Step ⑥: centre of gravity Σ x·μ(x) / Σ μ(x) over the n points of the universe, other methods and default score; example: an excerpt of the grid (x, μ(x), x · μ(x) on 11 points), the formula with the API's two sums and the balance (<code>balanceSvg</code>).",
+        "ar": "الخطوة ⑥: مركز الثقل Σ x·μ(x) / Σ μ(x) على نقاط مجال الخطاب الـ n، والطرائق الأخرى، والدرجة الافتراضية؛ والمثال: مقتطف من الشبكة (x وμ(x) وx · μ(x) على 11 نقطة)، والصيغة بمجموعَي الواجهة البرمجية، والميزان (<code>balanceSvg</code>)."
+      },
+      "balanceSvg": {
+        "fr": "SVG de la zone agrégée posée sur une pointe au centre de gravité, avec la valeur de la note sous la pointe.",
+        "en": "SVG of the aggregated area resting on a fulcrum at the centre of gravity, with the score's value under the fulcrum.",
+        "ar": "رسم SVG للمنطقة المجمَّعة مرتكزةً على نقطة ارتكاز عند مركز الثقل، مع قيمة الدرجة تحتها."
+      },
+      "guideLabel": {
+        "fr": "Étape ⑦ : le libellé est le terme de plus haut degré de la note ; exemple : la note sur les courbes de sa variable, avec ses degrés et sa pastille de niveau.",
+        "en": "Step ⑦: the label is the score's highest-degree term; example: the score on its variable's curves, with its degrees and its level chip.",
+        "ar": "الخطوة ⑦: التسمية هي الحدّ ذو الدرجة الأعلى للدرجة؛ والمثال: الدرجة على منحنيات متغيرها، مع درجاتها وشارة مستواها."
+      },
+      "guideChain": {
+        "fr": "Étape ⑧ : les quatre systèmes du poste et pourquoi les enchaîner (3<sup>n</sup> combinaisons pour n statistiques, contre le nombre réel de règles du poste) ; exemple : vue d'ensemble du pipeline (<code>pipelineHtml</code>), les trois notes lues sur leurs termes par l'étape finale, ses deux règles les plus fortes et sa défuzzification.",
+        "en": "Step ⑧: the position's four systems and why chain them (3<sup>n</sup> combinations for n statistics, against the position's actual number of rules); example: pipeline overview (<code>pipelineHtml</code>), the three scores read on their terms by the final stage, its two strongest rules and its defuzzification.",
+        "ar": "الخطوة ⑧: أنظمة المركز الأربعة ولماذا تُسلسَل (3<sup>n</sup> تركيبة لـ n إحصاءة، مقابل العدد الفعلي لقواعد المركز)؛ والمثال: نظرة عامة على خط المعالجة (<code>pipelineHtml</code>)، والدرجات الثلاث كما تقرؤها المرحلة النهائية على حدودها، وأقوى قاعدتين فيها، وإزالة التضبيب."
+      },
+      "guideRanking": {
+        "fr": "Étape ⑨ : tri par aptitude décroissante puis par nom, rang(j) = 1 + nombre de classés d'aptitude supérieure ; exemple : rang du joueur sans contrainte et extrait du classement autour de lui (deux voisins de chaque côté).",
+        "en": "Step ⑨: sort by decreasing aptitude then by name, rank(j) = 1 + number of ranked players with a higher aptitude; example: the player's rank without constraints and an excerpt of the ranking around them (two neighbours on each side).",
+        "ar": "الخطوة ⑨: الفرز حسب الملاءمة تنازليًا ثم حسب الاسم، والرتبة(j) = 1 + عدد المرتَّبين ذوي الملاءمة الأعلى؛ والمثال: رتبة اللاعب دون قيود، ومقتطف من الترتيب حوله (جاران من كل جهة)."
+      },
+      "guideCommand": {
+        "fr": "Section commande Scout : niveau de 1 à 6, variables déduites de trois mesures chacune, formes d'observation (valeur μ<sub>T</sub>(x), intervalle sup μ<sub>T</sub>, catégorie 1 / 0) et chaînage flou ; exemple : la première mesure du système connue seulement dans un intervalle (de 40 à 55 % de son univers), avec ses degrés, et la formule du niveau ⌊v + 0,5⌋.",
+        "en": "Scout command section: level from 1 to 6, variables deduced from three measures each, observation forms (value μ<sub>T</sub>(x), interval sup μ<sub>T</sub>, category 1 / 0) and fuzzy chaining; example: the system's first measure known only within an interval (40 to 55 % of its universe), with its degrees, and the level formula ⌊v + 0.5⌋.",
+        "ar": "قسم commande Scout: المستوى من 1 إلى 6، ومتغيرات يُستنتج كلٌّ منها من ثلاثة قياسات، وأشكال الملاحظة (قيمة μ<sub>T</sub>(x)، ومجال sup μ<sub>T</sub>، وفئة 1 / 0)، والتسلسل الضبابي؛ والمثال: أول قياس في النظام لا يُعرف إلا ضمن مجال (من 40 إلى 55 % من مجال خطابه)، مع درجاته، وصيغة المستوى ⌊v + 0,5⌋."
+      },
+      "guideShapes": {
+        "fr": "Catalogue des formes : triangle (20 ; 50 ; 80), trapèze (10 ; 30 ; 60 ; 85), rampes montante et descendante (30 ; 70) sur 0 – 100, chacune avec son graphique, sa formule par morceaux en lettres et sa lecture ; la gaussienne et le singleton sont décrits en une phrase.",
+        "en": "Catalogue of shapes: triangle (20 ; 50 ; 80), trapezoid (10 ; 30 ; 60 ; 85), rising and falling ramps (30 ; 70) on 0 – 100, each with its chart, its piecewise formula in letters and its reading; the gaussian and the singleton are described in one sentence.",
+        "ar": "فهرس الأشكال: المثلث (20 ; 50 ; 80)، وشبه المنحرف (10 ; 30 ; 60 ; 85)، والمنحدران الصاعد والنازل (30 ; 70) على 0 – 100، لكل منها رسمه وصيغته المتعددة القطع بالحروف وقراءته؛ ويُوصف الشكل الغاوسي والمفرد في جملة واحدة."
+      },
+      "shapeValue": {
+        "fr": "Degré exact d'une forme en <code>x</code>, avec les mêmes formules que le moteur (triangle, trapèze, rampes, gaussienne exp(−(x − m)² / (2σ²)), singleton) : échantillonne les courbes de démonstration de <code>guideShapes</code>.",
+        "en": "Exact degree of a shape at <code>x</code>, with the same formulas as the engine (triangle, trapezoid, ramps, gaussian exp(−(x − m)² / (2σ²)), singleton): samples the demonstration curves of <code>guideShapes</code>.",
+        "ar": "الدرجة الدقيقة لشكل ما عند <code>x</code> بصيغ المحرك نفسها (المثلث، وشبه المنحرف، والمنحدران، والغاوسي exp(−(x − m)² / (2σ²))، والمفرد): وبها تُعايَن منحنيات العرض في <code>guideShapes</code>."
+      },
+      "guideFormulas": {
+        "fr": "Tableau récapitulatif de toutes les formules, rattachées à leur étape (③ à ⑨) : fuzzification, observations, ET et OU selon la base, NON, modificateurs, force, implication, hauteur, agrégation, centre de gravité, note par défaut, libellé, chaînage, rang et niveau de la commande.",
+        "en": "Summary table of every formula, tied to its step (③ to ⑨): fuzzification, observations, ET and OU according to the base, NON, hedges, strength, implication, height, aggregation, centre of gravity, default score, label, chaining, rank and command level.",
+        "ar": "جدول جامع لكل الصيغ مع خطواتها (من ③ إلى ⑨): التضبيب، والملاحظات، وET وOU بحسب القاعدة، وNON، والمُعدِّلات، والقوة، والاستلزام، والارتفاع، والتجميع، ومركز الثقل، والدرجة الافتراضية، والتسمية، والتسلسل، والرتبة، ومستوى commande."
+      },
+      "guideGlossary": {
+        "fr": "Glossaire : toutes les notions de <code>HELP</code> par ordre alphabétique de leur titre. Le bloc qui la suit gère les choix de la page (<code>change</code>) : nouveau poste (exemple recalculé), nouveau joueur (<code>guideLoad</code>) ou autre statistique pour l'exemple de fuzzification.",
+        "en": "Glossary: every <code>HELP</code> notion in alphabetical order of title. The block after it handles the page's selects (<code>change</code>): new position (example recomputed), new player (<code>guideLoad</code>) or another statistic for the fuzzification example.",
+        "ar": "المسرد: كل مفاهيم <code>HELP</code> مرتبةً أبجديًا حسب عناوينها. ويتولى المقطع الذي يليها اختيارات الصفحة (<code>change</code>): مركز جديد (يُعاد حساب المثال)، أو لاعب جديد (<code>guideLoad</code>)، أو إحصاءة أخرى لمثال التضبيب."
+      }
+    }
+  },
+  "src/fuzzyscout/interfaces/web/explain.css": {
+    "summary": {
+      "fr": "Feuille de style des explications : infobulle <code>#xtip</code>, boutons « ? », valeurs expliquées et page « Comment ça marche ». Chargée après <code>app.css</code> et <code>editor.css</code>, elle réutilise leurs jetons de couleur (thème clair ou sombre).",
+      "en": "Stylesheet of the explanations: the <code>#xtip</code> tooltip, « ? » buttons, explained values and the « Comment ça marche » page. Loaded after <code>app.css</code> and <code>editor.css</code>, it reuses their colour tokens (light or dark theme).",
+      "ar": "ورقة أنماط الشروح: التلميح <code>#xtip</code>، وأزرار « ? »، والقيم المشروحة، وصفحة « Comment ça marche ». تُحمَّل بعد <code>app.css</code> و<code>editor.css</code> وتعيد استعمال رموز ألوانهما (السمة الفاتحة أو الداكنة)."
+    },
+    "details": {
+      "fr": "Sections :<ul><li><strong>valeurs expliquées</strong> : curseur d'aide sur tout élément <code>[data-tip]</code>, <code>[data-tipfn]</code> ou <code>[data-help]</code> (curseur de lien dans une ligne cliquable du classement, dont le clic ouvre toujours la fiche), soulignement pointillé <code>.xv</code> des valeurs à calcul, modificateurs <code>.hedge</code> en italique, police mathématique (Cambria Math, STIX Two Math…) pour <code>.formula</code> et les formules en ligne <code>.fx</code> ;</li><li><strong>bouton « ? »</strong> <code>.help</code> : pastille ronde de 16 px, aux couleurs de l'accent au survol et au focus ;</li><li><strong>infobulle</strong> <code>.xtip</code> : fixe, au-dessus du reste (<code>z-index</code> 70), au plus 430 px de large, transparente aux clics sauf épinglée (<code>.pinned</code> : défilement interne, bouton de fermeture <code>.xt-close</code>, lien vers le guide <code>.xt-more</code> visible seulement alors) ; en-tête titre + valeur <code>.xt-h</code>, sections nommées <code>.xt-s</code> / <code>.xt-k</code> / <code>.xt-c</code> en chiffres tabulaires, formule par morceaux <code>.xt-pw</code> et invitation <code>.xt-pin</code> ;</li><li><strong>page « Comment ça marche »</strong> : sommaire en pastilles <code>.g-toc</code>, sections <code>.g-sec</code> qui s'arrêtent sous l'en-tête collant (<code>scroll-margin-top</code> d'après <code>--topbar-h</code>), numéros ronds <code>.g-num</code>, deux colonnes explication / exemple chiffré (<code>.g-cols</code>, <code>.g-ex</code>), encadrés de formule <code>.g-formula</code>, parcours des neuf étapes <code>.g-flow</code>, comparaison classique / floue <code>.g-why</code>, ligne surlignée <code>tr.on</code>, tableau des opérateurs <code>.g-ops</code>, extrait de grille <code>.g-sample</code>, tableau des formules <code>.g-formulas</code>, balance du centre de gravité (<code>svg.g-balance</code>, <code>.g-fulcrum</code>) et glossaire <code>.g-gloss</code> ; les en-têtes de tableau gardent leur casse, la majuscule changeant « μ(x) » en « Μ(X) » ;</li><li>une seule colonne sous 900 px.</li></ul>",
+      "en": "Sections:<ul><li><strong>explained values</strong>: help cursor on every <code>[data-tip]</code>, <code>[data-tipfn]</code> or <code>[data-help]</code> element (pointer cursor in a clickable ranking row, whose click always opens the sheet), dotted underline <code>.xv</code> for values with a computation, <code>.hedge</code> hedges in italics, mathematical font (Cambria Math, STIX Two Math…) for <code>.formula</code> and the inline formulas <code>.fx</code>;</li><li><strong>« ? » button</strong> <code>.help</code>: 16 px round badge, in the accent colours on hover and focus;</li><li><strong>tooltip</strong> <code>.xtip</code>: fixed, above the rest (<code>z-index</code> 70), at most 430 px wide, transparent to clicks unless pinned (<code>.pinned</code>: inner scrolling, close button <code>.xt-close</code>, guide link <code>.xt-more</code> only visible then); title + value header <code>.xt-h</code>, named sections <code>.xt-s</code> / <code>.xt-k</code> / <code>.xt-c</code> in tabular figures, piecewise formula <code>.xt-pw</code> and hint <code>.xt-pin</code>;</li><li><strong>« Comment ça marche » page</strong>: pill table of contents <code>.g-toc</code>, sections <code>.g-sec</code> that stop under the sticky header (<code>scroll-margin-top</code> from <code>--topbar-h</code>), round numbers <code>.g-num</code>, two columns explanation / numeric example (<code>.g-cols</code>, <code>.g-ex</code>), formula boxes <code>.g-formula</code>, the nine-step path <code>.g-flow</code>, classical / fuzzy comparison <code>.g-why</code>, highlighted row <code>tr.on</code>, operator table <code>.g-ops</code>, grid excerpt <code>.g-sample</code>, formula table <code>.g-formulas</code>, centre-of-gravity balance (<code>svg.g-balance</code>, <code>.g-fulcrum</code>) and glossary <code>.g-gloss</code>; table headers keep their case, since upper case would turn « μ(x) » into « Μ(X) »;</li><li>a single column below 900 px.</li></ul>",
+      "ar": "الأقسام:<ul><li><strong>القيم المشروحة</strong>: مؤشّر المساعدة على كل عنصر <code>[data-tip]</code> أو <code>[data-tipfn]</code> أو <code>[data-help]</code> (ومؤشّر الرابط في سطر قابل للنقر من الترتيب، إذ يفتح النقر عليه البطاقة دائمًا)، وتسطير منقّط <code>.xv</code> للقيم التي لها حساب، والمُعدِّلات <code>.hedge</code> بخط مائل، وخط رياضي (Cambria Math وSTIX Two Math…) لـ <code>.formula</code> وللصيغ المضمّنة <code>.fx</code>؛</li><li><strong>زر « ? »</strong> <code>.help</code>: شارة مستديرة بقطر 16 px، بألوان التمييز عند التمرير والتركيز؛</li><li><strong>التلميح</strong> <code>.xtip</code>: ثابت الموضع، فوق بقية العناصر (<code>z-index</code> ‏70)، بعرض 430 px على الأكثر، ولا يلتقط النقرات إلا إذا ثُبِّت (<code>.pinned</code>: تمرير داخلي، وزر إغلاق <code>.xt-close</code>، ورابط الدليل <code>.xt-more</code> الذي لا يظهر إلا عندئذ)؛ وترويسة العنوان والقيمة <code>.xt-h</code>، وأقسام مسمّاة <code>.xt-s</code> / <code>.xt-k</code> / <code>.xt-c</code> بأرقام جدولية، وصيغة متعددة القطع <code>.xt-pw</code>، ودعوة <code>.xt-pin</code>؛</li><li><strong>صفحة « Comment ça marche »</strong>: فهرس على هيئة أقراص <code>.g-toc</code>، وأقسام <code>.g-sec</code> تتوقف تحت الترويسة الثابتة (<code>scroll-margin-top</code> انطلاقًا من <code>--topbar-h</code>)، وأرقام مستديرة <code>.g-num</code>، وعمودان للشرح وللمثال المرقَّم (<code>.g-cols</code> و<code>.g-ex</code>)، وأُطر الصيغ <code>.g-formula</code>، ومسار الخطوات التسع <code>.g-flow</code>، ومقارنة الكلاسيكي بالضبابي <code>.g-why</code>، والسطر المُبرَز <code>tr.on</code>، وجدول العوامل <code>.g-ops</code>، ومقتطف الشبكة <code>.g-sample</code>، وجدول الصيغ <code>.g-formulas</code>، وميزان مركز الثقل (<code>svg.g-balance</code> و<code>.g-fulcrum</code>)، والمسرد <code>.g-gloss</code>؛ وتحتفظ رؤوس الجداول بحالة أحرفها، لأن الأحرف الكبيرة تحوّل « μ(x) » إلى « Μ(X) »؛</li><li>عمود واحد دون 900 px.</li></ul>"
+    },
+    "symbols": {}
+  }
+}
