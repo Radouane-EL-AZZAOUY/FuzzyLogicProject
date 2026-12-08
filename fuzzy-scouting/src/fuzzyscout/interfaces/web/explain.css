@@ -1,0 +1,137 @@
+/* Fuzzy Scouting — explications : infobulles des valeurs, boutons « ? » et page
+   « Comment ça marche ». Mêmes jetons de couleur que app.css (thème clair ou sombre). */
+
+/* ---------------------------------------------------------------- valeurs expliquées */
+
+[data-tip], [data-tipfn], [data-help] { cursor: help; }
+tr[data-act] [data-tipfn] { cursor: pointer; } /* le clic ouvre toujours la fiche */
+.xv { text-decoration: underline dotted var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.hedge { font-style: italic; }
+.formula, .fx { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif; }
+.fx { font-size: 1.02em; background: var(--surface-2); border-radius: 4px; padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Bouton « ? » : explication d'une notion (un clic la garde ouverte). */
+.help {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; margin: 0 2px; vertical-align: 1px;
+  border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink-3);
+  font: 700 10.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; font-style: normal;
+  text-transform: none; letter-spacing: 0; cursor: pointer; user-select: none; flex: none;
+}
+.help:hover, .help:focus-visible { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.field > span > .help { margin-right: auto; } /* contre le libellé, la valeur reste à droite */
+
+/* ---------------------------------------------------------------- infobulle */
+
+.xtip {
+  position: fixed; z-index: 70; left: 0; top: 0; width: max-content; max-width: min(430px, calc(100vw - 16px));
+  padding: 10px 12px 9px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.12);
+  font: 400 0.8rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; pointer-events: none;
+}
+.xtip[hidden] { display: none; }
+.xtip.pinned { pointer-events: auto; padding-right: 32px; max-height: calc(100dvh - 16px); overflow-y: auto; }
+.xt-h { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-weight: 700; font-size: 0.86rem; margin-bottom: 3px; }
+.xt-h b { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xt-p { color: var(--ink-2); }
+.xt-s { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--line); }
+.xt-k { display: block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 2px; }
+.xt-c { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.xt-c + .xt-c { margin-top: 2px; }
+.xt-c b { color: var(--accent); }
+.xt-c small { color: var(--ink-3); }
+.xt-pw { border-collapse: collapse; font-family: "Cambria Math", "STIX Two Math", Cambria, Georgia, serif; font-size: 0.8rem; }
+.xt-pw td { padding: 1px 8px 1px 0; border: 0; white-space: nowrap; vertical-align: baseline; }
+.xt-pw td:first-child, .xt-pw td:last-child { color: var(--ink-3); }
+.xt-more { display: none; margin-top: 8px; font-weight: 600; font-size: 0.78rem; }
+.xtip.pinned .xt-more { display: block; }
+.xt-pin { margin-top: 7px; font-size: 0.7rem; color: var(--ink-3); }
+.xt-close {
+  position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 6px;
+  background: none; color: var(--ink-3); cursor: pointer; font-size: 0.8rem;
+}
+.xt-close:hover { background: var(--surface-2); color: var(--ink); }
+
+/* ---------------------------------------------------------------- page « Comment ça marche » */
+
+.g-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.g-toc a {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  font-size: 0.82rem; text-decoration: none; color: var(--ink-2); white-space: nowrap;
+}
+.g-toc a:hover { border-color: var(--accent); color: var(--ink); }
+.g-pick .field { min-width: 240px; }
+
+.g-sec { scroll-margin-top: calc(var(--topbar-h, 56px) + 12px); }
+.g-sec + .g-sec { margin-top: 16px; }
+.g-sec > h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 1.15rem; margin-bottom: 12px; }
+.g-num {
+  display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-size: 0.85rem; font-weight: 700; flex: none;
+}
+.g-lead { color: var(--ink-2); max-width: 85ch; margin-bottom: 12px; }
+.g-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px; align-items: start; }
+.g-cols.one { grid-template-columns: minmax(0, 1fr); }
+.g-text p { color: var(--ink-2); margin: 0 0 10px; max-width: 78ch; }
+.g-text > .table-wrap { margin-bottom: 10px; }
+.g-ex { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.g-ex > h4:first-child { margin-top: 0; }
+.g-ex > p { margin: 6px 0; }
+.g-ex .rule, .g-ex .mfv li, .g-ex .facts div, .g-ex .pl-box, .g-ex .calc .atom { background: var(--surface); }
+.g-ex .rules { margin: 6px 0; }
+.g-ex .facts { margin: 0 0 10px; }
+.g-ex .out-explain { border-top: 0; margin-top: 6px; }
+
+.g-formula {
+  margin: 10px 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+  background: var(--accent-soft); font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Cambria, Georgia, serif;
+  font-size: 1.06rem; line-height: 1.6; overflow-x: auto;
+}
+.g-formula small { display: block; margin-top: 2px; font: 0.76rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink-3); }
+.g-formula b { color: var(--accent); }
+
+/* Le parcours chiffré, de l'entrée à la sortie. */
+.g-flow { list-style: none; margin: 6px 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+.g-sec svg.mf.vals { max-width: 460px; }
+.g-flow a {
+  display: grid; align-content: start; gap: 2px; height: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none;
+}
+.g-flow a:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.g-flow .g-num { justify-self: start; min-width: 22px; height: 22px; font-size: 0.75rem; margin-bottom: 2px; }
+.g-flow strong { font-size: 0.88rem; }
+.g-flow b { color: var(--accent); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.g-flow small { color: var(--ink-3); font-size: 0.74rem; }
+.g-flow li:last-child a { border-color: var(--accent); background: var(--accent-soft); }
+
+.g-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.g-why > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.g-why h4 { margin-top: 0; text-transform: none; letter-spacing: 0; font-size: 0.86rem; color: var(--ink); }
+.g-why p { color: var(--ink-2); }
+
+.g-list { margin: 0 0 10px; padding-left: 20px; color: var(--ink-2); }
+.g-list li { margin: 3px 0; }
+.g-steps { margin: 10px 0; padding-left: 20px; color: var(--ink-2); line-height: 1.6; }
+table.stats tr.on td, table.stats tr.on th { background: var(--accent-soft); }
+table.stats tr.on td { font-weight: 600; }
+.g-ops th[scope="rowgroup"], .g-ops th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: 0.86rem; font-weight: 600; color: var(--ink); vertical-align: top; white-space: nowrap; }
+/* En-têtes en casse normale : la majuscule transformerait « μ(x) » en « Μ(X) ». */
+.g-sec th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+.g-ops td:last-child, .g-ops .fx { white-space: nowrap; }
+table.g-sample { max-width: 360px; }
+table.g-sample td { padding: 2px 10px; }
+/* Dans la colonne d'exemple, le schéma du pipeline s'empile. */
+.g-ex .pipeline-ov { grid-template-columns: minmax(0, 1fr); }
+.g-ex .pl-arrow { max-width: none; }
+.g-ex .pl-arrow i { transform: rotate(90deg); }
+.g-formulas td { vertical-align: top; }
+.g-num-cell { color: var(--accent); font-weight: 700; width: 28px; }
+svg.g-balance { max-width: 420px; margin-top: 8px; }
+.g-fulcrum { fill: var(--ink); }
+.g-gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 24px; margin: 0; }
+.g-gloss dt { font-weight: 700; }
+.g-gloss dd { margin: 2px 0 0; color: var(--ink-2); font-size: 0.86rem; }
+
+@media (max-width: 900px) {
+  .g-cols, .g-why { grid-template-columns: minmax(0, 1fr); }
+}

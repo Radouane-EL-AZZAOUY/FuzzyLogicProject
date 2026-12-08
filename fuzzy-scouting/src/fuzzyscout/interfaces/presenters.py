@@ -13,6 +13,7 @@ from typing import Any
 from fuzzyengine import (
     FRENCH,
     Category,
+    DefinitionError,
     Degrees,
     EvaluationResult,
     FuzzyPipeline,
@@ -23,7 +24,7 @@ from fuzzyengine import (
     RuleActivation,
     Syntax,
 )
-from fuzzyengine.defuzzification import DEFUZZIFIERS
+from fuzzyengine.defuzzification import DEFUZZIFIERS, defuzzifier_from_name
 from fuzzyengine.explanation import (
     explain_activations,
     explain_conclusions,
@@ -124,6 +125,23 @@ def stage_to_dict(stage: EvaluationResult, limit: int | None = 5) -> dict[str, A
         "explications_sorties": {
             name: output_distribution_to_dict(stage, name) for name in stage.distributions
         },
+        "methodes": methods_to_dict(stage),
+    }
+
+
+def methods_to_dict(stage: EvaluationResult) -> dict[str, Any]:
+    """The operators a stage was computed with (French keys), so that an explanation
+    states the formulas actually used — e.g. ``ET = min`` or ``ET = produit``."""
+    methods = stage.methods
+    return {
+        "famille": methods.get("operators", ""),
+        "et": methods.get("and", ""),
+        "ou": methods.get("or", ""),
+        "non": methods.get("not", ""),
+        "implication": methods.get("implication", ""),
+        "agregation": methods.get("aggregation", ""),
+        "defuzzification": stage.defuzzifier,
+        "resolution": stage.resolution,
     }
 
 
@@ -144,7 +162,47 @@ def output_distribution_to_dict(
         "valeur": round(stage.outputs[name], 4),
         "univers": [lo, hi],
         "points": points,
+        "calcul": _defuzzification_details(stage, name),
+        "contributions": [
+            {
+                "regle": c.rule_identifier,
+                "terme": c.consequent.term,
+                "force": round(c.strength, 4),
+            }
+            for c in sorted(distribution.contributions, key=lambda c: -c.strength)
+            if c.strength > 0.0
+        ],
     }
+
+
+_DETAIL_KEYS = {
+    "samples": "points",
+    "sum_mu": "somme_mu",
+    "sum_x_mu": "somme_x_mu",
+    "area": "aire",
+    "half": "moitie",
+    "peak": "hauteur",
+    "first": "de",
+    "last": "a",
+    "count": "nb_maxima",
+}
+
+
+def _defuzzification_details(stage: EvaluationResult, name: str) -> dict[str, float]:
+    """The defuzzifier's own intermediate numbers (Σ μ, Σ x·μ, peak...), French keys.
+
+    Recomputed with the stage's method and resolution, so they reproduce ``valeur``
+    exactly; empty when no rule concluded (default value) or the method is unknown.
+    """
+    if not stage.defuzzifier or stage.resolution < 2:
+        return {}
+    try:
+        method = defuzzifier_from_name(stage.defuzzifier, stage.resolution)
+    except DefinitionError:
+        return {}
+    distribution = stage.distributions[name]
+    details = method.details(distribution.membership, distribution.variable.universe)
+    return {_DETAIL_KEYS.get(key, key): round(value, 6) for key, value in details.items()}
 
 
 def evaluation_to_dict(evaluation: PlayerEvaluation, include_trace: bool = False) -> dict[str, Any]:
@@ -216,6 +274,8 @@ def variable_to_dict(variable: LinguisticVariable, resolution: int = 81) -> dict
             {
                 "label": term.label,
                 "forme": str(term.membership),
+                "type": term.membership.kind,
+                "parametres": list(term.membership.parameters()),
                 "points": [[x, round(term.degree(x), 4)] for x in xs],
             }
         )

@@ -16,6 +16,7 @@ from fuzzyengine import (
 )
 from fuzzyengine.defuzzification import defuzzifier_from_name
 from fuzzyengine.operators import ProductImplication
+from fuzzyengine.system import inference_methods
 
 
 def test_centroid_of_symmetric_shapes_is_their_centre() -> None:
@@ -47,6 +48,28 @@ def test_defuzzifier_factory() -> None:
         defuzzifier_from_name("centroid", 1)
 
 
+def _plateau(x: float) -> float:
+    return 0.4 if 40 <= x <= 60 else 0.1
+
+
+def test_defuzzifier_details_reproduce_the_crisp_value() -> None:
+    universe = Universe(0, 100)
+    shape = Triangular(20, 50, 60)
+    centroid = defuzzifier_from_name("centroid", 201)
+    details = centroid.details(shape, universe)
+    assert details["samples"] == 201
+    value = centroid.defuzzify(shape, universe)
+    assert details["sum_x_mu"] / details["sum_mu"] == pytest.approx(value)
+    bisector = Bisector().details(shape, universe)
+    assert bisector["half"] == pytest.approx(bisector["area"] / 2)
+    mom = MeanOfMaximum(resolution=101)
+    top = mom.details(_plateau, universe)
+    assert top == {"samples": 101, "peak": 0.4, "first": 40.0, "last": 60.0, "count": 21}
+    assert mom.defuzzify(_plateau, universe) == pytest.approx(50.0)
+    assert Centroid().details(lambda x: 0.0, universe) == {}
+    assert MeanOfMaximum().details(lambda x: 0.0, universe) == {}
+
+
 def test_mamdani_activation_strengths_and_aggregation(
     vitesse: LinguisticVariable, age: LinguisticVariable, score: LinguisticVariable
 ) -> None:
@@ -69,6 +92,21 @@ def test_mamdani_activation_strengths_and_aggregation(
     # excellent clipped at 0.6 : plateau de la fonction = 0.6, hors support = 0
     assert distribution.membership(95) == pytest.approx(0.6)
     assert distribution.membership(10) == 0.0
+
+
+def test_inference_methods_name_the_operators_used() -> None:
+    assert inference_methods(MamdaniInference()) == {
+        "operators": "zadeh",
+        "and": "min",
+        "or": "max",
+        "not": "standard",
+        "implication": "min",
+        "aggregation": "max",
+    }
+    larsen = MamdaniInference(PROBABILISTIC, implication=ProductImplication())
+    assert inference_methods(larsen)["and"] == "product"
+    assert inference_methods(larsen)["implication"] == "product"
+    assert inference_methods(object()) == {}  # type: ignore[arg-type]
 
 
 def test_product_implication_scales_instead_of_clipping(score: LinguisticVariable) -> None:

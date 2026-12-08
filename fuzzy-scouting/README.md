@@ -1,7 +1,7 @@
 # Fuzzy Scouting — aide à la décision pour le recrutement de joueurs par logique floue
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-288%20passed-brightgreen.svg)](docs/09-qualite-et-tests.md)
+[![Tests](https://img.shields.io/badge/tests-291%20passed-brightgreen.svg)](docs/09-qualite-et-tests.md)
 [![Coverage](https://img.shields.io/badge/coverage-96%25-brightgreen.svg)](docs/09-qualite-et-tests.md)
 [![Typed](https://img.shields.io/badge/mypy-strict-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -123,12 +123,23 @@ recrutement, sur <http://127.0.0.1:8000>. Elle est écrite en HTML/CSS/JavaScrip
 | Écran | Usage |
 |---|---|
 | **Recherche** | Choisir un poste, poser les contraintes (budget, âge, temps de jeu, nationalité, poste naturel) ; classement trié par aptitude, liste des exclus avec la raison |
-| **Fiche joueur** | Aptitude et notes technique / physique / profil, puis *pourquoi*, **avec toutes les valeurs** : comment les notes alimentent l'aptitude, courbes d'appartenance avec la valeur du joueur et le degré de chaque terme, calcul de la force de chaque règle (min des conditions × poids), puis, pour chaque étape, les termes coupés à la force de leurs règles, la forme agrégée et son centre de gravité = la note |
-| **Comparer** | Jusqu'à trois joueurs côte à côte au même poste (notes et statistiques utilisées par les règles) |
-| **Simulateur** | Curseurs « et si… ? » : évaluer un candidat hors référentiel ou modifier les statistiques d'un joueur, verdict recalculé en direct |
-| **Règles** | Base de connaissances d'un poste en clair (étapes, règles, poids) et vocabulaire flou (courbes de chaque terme) |
+| **Fiche joueur** | Aptitude et notes technique / physique / profil, puis *pourquoi*, **avec toutes les valeurs** : comment les notes alimentent l'aptitude ; pour chaque statistique, les courbes d'appartenance graduées (degrés 0 / 0,5 / 1, paramètres de chaque forme en abscisse) avec la valeur du joueur, et sous le graphique la forme et les paramètres de chaque terme et le calcul de son degré (ex. `(0,69 − 0,55) / (0,8 − 0,55) = 0,56`) ; calcul de la force de chaque règle (min des conditions × poids) ; pour chaque étape, les termes coupés à la force de leurs règles, la forme agrégée et la défuzzification chiffrée (`Σ x·μ(x) / Σ μ(x)` avec ses deux sommes) = la note |
+| **Comparer** | Jusqu'à trois joueurs côte à côte au même poste (notes et statistiques utilisées par les règles). Le poste est choisi d'après les joueurs (celui où le plus d'entre eux sont évaluables) ou repris du classement d'où on les ajoute ; un joueur sans les statistiques du poste est signalé avec ce qui lui manque, et un bouton le compare à son propre poste |
+| **Simulateur** | Curseurs « et si… ? » : évaluer un candidat hors référentiel ou modifier les statistiques d'un joueur. Bandeau collant avec l'aptitude et les trois notes, une rangée de cartes par étape (curseur, courbes avec la valeur, calcul de chaque degré, mis à jour pendant le glissement), puis le calcul complet de la note finale en pleine largeur |
+| **Règles** | Base de connaissances d'un poste en clair (étapes, règles, poids) et vocabulaire flou (courbes graduées de chaque terme, avec sa forme, ses paramètres et leur lecture) |
 | **Sélection** | Liste de joueurs retenus (conservée dans le navigateur), export CSV |
+| **Comment ça marche** | Le chemin complet d'un vrai joueur (poste et joueur au choix), de ses statistiques à son rang, en neuf étapes numérotées : données, contraintes strictes, fuzzification, règles et force d'activation, implication et agrégation, défuzzification (avec un extrait des 501 points du centre de gravité), libellé, chaînage des quatre étapes, classement — chaque étape avec ses formules et l'exemple chiffré du joueur. Puis la commande Scout (intervalles, catégories, chaînage flou, niveau), les formes des courbes, le récapitulatif de toutes les formules et un glossaire |
 | **Connaissances** | **Éditeur de toutes les bases TOML** : variables linguistiques (formes et courbes), postes et leurs étapes, règles de chaque étape, options du système — en formulaire ou en TOML brut ; chaque enregistrement est validé sur la base entière avant d'être écrit, la version précédente est sauvegardée, et les évaluations utilisent aussitôt la nouvelle connaissance (`FUZZYSCOUT_READ_ONLY=1` pour interdire l'édition) |
+
+**Chaque valeur s'explique d'elle-même.** Survolez un nombre — rang, aptitude, note d'étape,
+libellé, donnée brute, degré d'appartenance, proposition d'une règle, force d'activation, hauteur
+de coupe, somme du centre de gravité, niveau de la commande Scout… — pour voir ce qu'il est, son
+calcul avec les vrais nombres (ex. `α = poids × min(1 ; 1 − 0,57) = 0,43`), ce par rapport à quoi
+il se lit (univers, échelle) et son libellé. Les boutons « ? » expliquent une notion (ET, NON,
+implication, défuzzification…) ; un clic garde l'explication ouverte, avec un lien vers l'étape
+correspondante de « Comment ça marche ». Les formules affichées sont celles des opérateurs
+réellement utilisés par chaque étape, renvoyés par l'API (`methodes` de chaque étape de la trace,
+`contributions` des règles à chaque terme de sortie).
 
 ## Comment ça marche (en une figure)
 
@@ -167,7 +178,7 @@ fuzzy-scouting/
 │   │   │                    aptitude/ commande/ (système de commande Scout)
 │   │   └── data/            joueurs_exemple.csv, observations_commande.csv (synthétiques)
 │   └── fuzzyirrigation/     seconde application : contrôleur d'irrigation
-├── tests/                   288 tests (moteur, scouting, irrigation, éditeur) — couverture 96 %
+├── tests/                   291 tests (moteur, scouting, irrigation, éditeur) — couverture 96 %
 ├── docs/                    documentation détaillée (voir ci-dessous) + ADR
 ├── scripts/                 génération du jeu de données, lanceur Windows (scout.ps1)
 ├── scout.cmd / scout.sh     lanceurs : installation, interface web, tests, porte qualité

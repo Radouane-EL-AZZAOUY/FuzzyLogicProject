@@ -51,6 +51,12 @@ class EvaluationResult:
     """Aggregated fuzzy output set of every output (what the defuzzifier summarised)."""
     defuzzifier: str = ""
     """Name of the defuzzification method used (``centroid``, ``bisector``, ``mom``...)."""
+    resolution: int = 0
+    """Number of grid points the defuzzifier sampled (``0`` when it does not sample)."""
+    methods: dict[str, str] = field(default_factory=dict)
+    """Names of the operators the inference used, for explanations: ``operators`` (family),
+    ``and``, ``or``, ``not``, ``implication`` and ``aggregation``. Empty when the inference
+    method does not describe itself."""
 
     def fired_rules(self, minimum_strength: float = 0.0) -> list[RuleActivation]:
         """Activations with strength above ``minimum_strength``, strongest first."""
@@ -139,7 +145,27 @@ class FuzzySystem:
             conclusions=conclusions,
             distributions={name: outcome.distributions[name] for name in self.outputs},
             defuzzifier=self.defuzzifier.name,
+            resolution=int(getattr(self.defuzzifier, "resolution", 0)),
+            methods=inference_methods(self.inference),
         )
+
+
+def inference_methods(inference: InferenceMethod) -> dict[str, str]:
+    """Names of the connectives and Mamdani operators of ``inference`` (see
+    :attr:`EvaluationResult.methods`); empty for a method that is not Mamdani-like."""
+    operators = getattr(inference, "operators", None)
+    implication = getattr(inference, "implication", None)
+    aggregation = getattr(inference, "aggregation", None)
+    if operators is None or implication is None or aggregation is None:
+        return {}
+    return {
+        "operators": operators.name,
+        "and": operators.conjunction.name,
+        "or": operators.disjunction.name,
+        "not": operators.negation.name,
+        "implication": implication.name,
+        "aggregation": aggregation.name,
+    }
 
 
 class FuzzySystemBuilder:

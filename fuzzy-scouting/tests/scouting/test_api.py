@@ -62,6 +62,34 @@ def test_evaluation_endpoints(client: TestClient) -> None:
     assert ad_hoc.json()["etapes"] is None
 
 
+def test_evaluation_trace_states_its_operators_and_rule_contributions(
+    client: TestClient,
+) -> None:
+    body = client.post(
+        "/evaluations", json={"position": "attaquant", "player_id": "S1", "trace": True}
+    ).json()
+    for stage in body["etapes"]:
+        assert stage["methodes"] == {
+            "famille": "zadeh",
+            "et": "min",
+            "ou": "max",
+            "non": "standard",
+            "implication": "min",
+            "agregation": "max",
+            "defuzzification": "centroid",
+            "resolution": 501,
+        }
+        for output, explanation in stage["explications_sorties"].items():
+            forces = [c["force"] for c in explanation["contributions"]]
+            assert forces == sorted(forces, reverse=True) and all(f > 0 for f in forces)
+            # The cut height of a term is the max (aggregation) of the forces concluding it.
+            for term, height in stage["conclusions"][output].items():
+                concluding = [
+                    c["force"] for c in explanation["contributions"] if c["terme"] == term
+                ]
+                assert height == pytest.approx(max(concluding, default=0.0), abs=1e-4)
+
+
 def test_ranking_endpoint(client: TestClient) -> None:
     response = client.post("/rankings", json={"position": "attaquant", "limit": 5, "max_age": 30})
     assert response.status_code == 200
@@ -78,6 +106,7 @@ def test_variables_endpoint_exposes_sampled_membership_curves(client: TestClient
     assert age["univers"] == [16, 40] and age["unite"] == "ans"
     prime = next(t for t in age["termes"] if t["label"] == "prime")
     assert prime["forme"].startswith("triangle")
+    assert prime["type"] == "triangle" and prime["parametres"] == [23, 28, 32]
     # The breakpoints of the shape are sampled exactly: the peak is not clipped.
     assert [28, 1.0] in prime["points"]
     assert all(0.0 <= mu <= 1.0 for _, mu in prime["points"])
@@ -106,5 +135,7 @@ def test_web_interface_is_served(client: TestClient) -> None:
     index = client.get("/")
     assert index.status_code == 200 and "text/html" in index.headers["content-type"]
     assert "/ui/app.js" in index.text
-    for asset in ("/ui/app.js", "/ui/app.css"):
+    # The explanations (tooltips, « Comment ça marche ») load before app.js, which uses them.
+    assert index.text.index("/ui/explain.js") < index.text.index("/ui/app.js")
+    for asset in ("/ui/app.js", "/ui/app.css", "/ui/explain.js", "/ui/explain.css"):
         assert client.get(asset).status_code == 200

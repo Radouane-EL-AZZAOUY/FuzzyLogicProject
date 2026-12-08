@@ -26,6 +26,7 @@ def test_evaluation_is_monotonic_and_labelled(demo_system: FuzzySystem) -> None:
     assert fast.label("score") == "bon"
     assert fast_young.label("score") == "excellent"
     assert fast_young.fired_rules()[0].rule.identifier == "R1"
+    assert fast_young.methods["and"] == "min" and fast_young.methods["aggregation"] == "max"
 
 
 def test_out_of_universe_inputs_are_clamped_with_a_warning(demo_system: FuzzySystem) -> None:

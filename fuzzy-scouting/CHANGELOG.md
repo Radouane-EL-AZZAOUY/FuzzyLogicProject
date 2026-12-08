@@ -7,6 +7,22 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
 
 ### Ajouté
 
+- Explication de chaque valeur dans l'interface web, de l'entrée à la sortie, sans rien chercher
+  ailleurs. Nouveau module `web/explain.js` (+ `explain.css`), chargé avant `app.js` :
+  - infobulles sur toutes les valeurs (classement, fiche, comparaison, simulateur, règles,
+    sélection, commande Scout) : ce qu'est la valeur, son calcul avec les vrais nombres, son
+    échelle de référence, son libellé ; boutons « ? » sur les notions (glossaire `HELP` de 41
+    entrées, formules comprises), épinglables d'un clic, au clavier (Entrée, Échap) et au toucher ;
+  - page « Comment ça marche » (`#/guide`, une adresse par section) : un vrai joueur suivi en neuf
+    étapes — données, contraintes, fuzzification, règles et force, implication et agrégation,
+    défuzzification (extrait des 501 points du centroïde), libellé, chaînage, classement —, la
+    commande Scout, les formes des courbes, toutes les formules et le glossaire ; la fiche joueur
+    y mène avec son joueur (« suivre ce joueur pas à pas »).
+- API : chaque étape de la trace donne ses opérateurs (`methodes` : famille, ET, OU, NON,
+  implication, agrégation, défuzzification, résolution ; moteur : `EvaluationResult.methods`,
+  `inference_methods`) et chaque sortie les règles qui la concluent avec leur force
+  (`explications_sorties.*.contributions`). Les explications affichent ainsi les formules
+  réellement utilisées (ET = produit si la base est éditée en famille probabiliste, etc.).
 - Éditeur des bases de connaissances dans l'interface web (onglet « Connaissances ») et l'API
   (`/editeur`) : tous les fichiers TOML — variables, catalogue des postes, étapes, règles, système
   de commande — sont modifiables en formulaire ou en TOML brut ; ajout et retrait de postes.
@@ -22,6 +38,14 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
   graphiques (graduations, valeur mesurée, degré de chaque terme), le calcul de la force de
   chaque règle, la forme agrégée avec ses niveaux de coupe et son centre de gravité, et une vue
   d'ensemble « notes intermédiaires → aptitude ».
+- Toutes les valeurs sur tous les graphiques d'appartenance (fiche joueur, simulateur, commande
+  Scout, règles) : degrés 0 / 0,5 / 1 en ordonnée, paramètres de chaque forme en abscisse,
+  degré atteint relié à l'axe ; sous chaque graphique, la forme et les paramètres de chaque
+  terme et le calcul de son degré (`(x − a) / (b − a)`, plateau, hors support, meilleur degré
+  d'un intervalle, catégorie). La défuzzification est chiffrée : `Defuzzifier.details()` dans
+  le moteur (Σ μ et Σ x·μ du centroïde, aire de la bissectrice, maxima de la MOM),
+  `EvaluationResult.resolution`, champ `calcul` de `explications_sorties` ; `/variables` donne
+  `type` et `parametres` de chaque terme.
 - Trois postes, pour un effectif complet en 4-3-3 ou 4-2-3-1 (huit postes) : `lateral` (latéral
   droit ou gauche), `milieu_defensif` (sentinelle) et `milieu_offensif` (meneur de jeu, n°10).
   Nouvelles bases `technique/lateral.toml` (15 règles), `technique/milieu_defensif.toml` (14),
@@ -48,8 +72,28 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
 - API : `GET /variables` (variables linguistiques et courbes échantillonnées) et
   `GET /knowledge/{poste}` (règles détaillées d'un poste).
 
+### Modifié
+
+- Simulateur « et si… ? » réorganisé, et la commande Scout (« Un joueur ») de la même façon :
+  bandeau collant avec le verdict (aptitude et trois notes, ou niveau et trois variables
+  déduites), une rangée de cartes par étape (curseur ou observation, courbes avec la valeur,
+  calcul de chaque degré, mis à jour pendant le glissement), puis le calcul complet de la note
+  en pleine largeur. Les deux colonnes d'avant — dont celle du résultat, avec sa propre barre
+  de défilement, débordait horizontalement — disparaissent ; une étape assez large place ses
+  règles et le calcul de sa note côte à côte.
+
 ### Corrigé
 
+- Fiche joueur : l'infobulle de survol des courbes (degré de chaque terme sous le curseur)
+  restait cachée derrière la fiche, une boîte de dialogue modale qui passe au-dessus du reste de
+  la page ; elle est désormais placée dans la fiche quand on survole son contenu.
+- Comparer : le poste comparé était toujours « Attaquant de pointe » au chargement, quels que
+  soient les joueurs — un gardien y apparaissait « non évaluable » avec l'erreur brute de l'API.
+  Le poste est désormais choisi d'après les joueurs (le plus de joueurs évaluables, puis leur
+  poste naturel) ou repris du classement / de la fiche d'où on les ajoute ; le sélecteur indique
+  combien sont évaluables à chaque poste, la liste d'ajout sépare les joueurs selon qu'ils ont ou
+  non les statistiques du poste, et un joueur non évaluable est signalé avec les statistiques qui
+  lui manquent et des boutons « Comparer à son poste » / « Retirer ».
 - Double arrondi des notes dans l'interface web (81,85 → « 81,9 » alors que la CLI affiche 81,8) :
   l'API renvoie désormais `aptitude` et `scores` à 4 décimales et l'affichage n'arrondit qu'une fois.
 

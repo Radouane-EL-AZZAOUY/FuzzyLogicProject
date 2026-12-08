@@ -241,6 +241,10 @@ def test_evaluation_trace_explains_how_each_score_is_computed(client) -> None:  
     explanation = last["explications_sorties"]["aptitude"]
     assert explanation["methode"] == "centroid"
     assert explanation["valeur"] == pytest.approx(ev["aptitude"], abs=1e-3)
+    calcul = explanation["calcul"]  # the defuzzifier's own numbers reproduce the score
+    assert calcul["points"] == 501
+    ratio = calcul["somme_x_mu"] / calcul["somme_mu"]
+    assert ratio == pytest.approx(explanation["valeur"], abs=1e-3)
     points = explanation["points"]
     assert explanation["univers"] == [0, 100] and all(0 <= m <= 1 for _, m in points)
     assert max(m for _, m in points) > 0

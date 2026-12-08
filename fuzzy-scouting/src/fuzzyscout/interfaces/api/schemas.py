@@ -114,6 +114,14 @@ class ObservationOut(BaseModel):
     degres: dict[str, float] | None = None
 
 
+class ContributionOut(BaseModel):
+    """Une règle qui conclut « sortie EST terme » avec une force non nulle."""
+
+    regle: str
+    terme: str
+    force: float
+
+
 class OutputExplanationOut(BaseModel):
     """How a stage's score is obtained: the aggregated output set (sampled) and the crisp
     value the defuzzifier (`methode`: centroid, bisector or mom) extracted from it."""
@@ -122,6 +130,30 @@ class OutputExplanationOut(BaseModel):
     valeur: float
     univers: list[float]
     points: list[list[float]]
+    calcul: dict[str, float] = Field(
+        default_factory=dict,
+        description="Nombres intermédiaires de la défuzzification : centroid → points, "
+        "somme_mu, somme_x_mu (valeur = somme_x_mu / somme_mu) ; bisector → points, aire, "
+        "moitie ; mom → points, hauteur, de, a, nb_maxima. Vide si aucune règle n'a conclu.",
+    )
+    contributions: list[ContributionOut] = Field(
+        default_factory=list,
+        description="Règles qui concluent sur cette sortie, avec leur force (la plus forte "
+        "d'abord) : la hauteur de coupe d'un terme est l'agrégation des forces qui le concluent.",
+    )
+
+
+class MethodsOut(BaseModel):
+    """Opérateurs avec lesquels une étape a été calculée (noms du moteur)."""
+
+    famille: str = Field("", description="zadeh, probabilistic ou lukasiewicz")
+    et: str = Field("", description="t-norme de ET : min, product ou lukasiewicz")
+    ou: str = Field("", description="t-conorme de OU : max, probabilistic_sum ou bounded_sum")
+    non: str = Field("", description="complément de NON : standard (1 − x)")
+    implication: str = Field("", description="min (coupe) ou product (mise à l'échelle)")
+    agregation: str = Field("", description="max, probabilistic_sum ou bounded_sum")
+    defuzzification: str = Field("", description="centroid, bisector ou mom")
+    resolution: int = Field(0, description="Nombre de points échantillonnés par la défuzzification")
 
 
 class StageOut(BaseModel):
@@ -137,6 +169,7 @@ class StageOut(BaseModel):
     sorties_floues: dict[str, dict[str, float]]
     avertissements: list[str]
     explications_sorties: dict[str, OutputExplanationOut] = {}
+    methodes: MethodsOut | None = None
 
 
 class EvaluationOut(BaseModel):
@@ -186,6 +219,10 @@ class KnowledgeOut(BaseModel):
 class TermOut(BaseModel):
     label: str
     forme: str
+    type: str = Field("", description="Forme : triangle, trapezoid, ramp_up, ramp_down, ...")
+    parametres: list[float] = Field(
+        default_factory=list, description="Paramètres de la forme, dans l'ordre du TOML."
+    )
     points: list[tuple[float, float]]
 
 

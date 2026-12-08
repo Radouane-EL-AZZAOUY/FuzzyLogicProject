@@ -38,7 +38,7 @@ sous `/ui/`) ; elle n'utilise que les routes ci-dessous.
 | GET | `/players`, `/players/{id}` | — | joueurs du référentiel (404 si inconnu) |
 | GET | `/knowledge` | — | résumé validé des bases (étapes, règles, entrées requises) |
 | GET | `/knowledge/{poste}` | — | règles complètes d'un poste, étape par étape (texte, description, poids ; 404 si inconnu) |
-| GET | `/variables` | — | variables linguistiques : univers, unité, termes et courbe d'appartenance échantillonnée |
+| GET | `/variables` | — | variables linguistiques : univers, unité, termes (forme `type`, `parametres` dans l'ordre du TOML) et courbe d'appartenance échantillonnée |
 | GET | `/commande` | — | système de commande Scout : étapes, règles, variables (404 si le dossier `commande/` est absent des bases) |
 | POST | `/commande/evaluations` | `{"observations": {...}, "name"?, "trace"?}` | niveau d'un joueur décrit par des observations précises ou floues (422 si une observation est inutilisable ou manquante) |
 | GET | `/commande/joueurs/{id}` | — | niveau d'un joueur du référentiel, avec le raisonnement |
@@ -81,8 +81,11 @@ Avec `"trace": true`, chaque évaluation contient `etapes[]` : entrées, degrés
 règles déclenchées (identifiant, force, vérité de la condition, poids, texte, description,
 degré de chaque atome), conclusions par terme, sorties et `explications_sorties` : pour chaque
 sortie, la forme agrégée échantillonnée (`points`, coins des termes inclus), la méthode de
-défuzzification (`methode`) et la valeur obtenue (`valeur`) — de quoi tracer *comment* la note
-est calculée. Les notes (`aptitude`, `scores`) sont données à 4 décimales ; l'affichage les
+défuzzification (`methode`), la valeur obtenue (`valeur`) et les nombres intermédiaires du
+défuzzificateur (`calcul` : `points`, `somme_mu`, `somme_x_mu` pour le centroïde — la note vaut
+`somme_x_mu / somme_mu` ; `aire`, `moitie` pour la bissectrice ; `hauteur`, `de`, `a`,
+`nb_maxima` pour la moyenne des maxima ; vide si aucune règle n'a conclu) — de quoi tracer
+*comment* la note est calculée. Les notes (`aptitude`, `scores`) sont données à 4 décimales ; l'affichage les
 arrondit une seule fois.
 
 Gestion des erreurs : les erreurs sont converties en JSON `{"detail": "…"}` avec le code HTTP
