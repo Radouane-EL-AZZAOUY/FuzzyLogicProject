@@ -1,0 +1,156 @@
+# 8. Déploiement et exploitation
+
+## 8.1 Interface en ligne de commande
+
+```
+fuzzyscout [--players CSV] [--observations CSV] [--knowledge-dir DIR] [--log-level LEVEL] <commande> [options]
+```
+
+| Commande | Options | Description |
+|---|---|---|
+| `positions` | — | Liste les postes évaluables |
+| `rank` | `--position CODE` (requis), `--top N`, `--max-age`, `--max-value` (M€), `--min-minutes`, `--nationality`, `--natural-only`, `--explain`, `--json` | Classe les joueurs du CSV pour un poste |
+| `evaluate` | `--position CODE`, `--player ID` **ou** `--attr nom=valeur` (répétable) + `--name`, `--explain`, `--json` | Évalue un joueur du CSV ou un candidat ad hoc |
+| `level` | `--player ID` **ou** `--obs nom=observation` (répétable) + `--name` **ou** `--position CODE` + `--top N` ; `--explain`, `--json` | Système de commande Scout : niveau (1 à 6) d'un joueur, ou classement des joueurs d'un poste. Une observation est une valeur (`4.1`), un intervalle (`4.0..4.3`) ou une catégorie (`court`). Voir [10](10-commande-scout.md) |
+| `validate` | — | Charge et valide toutes les bases de connaissances |
+| `serve` | `--host`, `--port`, `--reload` | Démarre l'interface web et l'API HTTP (extra `[api]`) |
+
+Codes de retour : `0` succès ; `1` erreur métier ou de connaissances (message sur stderr) ; `2`
+erreur d'usage (argparse). La sortie est forcée en UTF-8 (sûr sous Windows).
+
+```
+fuzzyirrigation [--knowledge TOML] decide --humidite-sol X --temperature X --humidite-air X [--pluie-prevue X] [--explain] [--json]
+fuzzyirrigation batch mesures.csv [--json]
+```
+
+## 8.2 API HTTP
+
+Démarrage : `fuzzyscout serve` ou
+`uvicorn fuzzyscout.interfaces.api.app:create_app --factory --host 0.0.0.0 --port 8001`.
+Documentation interactive : `/docs` (Swagger UI), `/redoc`, schéma `/openapi.json`.
+La racine `/` sert l'interface web (fichiers statiques de `fuzzyscout/interfaces/web/`, exposés
+sous `/ui/`) ; elle n'utilise que les routes ci-dessous.
+
+| Méthode | Route | Corps | Réponse |
+|---|---|---|---|
+| GET | `/health` | — | `{"status": "ok", "version": "…"}` |
+| GET | `/positions` | — | liste des postes |
+| GET | `/players`, `/players/{id}` | — | joueurs du référentiel (404 si inconnu) |
+| GET | `/knowledge` | — | résumé validé des bases (étapes, règles, entrées requises) |
+| GET | `/knowledge/{poste}` | — | règles complètes d'un poste, étape par étape (texte, description, poids ; 404 si inconnu) |
+| GET | `/variables` | — | variables linguistiques : univers, unité, termes et courbe d'appartenance échantillonnée |
+| GET | `/commande` | — | système de commande Scout : étapes, règles, variables (404 si le dossier `commande/` est absent des bases) |
+| POST | `/commande/evaluations` | `{"observations": {...}, "name"?, "trace"?}` | niveau d'un joueur décrit par des observations précises ou floues (422 si une observation est inutilisable ou manquante) |
+| GET | `/commande/joueurs/{id}` | — | niveau d'un joueur du référentiel, avec le raisonnement |
+| POST | `/commande/classements` | `{"position"?, "limit"?}` | joueurs d'un poste classés par niveau |
+| POST | `/evaluations` | `{position, player_id, trace?}` | évaluation (404 joueur/poste inconnu, 422 statistiques manquantes) |
+| POST | `/evaluations/ad-hoc` | `{position, attributes{…}, name?, trace?}` | évaluation d'un candidat transitoire |
+| POST | `/rankings` | `{position, limit?, max_age?, max_market_value?, min_minutes?, natural_position_only?, nationality?, trace?}` | classement + exclus |
+
+Exemple :
+
+```bash
+curl -s -X POST http://127.0.0.1:8001/rankings \
+  -H "Content-Type: application/json" \
+  -d '{"position": "arriere_gauche", "limit": 3, "max_age": 26, "min_minutes": 900}'
+```
+
+```json
+{
+  "poste": {"code": "arriere_gauche", "libelle": "Arrière gauche", "...": "..."},
+  "filtres": ["âge ≤ 26", "minutes ≥ 900"],
+  "candidats": 40, "classes": 3,
+  "classement": [
+    {"rang": 1, "joueur": {"id": "P006", "nom": "Walid Benjelloun", "...": "..."},
+     "aptitude": 88.8, "aptitude_label": "excellente",
+     "scores": {"defense": 82.6, "apport_offensif": 69.5, "technique": 84.9,
+                "physique": 76.4, "profil": 70.0, "aptitude": 88.8},
+     "labels": {"defense": "excellente", "...": "..."}, "avertissements": []}
+  ],
+  "exclus": [{"id": "P007", "nom": "Driss El Amrani", "raison": "âge 28 > 26"}]
+}
+```
+
+Avec `"trace": true`, chaque évaluation contient `etapes[]` : entrées, degrés d'appartenance,
+règles déclenchées (identifiant, force, texte, description, degré de chaque atome), sorties.
+
+Gestion des erreurs : les erreurs sont converties en JSON `{"detail": "…"}` avec le code HTTP
+approprié — 404 (joueur ou poste inconnu), 422 (statistiques manquantes, nom vide, `NaN`/`inf`
+dans le corps, valeur hors contraintes pydantic), 500 (fichier de joueurs ou base de
+connaissances invalide côté serveur, avec le diagnostic).
+
+Au démarrage, l'application **valide toutes les bases et charge le référentiel** (`warm_up`) :
+un déploiement cassé échoue immédiatement plutôt qu'à la première requête, et les caches sont
+remplis avant tout accès concurrent. Les handlers sont synchrones et exécutés dans le pool de
+threads de FastAPI : l'inférence (CPU) ne bloque jamais la boucle d'événements.
+
+## 8.3 Configuration
+
+| Variable d'environnement | Rôle | Défaut |
+|---|---|---|
+| `FUZZYSCOUT_PLAYERS_CSV` | fichier des joueurs | jeu d'exemple embarqué |
+| `FUZZYSCOUT_OBSERVATIONS_CSV` | observations du système de commande Scout (une ligne par joueur) | observations d'exemple, si le fichier des joueurs est celui d'exemple ; aucune sinon |
+| `FUZZYSCOUT_KNOWLEDGE_DIR` | répertoire des bases (doit contenir `variables.toml`, `positions.toml` et les sous-dossiers) | bases embarquées |
+| `FUZZYSCOUT_LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR` | `INFO` |
+
+Les options `--players` et `--knowledge-dir` de la CLI priment sur l'environnement. Un fichier
+`.env.example` documente ces variables.
+
+Pour exploiter des bases personnalisées, copier `src/fuzzyscout/knowledge/` vers un répertoire
+versionné à part, le modifier, puis pointer `FUZZYSCOUT_KNOWLEDGE_DIR` dessus : l'application
+reste identique, seule la connaissance change. Les pipelines sont mis en cache au premier usage ;
+après modification des fichiers, redémarrer le processus (ou appeler
+`TomlPipelineProvider.clear()` dans une intégration).
+
+## 8.4 Docker
+
+```bash
+docker build -f docker/Dockerfile -t fuzzy-left-back:0.1.0 .
+docker run --rm -p 8001:8000 fuzzy-left-back:0.1.0
+# ou
+docker compose -f docker/docker-compose.yml up --build
+```
+
+L'image (multi-étapes, `python:3.13-slim`, utilisateur non privilégié, `HEALTHCHECK` sur
+`/health`) n'embarque que le paquet et ses dépendances d'API. Pour vos données, montez un volume
+et renseignez `FUZZYSCOUT_PLAYERS_CSV` / `FUZZYSCOUT_KNOWLEDGE_DIR` (voir `docker-compose.yml`).
+
+## 8.5 Journalisation et observabilité
+
+- `logging` standard, format `horodatage niveau module: message` ; niveau via
+  `FUZZYSCOUT_LOG_LEVEL` ou `--log-level`.
+- En `DEBUG`, la CLI journalise la pile des erreurs métier ; l'API s'appuie sur les journaux
+  d'uvicorn (accès) et sur les mêmes journaux applicatifs.
+- `/health` pour les sondes ; `/knowledge` pour vérifier à chaud que les bases chargées sont celles
+  attendues (nombre de règles par étape).
+
+## 8.6 Performances et capacité
+
+| Mesure (Python 3.13, portable, pur Python) | Valeur |
+|---|---|
+| Évaluation complète d'un joueur (6 étapes, 83 règles, centroïde à 501 points) | ≈ 10 ms |
+| Classement des 40 arrières gauches d'exemple | ≈ 0,4 s |
+| Extrapolation : 1 000 joueurs | ≈ 10 s |
+
+Leviers : réduire `resolution` dans `[system]` (201 points suffisent en pratique), paralléliser la
+boucle de `RankPlayers` par lots de joueurs, ou mettre en cache les classements par
+(poste, filtres) côté API. L'API est sans état : plusieurs réplicas derrière un équilibreur sont
+possibles sans coordination.
+
+## 8.7 Sécurité
+
+- L'API n'implémente ni authentification ni limitation de débit : la déployer derrière une
+  passerelle (reverse proxy avec TLS, jeton ou SSO, quotas), jamais exposée directement.
+- Les entrées sont validées (pydantic côté API, argparse côté CLI) ; les valeurs numériques hors
+  univers sont bornées, les NaN refusés.
+- Les fichiers TOML sont lus avec `tomllib` (pas d'exécution de code) ; les CSV sont parsés avec le
+  module standard `csv`.
+- Les données de joueurs sont des données personnelles : appliquer la réglementation applicable
+  (minimisation, droits d'accès) sur les CSV que vous branchez.
+
+## 8.8 Mise à jour et versionnement
+
+- Version du paquet dans `pyproject.toml` et `__version__` ; `CHANGELOG.md` tenu à jour.
+- Les bases de connaissances devraient être versionnées avec le code (un changement de seuil est
+  un changement de comportement) et accompagnées d'un passage de `fuzzyscout validate` et de la
+  suite de tests.

@@ -1,0 +1,22 @@
+# Catalogue des postes évalués : ce projet est consacré à l'arrière gauche.
+# Le poste chaîne six bases de connaissances (étapes) ; les sorties d'une étape alimentent
+# les suivantes. La dernière étape produit la variable finale « aptitude ».
+#
+#   défense ─────────┐
+#                    ├─► technique ─┐
+#   apport offensif ─┘              │
+#   physique ───────────────────────┼─► aptitude
+#   profil ─────────────────────────┘
+
+[[positions]]
+code = "arriere_gauche"
+label = "Arrière gauche"
+description = "Solidité défensive dans le couloir, qualité de centre, projection et répétition des efforts."
+stages = [
+  "defense/arriere_gauche.toml",
+  "offensive/arriere_gauche.toml",
+  "technique/arriere_gauche.toml",
+  "physique/arriere_gauche.toml",
+  "profil/commun.toml",
+  "aptitude/commun.toml",
+]

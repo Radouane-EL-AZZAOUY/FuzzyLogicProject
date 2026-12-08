@@ -1,0 +1,84 @@
+# Technique de l'arrière gauche : combinaison de la défense et de l'apport offensif.
+# Les 16 combinaisons sont couvertes. La défense pèse davantage : un arrière gauche est
+# d'abord un défenseur ; l'apport offensif fait la différence entre « bon » et « excellent ».
+
+[system]
+name = "technique_arriere_gauche"
+description = "Score technique d'un arrière gauche"
+
+[[inputs]]
+ref = "defense"
+[[inputs]]
+ref = "apport_offensif"
+
+[[outputs]]
+ref = "technique"
+
+[[rules]]
+id = "L1"
+text = "SI defense EST excellente ET apport_offensif EST excellente ALORS technique EST excellente"
+description = "Latéral complet"
+
+[[rules]]
+id = "L2"
+text = "SI defense EST excellente ET apport_offensif EST bonne ALORS technique EST excellente"
+
+[[rules]]
+id = "L3"
+text = "SI defense EST excellente ET apport_offensif EST moyenne ALORS technique EST bonne"
+
+[[rules]]
+id = "L4"
+text = "SI defense EST excellente ET apport_offensif EST faible ALORS technique EST bonne"
+description = "Pur défenseur de couloir"
+
+[[rules]]
+id = "L5"
+text = "SI defense EST bonne ET apport_offensif EST excellente ALORS technique EST excellente"
+description = "Solide et très offensif"
+
+[[rules]]
+id = "L6"
+text = "SI defense EST bonne ET apport_offensif EST bonne ALORS technique EST bonne"
+
+[[rules]]
+id = "L7"
+text = "SI defense EST bonne ET apport_offensif EST moyenne ALORS technique EST bonne"
+
+[[rules]]
+id = "L8"
+text = "SI defense EST bonne ET apport_offensif EST faible ALORS technique EST moyenne"
+
+[[rules]]
+id = "L9"
+text = "SI defense EST moyenne ET apport_offensif EST excellente ALORS technique EST bonne"
+description = "Latéral offensif, défense correcte"
+
+[[rules]]
+id = "L10"
+text = "SI defense EST moyenne ET apport_offensif EST bonne ALORS technique EST moyenne"
+
+[[rules]]
+id = "L11"
+text = "SI defense EST moyenne ET apport_offensif EST moyenne ALORS technique EST moyenne"
+
+[[rules]]
+id = "L12"
+text = "SI defense EST moyenne ET apport_offensif EST faible ALORS technique EST faible"
+
+[[rules]]
+id = "L13"
+text = "SI defense EST faible ET apport_offensif EST excellente ALORS technique EST moyenne"
+description = "Très offensif mais exposé défensivement"
+
+[[rules]]
+id = "L14"
+text = "SI defense EST faible ET apport_offensif EST bonne ALORS technique EST moyenne"
+
+[[rules]]
+id = "L15"
+text = "SI defense EST faible ET apport_offensif EST moyenne ALORS technique EST faible"
+
+[[rules]]
+id = "L16"
+text = "SI defense EST faible ET apport_offensif EST faible ALORS technique EST faible"

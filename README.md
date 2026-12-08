@@ -20,6 +20,12 @@ Les deux projets sont **indépendants** : chacun a son propre `pyproject.toml`, 
 virtuel, sa documentation, ses tests et son Dockerfile. Leurs cœurs n'ont aucune dépendance
 externe.
 
+**Édition arrière gauche.** [`fuzzy-left-back`](fuzzy-left-back/) est une version de
+`fuzzy-scouting` consacrée à un seul poste : mêmes fonctionnalités (interface web, CLI, API,
+système de commande Scout), mais une base de connaissances et un jeu de données propres au latéral
+gauche — défense dans le couloir, qualité de centre, pied gauche, répétition des efforts
+(235 tests). Elle s'installe et se lance de la même façon, sur le port 8001.
+
 ## Démarrage rapide
 
 Prérequis : Python ≥ 3.11. Chaque projet s'installe depuis son propre dossier.

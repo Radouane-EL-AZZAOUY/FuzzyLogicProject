@@ -1,0 +1,90 @@
+# Défense de l'arrière gauche : duels gagnés dans le couloir, tacles, interceptions.
+# Le taux de duels gagnés est le critère pivot : il dit si le latéral tient son adversaire direct.
+
+[system]
+name = "defense_arriere_gauche"
+description = "Solidité défensive d'un arrière gauche"
+
+[[inputs]]
+ref = "tacles_p90"
+[[inputs]]
+ref = "interceptions_p90"
+[[inputs]]
+ref = "duels_defensifs_pct"
+
+[[outputs]]
+ref = "defense"
+
+[[rules]]
+id = "D1"
+text = "SI duels_defensifs_pct EST eleve ET tacles_p90 EST eleve ALORS defense EST excellente"
+description = "Tient son couloir et va au contact"
+
+[[rules]]
+id = "D2"
+text = "SI duels_defensifs_pct EST eleve ET interceptions_p90 EST eleve ALORS defense EST excellente"
+description = "Solide dans le duel et bon lecteur du jeu"
+
+[[rules]]
+id = "D3"
+text = "SI tacles_p90 EST eleve ET interceptions_p90 EST eleve ET duels_defensifs_pct N'EST PAS faible ALORS defense EST excellente"
+weight = 0.9
+description = "Très actif à la récupération"
+
+[[rules]]
+id = "D4"
+text = "SI duels_defensifs_pct EST eleve ET tacles_p90 EST moyen ALORS defense EST bonne"
+
+[[rules]]
+id = "D5"
+text = "SI duels_defensifs_pct EST moyen ET interceptions_p90 EST eleve ALORS defense EST bonne"
+
+[[rules]]
+id = "D6"
+text = "SI duels_defensifs_pct EST moyen ET tacles_p90 EST eleve ALORS defense EST bonne"
+
+[[rules]]
+id = "D7"
+text = "SI duels_defensifs_pct EST eleve ALORS defense EST bonne"
+weight = 0.5
+description = "Règle de couverture : gagner ses duels vaut à lui seul un bon niveau"
+
+[[rules]]
+id = "D8"
+text = "SI duels_defensifs_pct EST moyen ET tacles_p90 EST moyen ALORS defense EST moyenne"
+
+[[rules]]
+id = "D9"
+text = "SI duels_defensifs_pct EST moyen ET interceptions_p90 EST moyen ALORS defense EST moyenne"
+weight = 0.8
+
+[[rules]]
+id = "D10"
+text = "SI duels_defensifs_pct EST moyen ALORS defense EST moyenne"
+weight = 0.4
+description = "Règle de couverture"
+
+[[rules]]
+id = "D11"
+text = "SI tacles_p90 EST eleve ET duels_defensifs_pct EST faible ALORS defense EST moyenne"
+description = "Tacle beaucoup mais perd ses duels : souvent pris dans son dos"
+
+[[rules]]
+id = "D12"
+text = "SI duels_defensifs_pct EST faible ET interceptions_p90 EST faible ALORS defense EST faible"
+
+[[rules]]
+id = "D13"
+text = "SI duels_defensifs_pct EST faible ET tacles_p90 EST faible ALORS defense EST faible"
+
+[[rules]]
+id = "D14"
+text = "SI duels_defensifs_pct EST faible ALORS defense EST faible"
+weight = 0.5
+description = "Règle de couverture"
+
+[[rules]]
+id = "D15"
+text = "SI tacles_p90 EST faible ET interceptions_p90 EST faible ALORS defense EST faible"
+weight = 0.8
+description = "Peu d'activité défensive"
