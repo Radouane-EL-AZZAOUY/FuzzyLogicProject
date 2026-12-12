@@ -38,9 +38,9 @@
     },
     "symbols": {
       "WEB_DIR": {
-        "fr": "Chemin absolu du dossier <code>interfaces/web</code> (calculé depuis <code>__file__</code>) contenant l'interface web monopage. <code>create_app</code> sert son <code>index.html</code> sur <code>/</code> et monte tout le dossier sous <code>/ui</code>.",
-        "en": "Absolute path of the <code>interfaces/web</code> folder (computed from <code>__file__</code>) holding the single-page web UI. <code>create_app</code> serves its <code>index.html</code> at <code>/</code> and mounts the whole folder under <code>/ui</code>.",
-        "ar": "المسار المطلق للمجلد <code>interfaces/web</code> (محسوب انطلاقاً من <code>__file__</code>) الذي يحتوي على واجهة الويب أحادية الصفحة. تقدّم <code>create_app</code> ملفه <code>index.html</code> على المسار <code>/</code> وتركّب المجلد كاملاً تحت <code>/ui</code>."
+        "fr": "Chemin absolu du dossier <code>interfaces/web</code> (calculé depuis <code>__file__</code>) contenant l'interface web monopage. <code>create_app</code> sert son <code>index.html</code> sur <code>/</code> et monte tout le dossier sous <code>/ui</code> (avec <code>RevalidatedStaticFiles</code>, et <code>index.html</code> avec l'en-tête <code>REVALIDATE</code>).",
+        "en": "Absolute path of the <code>interfaces/web</code> folder (computed from <code>__file__</code>) holding the single-page web UI. <code>create_app</code> serves its <code>index.html</code> at <code>/</code> and mounts the whole folder under <code>/ui</code> (with <code>RevalidatedStaticFiles</code>, and <code>index.html</code> with the <code>REVALIDATE</code> header).",
+        "ar": "المسار المطلق للمجلد <code>interfaces/web</code> (محسوب انطلاقاً من <code>__file__</code>) الذي يحتوي على واجهة الويب أحادية الصفحة. تقدّم <code>create_app</code> ملفه <code>index.html</code> على المسار <code>/</code> وتركّب المجلد كاملاً تحت <code>/ui</code>. (عبر <code>RevalidatedStaticFiles</code>، ويُرسَل <code>index.html</code> مع الترويسة <code>REVALIDATE</code>)."
       },
       "get_service": {
         "fr": "Dépendance FastAPI : renvoie le <code>ScoutingService</code> stocké dans <code>request.app.state.service</code> par <code>create_app</code>. Elle évite toute variable globale et permet d'injecter un service de test.",
@@ -236,6 +236,21 @@
         "fr": "<code>DELETE /editeur/postes/{code}</code> : retire un poste du catalogue (ses fichiers d'étapes sont conservés) et renvoie <code>{supprime: code}</code> ; 422 pour un poste inconnu ou le dernier poste.",
         "en": "<code>DELETE /editeur/postes/{code}</code>: removes a position from the catalogue (its stage files are kept) and returns <code>{supprime: code}</code>; 422 for an unknown position or the last one.",
         "ar": "<code>DELETE /editeur/postes/{code}</code>: تزيل مركزًا من الفهرس (مع الإبقاء على ملفات مراحله) وتعيد <code>{supprime: code}</code>؛ و422 لمركز مجهول أو للمركز الأخير."
+      },
+      "REVALIDATE": {
+        "fr": "En-tête <code>Cache-Control: no-cache</code> des fichiers de l'interface : le navigateur peut les garder mais doit vérifier (ETag) qu'ils sont à jour avant de les réutiliser. Sans lui, un navigateur pouvait resservir un ancien <code>app.js</code> après une mise à jour et un redémarrage.",
+        "en": "<code>Cache-Control: no-cache</code> header of the interface files: the browser may keep them but must check (ETag) that they are current before reusing them. Without it, a browser could serve an old <code>app.js</code> again after an update and a restart.",
+        "ar": "الترويسة <code>Cache-Control: no-cache</code> لملفات الواجهة: يجوز للمتصفح الاحتفاظ بها لكن عليه التحقق (ETag) من أنها محدَّثة قبل إعادة استعمالها. ومن دونها قد يعيد المتصفح تقديم <code>app.js</code> قديم بعد تحديث وإعادة تشغيل."
+      },
+      "RevalidatedStaticFiles": {
+        "fr": "<code>StaticFiles</code> qui ajoute <code>REVALIDATE</code> à chaque réponse ; monté sous <code>/ui</code>. Un fichier inchangé ne coûte qu'une réponse 304.",
+        "en": "<code>StaticFiles</code> that adds <code>REVALIDATE</code> to every response; mounted under <code>/ui</code>. An unchanged file costs only a 304 response.",
+        "ar": "صنف <code>StaticFiles</code> يضيف <code>REVALIDATE</code> إلى كل استجابة؛ يُركَّب تحت <code>/ui</code>. والملف غير المتغيّر لا يكلّف إلا استجابة 304."
+      },
+      "RevalidatedStaticFiles.get_response": {
+        "fr": "Réponse de <code>StaticFiles</code> (fichier, 304 ou 404) complétée par l'en-tête <code>REVALIDATE</code>.",
+        "en": "The <code>StaticFiles</code> response (file, 304 or 404) completed with the <code>REVALIDATE</code> header.",
+        "ar": "استجابة <code>StaticFiles</code> (ملف أو 304 أو 404) مُكمَّلة بالترويسة <code>REVALIDATE</code>."
       }
     }
   },

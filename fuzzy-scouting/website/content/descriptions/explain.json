@@ -392,9 +392,9 @@
         "ar": "الخطوة ⑥: مركز الثقل Σ x·μ(x) / Σ μ(x) على نقاط مجال الخطاب الـ n، والطرائق الأخرى، والدرجة الافتراضية؛ والمثال: مقتطف من الشبكة (x وμ(x) وx · μ(x) على 11 نقطة)، والصيغة بمجموعَي الواجهة البرمجية، والميزان (<code>balanceSvg</code>)."
       },
       "balanceSvg": {
-        "fr": "SVG de la zone agrégée posée sur une pointe au centre de gravité, avec la valeur de la note sous la pointe.",
-        "en": "SVG of the aggregated area resting on a fulcrum at the centre of gravity, with the score's value under the fulcrum.",
-        "ar": "رسم SVG للمنطقة المجمَّعة مرتكزةً على نقطة ارتكاز عند مركز الثقل، مع قيمة الدرجة تحتها."
+        "fr": "SVG de la zone agrégée posée sur une pointe au centre de gravité, avec la valeur de la note sous la pointe. Il porte <code>data-ref</code> (<code>chartRef</code>), un réticule et un point : au survol, l'infobulle donne la hauteur de la zone en x et la note.",
+        "en": "SVG of the aggregated area resting on a fulcrum at the centre of gravity, with the score's value under the fulcrum. It carries <code>data-ref</code> (<code>chartRef</code>), a crosshair and a dot: on hover, the tooltip gives the height of the area at x and the score.",
+        "ar": "رسم SVG للمنطقة المجمَّعة مرتكزةً على نقطة ارتكاز عند مركز الثقل، مع قيمة الدرجة تحتها. ويحمل <code>data-ref</code> (<code>chartRef</code>) وشعيرةً ونقطة: وعند التمرير يعطي التلميح ارتفاع المنطقة عند x والدرجة."
       },
       "guideLabel": {
         "fr": "Étape ⑦ : le libellé est le terme de plus haut degré de la note ; exemple : la note sur les courbes de sa variable, avec ses degrés et sa pastille de niveau.",
