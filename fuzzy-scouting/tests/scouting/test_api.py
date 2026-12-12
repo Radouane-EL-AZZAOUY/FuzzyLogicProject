@@ -139,3 +139,6 @@ def test_web_interface_is_served(client: TestClient) -> None:
     assert index.text.index("/ui/explain.js") < index.text.index("/ui/app.js")
     for asset in ("/ui/app.js", "/ui/app.css", "/ui/explain.js", "/ui/explain.css"):
         assert client.get(asset).status_code == 200
+    # Never served stale after an update: the browser revalidates (ETag) before reuse.
+    assert index.headers["cache-control"] == "no-cache"
+    assert client.get("/ui/app.js").headers["cache-control"] == "no-cache"

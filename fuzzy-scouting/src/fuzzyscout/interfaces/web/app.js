@@ -165,6 +165,18 @@ function niceTicks(lo, hi, n = 4) {
   return out;
 }
 
+/** Données des graphiques que le survol ne peut pas retrouver dans S.vars (variables du
+ *  guide, formes agrégées) : gardées sous un identifiant ; au-delà de 400, les plus anciennes
+ *  (graphiques déjà remplacés) sont oubliées. */
+const CHART_DATA = new Map();
+let chartSeq = 0;
+function chartRef(data) {
+  const id = "c" + ++chartSeq;
+  CHART_DATA.set(id, data);
+  if (CHART_DATA.size > 400) CHART_DATA.delete(CHART_DATA.keys().next().value);
+  return id;
+}
+
 /** Courbes d'appartenance d'une variable, avec repère vertical sur la valeur mesurée.
  *  `values: true` affiche toutes les valeurs : degrés 0 / 0,5 / 1 en ordonnée, points de
  *  cassure des formes en abscisse, observation (nombre, intervalle ou catégorie) et degré
@@ -227,7 +239,9 @@ function mfChart(variable, value, { w = 240, h = 54, axis = false, band = null, 
       )
       .join("");
   }
-  return `<svg class="mf${values ? " vals" : ""}" viewBox="0 0 ${w} ${h}" ${showAxis ? "" : 'preserveAspectRatio="none"'} data-var="${esc(variable.nom)}" data-pl="${pad.l}" data-pr="${pad.r}" role="img" aria-label="Fonctions d'appartenance de ${esc(variable.description || variable.nom)}">
+  // Variable construite pour l'occasion (guide, éditeur) : le survol lit ses propres courbes.
+  const ref = S.vars[variable.nom] === variable ? "" : ` data-ref="${chartRef({ variable })}"`;
+  return `<svg class="mf${values ? " vals" : ""}" viewBox="0 0 ${w} ${h}" ${showAxis ? "" : 'preserveAspectRatio="none"'} data-var="${esc(variable.nom)}"${ref} data-pl="${pad.l}" data-pr="${pad.r}" role="img" aria-label="Fonctions d'appartenance de ${esc(variable.description || variable.nom)}">
     ${grid}<line class="base" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}"/>${paths}${marker}
     <line class="cross" x1="0" x2="0" y1="${pad.t - 3}" y2="${Y(0)}" visibility="hidden"/>${ticks}</svg>`;
 }
@@ -419,42 +433,108 @@ function mfValuesHtml(variable, obs = null, degrees = null) {
   return `<ul class="mfv">${items}</ul>`;
 }
 
-// Survol des courbes : réticule + infobulle listant le degré de chaque terme.
+/** Survol d'un graphique de courbes : degré de chaque terme à l'abscisse x. */
+function mfReading(svg) {
+  const data = svg.dataset.ref && CHART_DATA.get(svg.dataset.ref);
+  const variable = (data && data.variable) || S.vars[svg.dataset.var];
+  if (!variable) return null; // graphique de l'éditeur : il gère son propre survol
+  const dec = S.vars[variable.nom] ? decimals(variable.nom) : 2;
+  return {
+    pl: Number(svg.dataset.pl || 3),
+    pr: Number(svg.dataset.pr || 3),
+    range: variable.univers,
+    html: (x) =>
+      `<strong>${nf(x, dec)} ${esc(variable.unite || "")}</strong>` +
+      variable.termes
+        .map((t, i) => `<span><i class="swatch s${(i % 4) + 1}"></i>${esc(t.label)} <b>${nf(interp(t.points, x), 2)}</b></span>`)
+        .join(""),
+  };
+}
+
+/** Survol d'une forme agrégée : hauteur de la zone en x et part de chaque terme conclu
+ *  (coupé : min(μ, force) ; réduit : force × μ), puis la note qu'en tire la défuzzification. */
+function outTipHtml({ ex, v, concl = {}, rename = (t) => t, clip = true }, x) {
+  const rows = v
+    ? v.termes
+        .map((t, i) => {
+          const mu = interp(t.points, x);
+          const k = concl[t.label] || 0;
+          const part = clip ? Math.min(mu, k) : mu * k;
+          const calc = clip ? `min(${nf(mu, 2)} ; ${nf(k, 2)})` : `${nf(k, 2)} × ${nf(mu, 2)}`;
+          return `<span class="${k > 0 ? "" : "off"}"><i class="swatch s${(i % 4) + 1}"></i>${esc(rename(t.label))} ${
+            k > 0 ? `<small>${calc} =</small> <b>${nf(part, 2)}</b>` : "<small>non conclu</small>"
+          }</span>`;
+        })
+        .join("")
+    : "";
+  const method = (METHODS[ex.methode] || [ex.methode])[0];
+  return `<strong>x = ${num(x, 1)}</strong><span>zone colorée <b>${nf(interp(ex.points, x), 2)}</b></span>${rows}
+    <span class="tip-foot">${esc(method)} de la zone : <b>${nf(ex.valeur, 2)}</b></span>`;
+}
+
+/** Survol d'un graphique de forme agrégée (calcul d'une note, guide). */
+function outReading(svg) {
+  const data = svg.dataset.ref && CHART_DATA.get(svg.dataset.ref);
+  if (!data) return null;
+  const { ex, pad, w, h } = data;
+  const Y = (m) => pad.t + (1 - m) * (h - pad.t - pad.b);
+  return {
+    pl: pad.l,
+    pr: pad.r,
+    range: ex.univers,
+    html: (x) => outTipHtml(data, x),
+    dot: (x) => Y(interp(ex.points, x)),
+  };
+}
+
+// Survol des graphiques (courbes, formes agrégées) : réticule + infobulle des valeurs en x.
 document.addEventListener("mousemove", (e) => {
-  const svg = e.target.closest && e.target.closest("svg.mf");
+  const svg = e.target.closest && e.target.closest("svg.mf, svg.out-chart");
   const tip = overlayEl("tip", "tip");
+  for (const el of document.querySelectorAll("svg .cross[visibility=visible], svg .hdot[visibility=visible]")) {
+    if (!svg || !svg.contains(el)) el.setAttribute("visibility", "hidden");
+  }
   if (!svg) {
     if (!tip.hidden && tip.dataset.kind === "mf") tip.hidden = true;
-    document.querySelectorAll("svg.mf .cross[visibility=visible]").forEach((c) => c.setAttribute("visibility", "hidden"));
     return;
   }
-  const variable = S.vars[svg.dataset.var];
-  if (!variable) return;
+  const read = svg.classList.contains("mf") ? mfReading(svg) : outReading(svg);
+  if (!read) return;
   // Dans la fiche (boîte modale), l'infobulle doit être dans la boîte pour passer au-dessus.
   const host = overlayHost(svg);
   if (tip.parentNode !== host) host.appendChild(tip);
   const box = svg.getBoundingClientRect();
   const vbW = svg.viewBox.baseVal.width;
-  const pl = Number(svg.dataset.pl || 3);
-  const pr = Number(svg.dataset.pr || 3);
-  const ratio = Math.min(1, Math.max(0, (((e.clientX - box.left) / box.width) * vbW - pl) / (vbW - pl - pr)));
-  const [lo, hi] = variable.univers;
+  const span = vbW - read.pl - read.pr;
+  const ratio = Math.min(1, Math.max(0, (((e.clientX - box.left) / box.width) * vbW - read.pl) / span));
+  const [lo, hi] = read.range;
   const x = lo + ratio * (hi - lo);
+  const cx = read.pl + ratio * span;
   const cross = svg.querySelector(".cross");
-  const cx = pl + ratio * (vbW - pl - pr);
-  cross.setAttribute("x1", cx);
-  cross.setAttribute("x2", cx);
-  cross.setAttribute("visibility", "visible");
+  if (cross) {
+    cross.setAttribute("x1", cx);
+    cross.setAttribute("x2", cx);
+    cross.setAttribute("visibility", "visible");
+  }
+  const dot = read.dot && svg.querySelector(".hdot");
+  if (dot) {
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", read.dot(x));
+    dot.setAttribute("visibility", "visible");
+  }
   tip.dataset.kind = "mf";
-  tip.innerHTML =
-    `<strong>${nf(x, decimals(variable.nom))} ${esc(variable.unite)}</strong>` +
-    variable.termes
-      .map((t, i) => `<span><i class="swatch s${(i % 4) + 1}"></i>${esc(t.label)} <b>${nf(interp(t.points, x), 2)}</b></span>`)
-      .join("");
+  tip.innerHTML = read.html(x);
   tip.hidden = false;
   const tw = tip.offsetWidth;
-  tip.style.left = Math.min(window.innerWidth - tw - 8, e.clientX + 14) + "px";
-  tip.style.top = e.clientY + 14 + "px";
+  const th = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, e.clientX + 14)) + "px";
+  tip.style.top = (e.clientY + 14 + th > window.innerHeight - 8 ? Math.max(8, e.clientY - th - 10) : e.clientY + 14) + "px";
+});
+
+// La fiche se ferme : l'infobulle des graphiques revient dans la page (l'éditeur s'en sert).
+document.getElementById("sheet").addEventListener("close", () => {
+  const tip = document.getElementById("tip");
+  if (tip) (tip.hidden = true), document.body.appendChild(tip);
 });
 
 /** Notion expliquée par chaque mot-clé d'une règle (infobulle). */
@@ -625,7 +705,8 @@ function outputExplainHtml(st, out, rename = (t) => t) {
       <li>On garde, en chaque point, ${agg} ${clip ? "coupées" : "réduites"} : la <b>zone colorée</b> ${helpBtn("agregation")}.</li>
       <li>Le <b>${mname}</b> de cette zone donne la note : <b class="xv"${tipAttr(tipDefuzz(ex, st, out))}>${nf(ex.valeur, 1)}</b>${label ? ` → « ${esc(rename(label))} »` : ""}.</li>
     </ol>
-    <svg class="out-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Forme agrégée de ${esc(out)} et sa défuzzification">${g}</svg>
+    <svg class="out-chart" viewBox="0 0 ${w} ${h}" data-ref="${chartRef({ ex, v, concl, rename, clip, w, h, pad })}" role="img" aria-label="Forme agrégée de ${esc(out)} et sa défuzzification">${g}
+      <line class="cross" x1="0" x2="0" y1="${pad.t - 4}" y2="${Y(0)}" visibility="hidden"/><circle class="hdot" r="4" cx="0" cy="0" visibility="hidden"/></svg>
     <ul class="mfv out-terms">${terms}</ul>
     <p class="calc-eq small"${tipAttr(tipDefuzz(ex, st, out))}>${formula ? `${formula}<br>` : ""}${defuzzCalcHtml(ex)}</p>
     <p class="small muted"${tipAttr(tipLabel(out, ex.valeur, label))}>Lecture de la note ${nf(ex.valeur, 1)} sur les termes : ${reading.map(([t, d]) => `${esc(rename(t))} ${nf(d, 2)}`).join(" · ") || "–"} ${helpBtn("libelle")}</p>

@@ -1333,8 +1333,9 @@ function balanceSvg(ex) {
   const pts = ex.points.map(([x, m]) => `${X(x).toFixed(1)},${Y(m).toFixed(1)}`).join(" L");
   const cx = X(ex.valeur);
   const y0 = Y(0);
-  return `<svg class="out-chart g-balance" viewBox="0 0 ${w} ${h}" role="img" aria-label="Point d'équilibre de la zone : ${nf(ex.valeur, 1)}">
+  return `<svg class="out-chart g-balance" viewBox="0 0 ${w} ${h}" data-ref="${chartRef({ ex, w, h, pad })}" role="img" aria-label="Point d'équilibre de la zone : ${nf(ex.valeur, 1)}">
     <path class="agg" d="M${X(lo)},${y0} L${pts} L${X(hi)},${y0} Z"/>
+    <line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${y0}" visibility="hidden"/><circle class="hdot" r="4" cx="0" cy="0" visibility="hidden"/>
     <line class="grid" x1="${pad.l}" x2="${w - pad.r}" y1="${y0}" y2="${y0}"/>
     <path class="g-fulcrum" d="M${cx.toFixed(1)},${y0} l-9,16 h18 Z"/>
     <text class="cglab" x="${cx.toFixed(1)}" y="${h - 1}" text-anchor="middle">${nf(ex.valeur, 1)}</text></svg>`;

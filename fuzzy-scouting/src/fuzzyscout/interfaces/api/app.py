@@ -20,6 +20,8 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from fuzzyengine import EvaluationError, FuzzyEngineError, parse_observation
 from fuzzyscout import __version__
@@ -46,6 +48,19 @@ from fuzzyscout.interfaces.api import schemas
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 """Static single-page web interface (served at ``/``, assets under ``/ui``)."""
+
+REVALIDATE = {"Cache-Control": "no-cache"}
+"""The browser may keep the interface files but must check (ETag) that they are current
+before reusing them: after an update and a restart, the new interface is served at once."""
+
+
+class RevalidatedStaticFiles(StaticFiles):
+    """Static files sent with :data:`REVALIDATE` (an unchanged file still costs only a 304)."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        response.headers.update(REVALIDATE)
+        return response
 
 
 def get_service(request: Request) -> ScoutingService:
@@ -219,9 +234,9 @@ def create_app(
 
     @app.get("/", include_in_schema=False)
     def web_index() -> FileResponse:
-        return FileResponse(WEB_DIR / "index.html")
+        return FileResponse(WEB_DIR / "index.html", headers=REVALIDATE)
 
-    app.mount("/ui", StaticFiles(directory=WEB_DIR), name="ui")
+    app.mount("/ui", RevalidatedStaticFiles(directory=WEB_DIR), name="ui")
 
     @app.post(
         "/evaluations",

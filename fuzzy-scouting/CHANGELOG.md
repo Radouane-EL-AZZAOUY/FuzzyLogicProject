@@ -84,6 +84,13 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le ve
 
 ### Corrigé
 
+- Survol des graphiques : l'infobulle des courbes s'affiche aussi dans la fiche joueur, et les
+  graphiques de forme agrégée (calcul de chaque note : fiche, simulateur, commande Scout, guide)
+  ont maintenant la leur — réticule, point sur la zone, hauteur de la zone en x et part de chaque
+  terme (`min(μ ; force)`), puis la note. Les courbes construites pour le guide sont lues telles
+  qu'elles sont dessinées.
+- Les fichiers de l'interface sont envoyés avec `Cache-Control: no-cache` : après une mise à jour
+  et un redémarrage, le navigateur ne ressert plus un ancien `app.js` depuis son cache.
 - Fiche joueur : l'infobulle de survol des courbes (degré de chaque terme sous le curseur)
   restait cachée derrière la fiche, une boîte de dialogue modale qui passe au-dessus du reste de
   la page ; elle est désormais placée dans la fiche quand on survole son contenu.

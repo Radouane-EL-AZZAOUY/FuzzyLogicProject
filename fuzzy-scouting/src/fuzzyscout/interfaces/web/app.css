@@ -505,3 +505,10 @@ svg.out-chart .tick { stroke: var(--ink-3); stroke-width: 1; }
 .cmp-warn { display: grid; gap: 8px; margin: 0 0 14px; }
 .cmp-warn p { margin: 0; }
 .cmp-warn .btn { padding: 4px 12px; font-size: 0.82rem; }
+
+/* Survol des formes agrégées : réticule, point sur la zone, détail dans l'infobulle. */
+svg.out-chart .cross { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 2; }
+svg.out-chart .hdot { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.tip small { opacity: 0.8; font-variant-numeric: tabular-nums; }
+.tip .off { opacity: 0.55; }
+.tip-foot { border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); margin-top: 3px; padding-top: 3px; }
